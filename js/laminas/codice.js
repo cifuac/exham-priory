@@ -11,7 +11,7 @@
 //    láminas anteriores (por eso el bloque de la izquierda es más grueso cuanto más avanzado el recorrido), con peso y un
 //    rebote, y sombras que cambian. Medidas reales: hojas 2:3, tapa con cantoneras y cajo, lomo con nervios, cantos del
 //    bloque en abanico, cabezadas en el pliegue y la cinta musgo que cuelga por el pie. A la izquierda, la portadilla de la
-//    sección; a la derecha, el texto. Las hojas giran sobre el lomo, opacas, curvándose (diez tramos con luz continua).
+//    sección; a la derecha, el texto. Las hojas giran sobre el lomo, opacas, curvándose (cinco tramos con luz continua).
 //    En el teléfono la «cámara» se desplaza de página en página (izquierda, derecha) y la hoja gira al cambiar de pliego.
 //    Esc (o L) cierra el cuaderno: la tapa vuelve con su bloque, el cuaderno se retira y vuelve la lámina.
 // Animaciones de transform/opacity con Web Animations (en el compositor: no las frena el 3D del recorrido). Lo que se ve
@@ -133,6 +133,7 @@ const inCubic = (x) => x * x * x;
 const inOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 const inOutSine = (x) => (1 - Math.cos(Math.PI * x)) / 2;
 const RAD = Math.PI / 180;
+const h2 = (x) => (Math.round(x * 2) / 2).toFixed(1); // a medio píxel
 const f2 = (x) => (Math.abs(x) < 5e-3 ? 0 : x).toFixed(2), f3 = (x) => (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3), f4 = (x) => x.toFixed(4);
 const mezcla = (a, b, t) => { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; };
 // rebote al caer (la tapa sobre la mesa o sobre el bloque): dos botes que se apagan; u en [0, 1]
@@ -661,7 +662,7 @@ export class Codice {
             </div>
           </div>
         </div>
-        <div class="giro-escena" aria-hidden="true"></div>
+        <div class="giro-escena" aria-hidden="true" inert></div>
       </div>
     </div>
     <div class="lib-barra" role="toolbar" aria-label="Cuaderno de láminas">
@@ -1225,8 +1226,8 @@ export class Codice {
     this.prepararGirosLuego();
   }
   // ---------------------------------------------------------------- la hoja que pasa, preparada de antemano
-  // Cada hoja (sus doce tramos, cada uno con una copia del frente y otra del dorso) se monta y se maqueta OCULTA
-  // (visibility:hidden) en un rato libre, con sus animaciones ya creadas y en pausa, para la hoja siguiente y la anterior.
+  // Cada hoja (sus cinco tramos, cada uno con su alma y una copia del frente y otra del dorso) se monta y se maqueta OCULTA
+  // (opacidad 0, inerte, pero ya rasterizada) en un rato libre, con sus animaciones ya creadas y en pausa, para la hoja siguiente y la anterior.
   // Al pedir la hoja solo hay que enseñarla y echarla a andar: antes, montar 24 copias de la página en el mismo clic
   // retrasaba el primer movimiento 100–250 ms.
   quitarGiros(salvo) {
@@ -1255,7 +1256,8 @@ export class Codice {
   }
   // los fotogramas de la hoja (solo números: dependen del sentido y de las medidas), una vez por montaje
   framesHoja(dir) {
-    const M = this.M, K = M.doble ? 12 : 10, pw = M.pw, n = 48, clave = `${this.montaje}:${dir}`;
+    // cinco tramos: con diez o doce, las juntas y las 24 caras pesaban (y en Safari cada junta era un sitio más donde abrirse)
+    const M = this.M, K = 5, pw = M.pw, n = 48, clave = `${this.montaje}:${dir}`, ov = Math.max(3, Math.round(pw * 0.008));
     if (this._fh && this._fh[clave]) return this._fh[clave];
     const ws = []; let acc = 0;
     for (let k = 0; k < K; k++) { const w = k < K - 1 ? Math.round(pw / K) : pw - acc; ws.push(w); acc += w; }
@@ -1268,10 +1270,12 @@ export class Codice {
       const al = formaHoja(dir > 0 ? u : 1 - u, K);
       ws.forEach((_, k) => fs[k].push({ transform: `rotateY(${f3(k ? al[k] - al[k - 1] : al[0])}deg)` }));
       const junta = (j) => (j === 0 ? al[0] : j === K ? al[K - 1] : (al[j - 1] + al[j]) / 2);
-      ws.forEach((_, k) => {
-        const ja = junta(k), jb = junta(k + 1);
-        tres(oscuro(ja, false), oscuro(jb, false)).forEach((x, j) => luces[k].f[j].push({ opacity: f3(x) }));
-        tres(oscuro(jb, true), oscuro(ja, true)).forEach((x, j) => luces[k].b[j].push({ opacity: f3(x) }));
+      // cada cara pasa ov px del borde de su tramo (solape con el siguiente): su luz se prolonga en línea recta hasta allí
+      ws.forEach((w, k) => {
+        const ja = junta(k), jb = junta(k + 1), e = k < K - 1 ? ov / w : 0, lin = (A, B) => Math.max(0, Math.min(0.6, B + (B - A) * e));
+        const fA = oscuro(ja, false), fB = oscuro(jb, false), bA = oscuro(ja, true), bB = oscuro(jb, true);
+        tres(fA, lin(fA, fB)).forEach((x, j) => luces[k].f[j].push({ opacity: f3(x) }));
+        tres(lin(bA, bB), bA).forEach((x, j) => luces[k].b[j].push({ opacity: f3(x) }));
       });
       // sombra de la hoja sobre las páginas de debajo: la luz viene de la izquierda y de delante, la sombra cae a la
       // derecha de cada punto, más larga cuanto más alta va la hoja; se aclara cuando la hoja se aleja de la página
@@ -1279,15 +1283,15 @@ export class Codice {
       for (let k = 0; k < K; k++) { x += ws[k] * Math.cos(al[k] * RAD); z -= ws[k] * Math.sin(al[k] * RAD); const xs = x + z * KSOMBRA; smin = Math.min(smin, xs); smax = Math.max(smax, xs); zsum += z; }
       const zm = zsum / K / pw, a = 0.5 * (1 - 0.5 * Math.min(1, zm)) * sat(Math.sin(Math.PI * u) * 2.5);
       const dR0 = Math.max(0, smin), dR1 = Math.min(pw, smax), dI0 = Math.max(-pw, smin), dI1 = Math.min(0, smax);
-      sD.push(dR1 > dR0 + 1 ? { transform: `translateX(${f2(dR0)}px) scaleX(${f4((dR1 - dR0) / pw)})`, opacity: f3(a) } : { transform: "translateX(0px) scaleX(0.0100)", opacity: "0" });
-      sI.push(dI1 > dI0 + 1 ? { transform: `translateX(${f2(pw + dI0)}px) scaleX(${f4((dI1 - dI0) / pw)})`, opacity: f3(a) } : { transform: "translateX(0px) scaleX(0.0100)", opacity: "0" });
+      sD.push(dR1 > dR0 + 1 ? { transform: `translateX(${h2(dR0)}px) scaleX(${f4((dR1 - dR0) / pw)})`, opacity: f3(a) } : { transform: "translateX(0.0px) scaleX(0.0100)", opacity: "0" });
+      sI.push(dI1 > dI0 + 1 ? { transform: `translateX(${h2(pw + dI0)}px) scaleX(${f4((dI1 - dI0) / pw)})`, opacity: f3(a) } : { transform: "translateX(0.0px) scaleX(0.0100)", opacity: "0" });
     }
     // la copia de la cinta, encima de la hoja, solo mientras la hoja está casi plana junto al lomo: hacia delante se
     // desvanece cuando la hoja empieza a levantarse por el pliego (la cinta queda debajo, en la página, y reaparece al
     // pasar la hoja); hacia atrás aparece cuando la hoja ya se posa. Así no se ve «pegada» a la hoja de pie.
     const gc = dir > 0 ? [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 0, offset: 0.26 }, { opacity: 0, offset: 1 }]
       : [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.74 }, { opacity: 1, offset: 0.9 }, { opacity: 1, offset: 1 }];
-    const r = { K, ws, fs, luces, sD, sI, gc, T: M.doble ? 700 : 640 };
+    const r = { K, ws, ov, fs, luces, sD, sI, gc, T: M.doble ? 700 : 640 };
     if (!this._fh || this._fh.m !== this.montaje) this._fh = { m: this.montaje };
     return (this._fh[clave] = r);
   }
@@ -1296,14 +1300,18 @@ export class Codice {
     const M = this.M, dlg = $(".libro-dlg", this.raiz), escG = $(".giro-escena", dlg), F = this.framesHoja(dir), K = F.K, ws = F.ws, pw = M.pw, ph = M.ph;
     const c = this.contenidoGiro(v0, dir), frente = c.frente(), dorso = c.dorso();
     const ss = [0]; ws.forEach((w) => ss.push(ss[ss.length - 1] + w));
-    // tramos encadenados: cada uno gira sobre el borde del anterior; las caras solapan 1 px con el tramo siguiente (sin
-    // costuras) y cada una lleva su luz (tres capas: uniforme y dos degradados) que empalma con la de sus vecinas
+    // tramos encadenados: cada uno gira sobre el borde del anterior. Su alma (papel liso) y sus dos caras pasan ov px dentro
+    // del tramo siguiente (que se pinta encima): al doblarse no se abre ninguna junta, y si algo asomara sería papel. Cada
+    // cara lleva su luz (tres capas: uniforme y dos degradados) que empalma con la de sus vecinas. El dorso, girado 180°
+    // sobre su centro, enseña la página de detrás al revés: su borde izquierdo propio cae en el borde derecho del tramo.
     let html = "";
+    const luz = `<i class="su"></i><i class="sa"></i><i class="sb"></i>`;
     for (let k = K - 1; k >= 0; k--) {
-      const a = ss[k], b = ss[k + 1], ult = k === K - 1;
-      html = `<div class="hoja-g" style="width:${ws[k]}px;height:${ph}px${k ? `;left:${ws[k - 1]}px` : ""}">`
-        + `<div class="hc f${ult ? " ult" : ""}"><div class="hc-in" style="left:${-a}px">${frente}</div><i class="su"></i><i class="sa"></i><i class="sb"></i></div>`
-        + `<div class="hc b${ult ? " ult" : ""}"><div class="hc-in" style="left:${-(pw - b)}px">${dorso}</div><i class="su"></i><i class="sa"></i><i class="sb"></i></div>${html}</div>`;
+      const a = ss[k], ult = k === K - 1, wf = ws[k] + (ult ? 0 : F.ov);
+      html = `<div class="hoja-g${k ? "" : " pri"}" style="width:${ws[k]}px;height:${ph}px${k ? `;left:${ws[k - 1]}px` : ""}">`
+        + `<b class="alma" style="width:${wf}px"></b>`
+        + `<div class="hc f${ult ? " ult" : ""}" style="width:${wf}px"><div class="hc-v"><div class="hc-in" style="left:${-a}px">${frente}</div></div>${luz}</div>`
+        + `<div class="hc b${ult ? " ult" : ""}" style="width:${wf}px"><div class="hc-v"><div class="hc-in" style="left:${-(pw - a - wf)}px">${dorso}</div></div>${luz}</div>${html}</div>`;
     }
     // la cinta sigue a la vista, quieta en su sitio: una copia exacta de la de la página va por encima de la hoja que gira
     // mientras esta está casi plana junto al lomo (si la hoja la tapara de golpe, desaparecería al empezar el giro)

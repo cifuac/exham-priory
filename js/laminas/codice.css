@@ -324,19 +324,28 @@
 #lamina .medida .pg-txt{position:relative}
 
 /* ---------------------------------------------------------------- la hoja que pasa (escena aparte, con su perspectiva)
-   Diez tramos encadenados (cada uno gira sobre el borde del anterior); cada cara lleva dos degradados de luz cuyas
+   Cinco tramos encadenados (cada uno gira sobre el borde del anterior) que solapan unos px con el siguiente. Cada tramo:
+   un ALMA de papel macizo (color liso: no hay que rasterizarla) y dos caras de DOBLE cara, el frente a +0,5 px y el dorso
+   a −0,5 px del alma: la cara del lado del que se mira tapa a las otras dos por profundidad. Sin backface-visibility (con
+   ella, Chrome no rasteriza el dorso hasta que se vuelve hacia el que mira, a mitad del giro, y sin teselas el tramo se
+   ve en franjas negras; Safari, además, no oculta los hijos compuestos de una cara vuelta), sin overflow ni máscaras en
+   los elementos 3D (el recorte va en un hijo plano). Cada cara lleva tres capas de luz (uniforme y dos degradados) cuyas
    opacidades son la luz de sus dos juntas: la luz es continua de un tramo al siguiente (sin bandas ni costuras). */
 #lamina .giro-escena{position:absolute;inset:0;pointer-events:none}
-/* cada hoja preparada (codice.js, construirGiro) es un conjunto aparte; las que esperan, ocultas pero ya maquetadas */
-#lamina .g-set{position:absolute;inset:0;perspective:var(--persp-hoja,3000px);perspective-origin:var(--W) calc(var(--o) + var(--ph) / 2)}
-#lamina .g-set.pre{visibility:hidden}
+/* cada hoja preparada (codice.js, construirGiro) es un conjunto aparte; las que esperan, transparentes pero ya maquetadas
+   y RASTERIZADAS (con visibility:hidden el navegador no las pintaba hasta el clic, y el primer giro arrancaba tarde o sin
+   teselas); will-change:opacity hace que Chrome rasterice lo que está a opacidad 0, y no cambia nada al enseñarla */
+#lamina .g-set{position:absolute;inset:0;perspective:var(--persp-hoja,3000px);perspective-origin:var(--W) calc(var(--o) + var(--ph) / 2);will-change:opacity}
+#lamina .g-set.pre{opacity:0}
 #lamina .hoja-g{position:absolute;top:0;transform-origin:0 50%;transform-style:preserve-3d}
 #lamina .g-set>.hoja-g{left:var(--W);top:var(--o)}
-#lamina .hc-in{contain:layout paint style}
-#lamina .hc{position:absolute;top:0;bottom:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#lamina .hc.f{left:0;right:-1px}
-#lamina .hc.b{left:-1px;right:0;transform:rotateY(180deg)}
-#lamina .hc-in{position:absolute;top:0;width:var(--pw);height:var(--ph)}
+#lamina .alma{position:absolute;left:0;top:0;bottom:0;background:#e8dcc3}
+/* el alma del primer tramo deja libres los hombros de la página junto al lomo (como el clip-path de .pg) */
+#lamina .hoja-g.pri>.alma{background:linear-gradient(#e8dcc3,#e8dcc3) 100% 0/calc(100% - var(--pw) * .045) 100% no-repeat,linear-gradient(#e8dcc3,#e8dcc3) 0 50%/100% 98.5% no-repeat}
+#lamina .hc{position:absolute;left:0;top:0;bottom:0;transform:translateZ(.5px)}
+#lamina .hc.b{transform:rotateY(180deg) translateZ(.5px)}
+#lamina .hc-v{position:absolute;inset:0;overflow:hidden}
+#lamina .hc-in{position:absolute;top:0;width:var(--pw);height:var(--ph);contain:layout paint style}
 #lamina .hc i{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:4}
 #lamina .hc i.su{background:#140c05}
 #lamina .hc i.sa{background:linear-gradient(90deg,#140c05,rgba(20,12,5,0))}
