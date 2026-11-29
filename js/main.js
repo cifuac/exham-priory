@@ -920,7 +920,7 @@ enterBtn.onclick = () => {
   if (running) return; // la portada tarda 0,7 s en fundirse: un segundo clic no debe arrancar el sonido dos veces
   if (!SON.replacesAudio) audio.start(); if (SON.start) { try { SON.start({ THREE, camera, player, ui, lights }); } catch (e) { console.warn("sonido.start", e); } } try { introFilm.pause(); } catch (e) {}
   if (window.portada) window.portada.salir(); else intro.style.display = "none";
-  running = true; teleport("L0"); zonasPara("L0"); ui.setLevel("L0");
+  running = true; window.__introHasta = performance.now() + 6500; teleport("L0"); zonasPara("L0"); ui.setLevel("L0");
   const oeste = "Camina hacia el oeste, entre los huertos, hasta la puerta del priorato.";
   if (isTouch) { ui.hint("Arrastra para mirar, camina con el mando de la esquina y toca dos veces para abrir una lámina.", true); setTimeout(() => ui.hint(oeste, true), 5500); setTimeout(() => ui.hint("", false), 12500); } // en el teléfono la portada no da la indicación táctil
   else { ui.hint(oeste, true); setTimeout(() => ui.hint("", false), 7000); }
@@ -1011,8 +1011,16 @@ function tick() {
     const e = new THREE.Euler().setFromQuaternion(camera.quaternion, "YXZ"); ui.setCompass(e.y);
     // láminas: apertura automática al entrar en la zona
     hintTimer -= dt; let near = null;
-    for (const l of LAMINAS) { const d = Math.hypot(player.pos.x - l.pos[0], player.pos.z - l.pos[2]); if (Math.abs(player.pos.y - l.pos[1]) < 6 && d < l.r) { near = l; if (!ui.visited.has(l.id) && !(l.id === "L07" && !altarMoved) && l.id !== "L16") { ui.openLamina(l); } } }
-    if (near) { if (near.id === "L07" && !altarMoved) ui.hint("Examinar el altar central · la llama del farol oscila", true); else if (ui.visited.has(near.id)) ui.hint(`Releer la lámina ${near.numeral}: ${near.titulo}`, true); } else if (hintTimer <= 0) ui.hint("", false);
+    // 29-nov: las láminas ya no se abren solas al entrar en su zona (saltaban de golpe, sobre todo la I al empezar): se invita a abrirlas
+    // con E (o doble toque) y el aviso late suavemente mientras no se han leído. Los primeros segundos tras «Entrar» quedan para las indicaciones.
+    for (const l of LAMINAS) { const d = Math.hypot(player.pos.x - l.pos[0], player.pos.z - l.pos[2]); if (Math.abs(player.pos.y - l.pos[1]) < 6 && d < l.r) { near = l; } }
+    const hintEl = document.getElementById("hint"), enIntro = performance.now() < (window.__introHasta || 0);
+    if (near && !enIntro) {
+      const nueva = !ui.visited.has(near.id) && !(near.id === "L07" && !altarMoved);
+      if (hintEl) hintEl.classList.toggle("nueva", nueva);
+      if (near.id === "L07" && !altarMoved) ui.hint("Examinar el altar central · la llama del farol oscila", true);
+      else ui.hint(`${nueva ? (isTouch ? "Toca dos veces para abrir" : "Abrir") : "Releer"} la lámina ${near.numeral}: ${near.titulo}`, true);
+    } else { if (hintEl) hintEl.classList.remove("nueva"); if (!near && hintTimer <= 0) ui.hint("", false); }
     // puntos de interés
     poiTimer -= dt; let poi = null; for (const p of PUNTOS) { if (p.nivel !== lv) continue; const d = Math.hypot(player.pos.x - p.pos[0], player.pos.z - p.pos[2]); if (d < p.r && Math.abs(player.pos.y - p.pos[1]) < 5) { poi = p; break; } } ui.poi(poi ? poi.texto : null);
     // ratas: intensidad por zona

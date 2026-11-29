@@ -5,7 +5,7 @@ import { Codice } from "./laminas/codice.js";
 // 28-nov: el usuario pidió quitar «todos esos signos» (los filetes con rombo central bajo los rótulos del HUD, del aviso de lugar, de los
 // fundidos, de los controles y del mapa). Se ocultan aquí para no depender del marcado de index.html.
 { const st = document.createElement("style"); st.id = "sin-filetes";
-  st.textContent = ".k-filete{display:none!important}#poi::after,#fade .txt::before,#fade .txt::after{content:none!important;display:none!important}";
+  st.textContent = "#hint.nueva{box-shadow:0 0 0 1px rgba(201,183,146,.7),0 0 18px rgba(201,183,146,.35);animation:hint-latido 2.6s ease-in-out infinite}@keyframes hint-latido{50%{box-shadow:0 0 0 1px rgba(230,214,180,.95),0 0 28px rgba(201,183,146,.6)}}@media (prefers-reduced-motion:reduce){#hint.nueva{animation:none}}.k-filete{display:none!important}#poi::after,#fade .txt::before,#fade .txt::after{content:none!important;display:none!important}";
   document.head.appendChild(st); }
 
 const lancetPath = (w, h, x = 0, y = 0) => { const sY = Math.sqrt(w * w - (w / 2) ** 2); return `M${x} ${y + h} L${x} ${y + sY} A ${w} ${w} 0 0 1 ${x + w / 2} ${y} A ${w} ${w} 0 0 1 ${x + w} ${y + sY} L ${x + w} ${y + h} Z`; };
