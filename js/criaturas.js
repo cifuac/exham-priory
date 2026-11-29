@@ -335,12 +335,13 @@ async function buildBonesV2(ctx) {
   // luz propia suave proporcional al color (AO, tinta y sombra de instancia incluidos): el hueso se lee claro como en las
   // láminas aunque le llegue poca luz; las cuencas y las rendijas siguen negras porque su color ya lo es.
   // Un material por región (la sima, a oscuras, necesita más; ver window.__criaturas.huesos2.glow)
-  const GLOW = { gruta: 0.105, escalera: 0.16, sima: 0.2, celdas: 0.18 }; // (2.ª vuelta) gruta 0,13 → 0,105 y sima 0,22 → 0,2 // (28-nov) gruta y sima algo más bajos: los cráneos parecían bombillas // más bajo: con 0.34–0.62 los huesos salían blancos o como purpurina
+  // (29-nov) sin brillo propio: los huesos no brillan; se ven con la luz del farol del jugador y de las linternas, como en el cuento
+  const GLOW = { gruta: 0, escalera: 0, sima: 0, celdas: 0 }; // (2.ª vuelta) gruta 0,13 → 0,105 y sima 0,22 → 0,2 // (28-nov) gruta y sima algo más bajos: los cráneos parecían bombillas // más bajo: con 0.34–0.62 los huesos salían blancos o como purpurina
   const glow = {};
   function boneMat(rname) {
     const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, vertexColors: true });
     LOOK?.patchMaterial?.(m, "hueso");
-    const g = (glow[rname] = { value: GLOW[rname] ?? 0.34 });
+    const g = (glow[rname] = { value: GLOW[rname] ?? 0 });
     const prevCompile = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
     m.onBeforeCompile = function (sh, r) {
       if (prevCompile) prevCompile.call(this, sh, r);

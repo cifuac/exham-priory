@@ -429,7 +429,17 @@
     "^farol_0_llama$"
    ],
    "llama": {
-    "vidrio": {"y": [-0.32, 0.01], "r": [0.115, 0.165], "area": 0.05},
+    "vidrio": {
+     "y": [
+      -0.32,
+      0.01
+     ],
+     "r": [
+      0.115,
+      0.165
+     ],
+     "area": 0.05
+    },
     "base": -0.316,
     "plato": 0.12,
     "alto": 0.065,
@@ -459,7 +469,17 @@
     "^farol_1_llama$"
    ],
    "llama": {
-    "vidrio": {"y": [-0.32, 0.01], "r": [0.115, 0.165], "area": 0.05},
+    "vidrio": {
+     "y": [
+      -0.32,
+      0.01
+     ],
+     "r": [
+      0.115,
+      0.165
+     ],
+     "area": 0.05
+    },
     "base": -0.316,
     "plato": 0.12,
     "alto": 0.065,
@@ -501,7 +521,6 @@
    "collide": false,
    "tint": "#d9cfb6",
    "gain": 1.35,
-   "glow": 0.22,
    "ao": false
   },
   {
@@ -517,7 +536,6 @@
    "collide": false,
    "tint": "#d4c9ae",
    "gain": 1.35,
-   "glow": 0.22,
    "ao": false
   },
   {
@@ -534,7 +552,6 @@
    "tint": "#d9cfb6",
    "nota": "celda del primer plano izq. (lámina 08): apoyado en el tabique, visible tras la reja",
    "gain": 1.35,
-   "glow": 0.22,
    "ao": false
   },
   {
@@ -551,7 +568,6 @@
    "tint": "#c9bea2",
    "nota": "desplomado contra el fondo de la celda central dcha. (visible por la reja entreabierta)",
    "gain": 1.35,
-   "glow": 0.22,
    "ao": false
   },
   {
@@ -691,7 +707,6 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "glow": 0.16,
    "ao": false
   },
   {
@@ -708,7 +723,6 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "glow": 0.16,
    "ao": false
   },
   {
@@ -725,7 +739,6 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "glow": 0.16,
    "ao": false
   },
   {
@@ -742,7 +755,6 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "glow": 0.16,
    "ao": false
   },
   {
@@ -759,7 +771,6 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "glow": 0.16,
    "ao": false
   },
   {
@@ -776,7 +787,6 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "glow": 0.26,
    "ao": false
   },
   {
@@ -793,7 +803,6 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "glow": 0.16,
    "ao": false
   },
   {
@@ -810,7 +819,6 @@
    "tint": "#f3e9d2",
    "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
    "gain": 1.35,
-   "glow": 0.22,
    "ao": false
   },
   {
@@ -827,7 +835,6 @@
    "tint": "#f3e9d2",
    "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
    "gain": 1.35,
-   "glow": 0.22,
    "ao": false
   },
   {
@@ -844,7 +851,6 @@
    "tint": "#f3e9d2",
    "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
    "gain": 1.35,
-   "glow": 0.22,
    "ao": false
   }
  ]

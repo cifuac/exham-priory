@@ -211,7 +211,7 @@ function estalactitasBoca(gg) {
     if (!M.length) return;
     // (2.ª vuelta) sin luz en la caverna vista desde L6 las colgadas no se veían y la boca era un arco negro plano, como un decorado. Una
     // luz propia mínima y escalonada por hondura (sin luces nuevas): el dintel se lee, las de detrás apenas, y se pierden en lo oscuro
-    const EMIS = [0, 0, 0.06, 0.035]; // el dintel ya lo alumbra la gruta (con más, sus racimos se veían pálidos)
+    const EMIS = [0, 0, 0, 0]; // (29-nov) sin luz propia: las estalactitas no brillan // el dintel ya lo alumbra la gruta (con más, sus racimos se veían pálidos)
     for (let band = 0; band < 4; band++) {
       const Mb = M.filter((e) => e[1] === band); if (!Mb.length) continue;
       const mb = band ? mat("estalagmitas_boca_" + band, src.material && src.material.map ? src.material.map : null, { color: 0x5c574e, fog: 1 }) : m;
