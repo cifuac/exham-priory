@@ -98,7 +98,7 @@ function estudio() {
   const PX_ROW = 208, PX_W = 1122;   // filas de la tira original (px) y ancho útil
   const B = [
     // [eje del plano, coord. del plano, normal, centro horiz., ancho, y0, y1, yb0, paso, desfase u]
-    ["z", 5.395, [0, 0, -1], -12.95, 1.80, 7.61, 9.76, 8.03, 0.40, 0.07],   // muro sur, entre montantes
+    // (29-nov) la librería del muro sur se quitó (estudio_mob.py): sin su tira de lomos
     ["x", -6.665, [-1, 0, 0], 2.38, 1.90, 7.62, 10.15, 8.03, 0.40, 0.21], // antesala, librería doble (izq.)
     ["x", -6.665, [-1, 0, 0], 4.32, 1.90, 7.62, 10.15, 8.03, 0.40, 0.55], // antesala, librería doble (dcha.)
     ["x", -6.66, [-1, 0, 0], -4.61, 1.08, 7.62, 10.15, 8.03, 0.40, 0.33],
@@ -178,6 +178,8 @@ function telones() {
   // pierden en la oscuridad. Todas a ≥ 4 m del suelo (no estorban al paso) y unas pocas estalagmitas sobre rocas a las que no se sube.
   const gg = group("gruta", ["L6", "L7"]);
   estalactitasBoca(gg);
+  rocasBoca(gg);
+  velosBoca();
   // caverna nocturna: la sima, el puente de roca y el agua negra al fondo (muro sur z ≈ 204.9, detrás del agua)
   const gc = group("caverna", ["L6", "L7"]);
   // (28-nov) más oscuro y con algo de niebla: sin ella, a 70 m, el fondo pintado brillaba más que la propia caverna
@@ -185,12 +187,62 @@ function telones() {
   place(ab, [30.0, -33.95, 204.6], [0, 0, -1]); ab.name = "pintura_abismo"; gc.add(ab);
 }
 
+// (29-nov, v2) masas de roca irregulares que rompen los cantos rectos de la boca (lados y dintel), con el material de la propia gruta
+// (sin brillo), y 3 velos oscuros de borde difuso a distintas hondas que oscurecen el interior con la distancia
+let VELOS = [];
+function rocasBoca(gg) {
+  let tries = 0;
+  const go = () => {
+    const src = C.scene.getObjectByName("zone_gruta_piedra_gruta");
+    if (!src && tries++ < 40) return setTimeout(go, 500);
+    const m = src ? src.material.clone() : mat("roca_boca", null, { color: 0x3a372f });
+    if (m.emissive) m.emissive.setScalar(0);
+    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    // [x, y, z, rx, ry, rz]
+    const B = [[19.3, -41.5, 132.6, 1.9, 2.6, 2.2], [19.0, -37.0, 133.4, 1.6, 2.4, 1.9], [19.6, -33.4, 132.2, 2.0, 1.8, 2.3], [20.8, -30.6, 132.0, 2.6, 1.5, 2.2],
+      [44.7, -41.6, 132.4, 1.8, 2.4, 2.1], [45.0, -37.4, 133.2, 1.7, 2.6, 2.0], [44.4, -33.2, 132.4, 2.0, 1.9, 2.4], [43.2, -30.6, 132.1, 2.7, 1.5, 2.3],
+      [25.5, -30.2, 132.3, 3.4, 1.4, 1.9], [32.0, -29.8, 132.0, 3.8, 1.5, 2.1], [38.6, -30.3, 132.4, 3.2, 1.4, 1.9]];
+    for (const [x, y, z, rx, ry, rz] of B) {
+      const g = new THREE.IcosahedronGeometry(1, 3), P = g.attributes.position, v = new THREE.Vector3(), ph = rnd() * 9;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = v.clone().normalize();
+        const d = 1 + 0.28 * Math.sin(n.x * 4.1 + ph) * Math.cos(n.y * 3.7 + ph * 1.3) + 0.16 * Math.sin(n.z * 7.3 + n.x * 5.1 + ph) + 0.07 * Math.sin(n.y * 13 + n.x * 11 + ph);
+        P.setXYZ(i, n.x * d * rx, n.y * d * ry, n.z * d * rz); }
+      g.computeVertexNormals();
+      // el uv por proyección, para que lleve la textura de la roca
+      const uv = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { uv[2 * i] = (P.getX(i) + P.getZ(i)) / 4; uv[2 * i + 1] = P.getY(i) / 4; } g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rnd() * 0.5, rnd() * 6, rnd() * 0.5); o.name = "roca_boca"; gg.add(o);
+    }
+  };
+  go();
+}
+function veloTex() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d");
+  const g = x.createRadialGradient(128, 64, 6, 128, 64, 126); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.55, "rgba(0,0,0,0.85)"); g.addColorStop(0.85, "rgba(0,0,0,0.3)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  x.save(); x.scale(1, 0.5); x.translate(0, 64); x.fillStyle = g; x.fillRect(0, -64, 256, 256); x.restore();
+  // borde irregular: grumos de ruido
+  for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, r = 52 + Math.random() * 12; x.fillStyle = "rgba(0,0,0," + (0.05 + Math.random() * 0.12) + ")"; x.beginPath(); x.arc(128 + Math.cos(a) * r * 2.0, 64 + Math.sin(a) * r, 5 + Math.random() * 10, 0, 6.283); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function velosBoca() {
+  const gv = group("velos", ["L6", "L7"]); const t = veloTex();
+  for (const [z, w, h, op] of [[137.5, 26, 13, 0.42], [147, 36, 16, 0.5], [160, 50, 20, 0.6]]) {
+    const m = new THREE.MeshBasicMaterial({ map: t, color: 0x040403, transparent: true, opacity: op, depthWrite: false, fog: false, side: THREE.DoubleSide });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(32, -36.2, z); q.rotation.y = Math.PI; q.renderOrder = 5; q.name = "velo_boca"; q.userData.op = op; gv.add(q); VELOS.push(q);
+  }
+}
+
+// la textura de las estalactitas trae alfa < 1: paint.js lo toma por llama (alfa 0) y pinta un halo blanco; se fuerza alfa 1
+function opaca(m) { const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey ? m.customProgramCacheKey() : "";
+  m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.a = 1.0;"); };
+  m.customProgramCacheKey = () => k0 + "_a1"; m.needsUpdate = true; return m; }
+// sin respuesta a la luz: la luz de la caverna que hay justo encima las sobreiluminaba y el posproceso les pintaba un halo blanco
+function basica(map) { const m = new THREE.MeshBasicMaterial({ map: map || null, color: 0x15130f, fog: false }); m.name = "estalactitas_basica"; m.customProgramCacheKey = () => "estal_basica"; return m; }
 function estalactitasBoca(gg) {
   if (!C.loadGLB) return;
   C.loadGLB("assets/props/estalagmitas.glb").then((g) => {
     let src = null; g.scene.traverse((o) => { if (o.isMesh && !src) src = o; }); if (!src) return;
     const geo = src.geometry.clone(); geo.computeBoundingBox(); const bb = geo.boundingBox, h0 = bb.max.y - bb.min.y;
-    const m = mat("estalagmitas_boca", src.material && src.material.map ? src.material.map : null, { color: 0x5c574e, fog: 1 });
+    const m = basica(src.material && src.material.map ? src.material.map : null);
     const cols = ["col_gruta", "col_caverna_hanwell"].map((n) => C.scene.getObjectByName(n)).filter(Boolean);
     const rc = new THREE.Raycaster(); rc.firstHitOnly = true;
     const cast = (x, y, z, dy, far) => { rc.set(new THREE.Vector3(x, y, z), new THREE.Vector3(0, dy, 0)); rc.far = far; const h = rc.intersectObjects(cols, false)[0]; return h ? h.point.y : null; };
@@ -200,13 +252,15 @@ function estalactitasBoca(gg) {
     // (en el dintel, pocas y a saltos: en fila regular parecían una hilera de colgajos)
     const spots = [[18.8, 133.0, 3.0, 1], [26.5, 132.3, 4.6, 1], [35.2, 133.3, 3.3, 1], [45.0, 132.5, 4.1, 1],
       [21.0, 138.5, 5.2, 1], [29.5, 139.5, 4.4, 1], [38.5, 138.0, 5.0, 1], [24.5, 136.2, 3.6, 1], [33.0, 136.8, 4.0, 1], [42.0, 137.2, 3.8, 1], [25.0, 143.0, 4.8, 1], [37.0, 142.5, 4.4, 1], [30.0, 149.0, 5.2, 1], [21.5, 148.5, 4.6, 1], [39.0, 151.0, 5.0, 1], [17.0, 144.0, 4.6, 1], [33.5, 147.0, 5.4, 1], [43.0, 146.0, 4.2, 1], [26.0, 151.0, 5.0, 1],
+      [19.6, 131.8, 4.2, 1], [22.8, 132.6, 2.6, 1], [28.6, 131.9, 3.4, 1], [31.2, 133.4, 5.4, 1], [33.4, 132.0, 2.4, 1], [37.4, 132.7, 4.8, 1], [42.6, 133.2, 3.6, 1], [44.4, 131.6, 4.4, 1], [24.2, 134.2, 2.8, 1], [34.6, 134.4, 3.0, 1], [40.8, 134.6, 2.6, 1],
+      [19.4, 130.6, 3.4, 0], [44.6, 130.4, 3.6, 0], [20.4, 134.6, 2.8, 0], [43.8, 135.2, 3.0, 0],
       [16.0, 128.2, 3.0, 0], [47.5, 125.8, 3.2, 0], [20.2, 131.2, 2.4, 0]];
     for (const [x, z, sc, hang] of spots) {
       const s = sc * (0.85 + rnd() * 0.3), yaw = rnd() * Math.PI * 2;
       if (hang) { const c = cast(x, -39, z, 1, 30); if (c === null) continue; const tip = c - h0 * s; if (tip < -36.5) continue; // nada por debajo de 4 m del suelo
         dummy.position.set(x, c + bb.min.y * s * -1 - h0 * s + 0.15 * s, z); dummy.rotation.set(Math.PI, yaw, 0); }
       else { const gy = cast(x, -30, z, -1, 14); if (gy === null || gy < -39.2) continue; dummy.position.set(x, gy - bb.min.y * s - 0.1 * s, z); dummy.rotation.set(0, yaw, 0); }
-      dummy.scale.setScalar(s); dummy.updateMatrix(); M.push([dummy.matrix.clone(), !hang ? 0 : z < 134.5 ? 1 : z < 141 ? 2 : 3]);
+      dummy.scale.setScalar(s); dummy.updateMatrix(); M.push([dummy.matrix.clone(), !hang ? 0 : z < 135.2 ? 1 : z < 141 ? 2 : 3]);
     }
     if (!M.length) return;
     // (2.ª vuelta) sin luz en la caverna vista desde L6 las colgadas no se veían y la boca era un arco negro plano, como un decorado. Una
@@ -214,8 +268,8 @@ function estalactitasBoca(gg) {
     const EMIS = [0, 0, 0, 0]; // (29-nov) sin luz propia: las estalactitas no brillan // el dintel ya lo alumbra la gruta (con más, sus racimos se veían pálidos)
     for (let band = 0; band < 4; band++) {
       const Mb = M.filter((e) => e[1] === band); if (!Mb.length) continue;
-      const mb = band ? mat("estalagmitas_boca_" + band, src.material && src.material.map ? src.material.map : null, { color: 0x5c574e, fog: 1 }) : m;
-      if (band) { mb.emissive = new THREE.Color(0x8a8070).multiplyScalar(EMIS[band]); }
+      const mb = band ? basica(src.material && src.material.map ? src.material.map : null) : m;
+      
       const im = new THREE.InstancedMesh(geo, mb, Mb.length); Mb.forEach((e, i) => im.setMatrixAt(i, e[0])); im.instanceMatrix.needsUpdate = true;
       im.computeBoundingSphere && im.computeBoundingSphere(); im.name = band ? "estalactitas_boca_" + band : "estalactitas_boca"; gg.add(im);
     }
@@ -231,6 +285,7 @@ export async function init(ctx) {
 }
 let lastLv = null;
 export function update(dt, t, nivel) {
+  if (VELOS.length && C.camera) { const f = Math.max(0, Math.min(1, (133 - C.camera.position.z) / 14)); for (const q of VELOS) { q.material.opacity = q.userData.op * f; q.visible = f > 0.01; } }
   if (!nivel || nivel === lastLv) return; lastLv = nivel;
   for (const k in GROUPS) { const G = GROUPS[k]; G.group.visible = G.niveles.has(nivel); }
 }

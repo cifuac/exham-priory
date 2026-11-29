@@ -14,6 +14,7 @@ const LOOK = await import("./look.js").catch(e => { console.warn("look.js", e); 
 const PINT = await import("./pinturas.js").catch(e => { if (!/Failed to fetch|404|Importing a module script failed/i.test(String(e))) console.warn("pinturas.js", e); return {}; }); // piezas pintadas (retratos, tapices, inscripciones, telones de fondo)
 const SON = await import("./sonido.js").catch(e => { if (!/Failed to fetch|404|Importing a module script failed/i.test(String(e))) console.warn("sonido.js", e); return {}; }); // ambiente sonoro (SoundCraft); replacesAudio = true sustituye al sintetizado
 const CRIAT = await import("./criaturas.js").catch(e => { if (!/Failed to fetch|404|Importing a module script failed/i.test(String(e))) console.warn("criaturas.js", e); return {}; });
+const GRAJ = await import("./grajos.js").catch(e => { console.warn("grajos.js", e); return {}; }); // (29-nov) la bandada de grajos en vuelo
 // Texturas pintadas (manifiesto) y zonas detalladas (GLB por zona que sustituyen piezas del GLB base)
 const PAINTED = await fetch("assets/textures/painted/manifest.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
 // zones.json = { "zones": ["exterior", ...] }; cada zona vive en assets/zones/<id>.json (la escribe su propio agente)
@@ -230,6 +231,15 @@ for (const z of ZONES) {
     // más arriba: subiendo pegado al machón el jugador se quedaba parado (sonda con la física real: 12 de 14 subidas a 0,58–0,62 m del eje). Un cilindro invisible de 0,42 m
     // alrededor del eje (torre.py: SX −11,15, SZ −8,45), del suelo del estudio (7,5) al rellano (15), lo mantiene a ≥ 0,72 m, donde ya se sube.
     if (z.id === "torre" && z.collide !== false) { const nc = new THREE.CylinderGeometry(0.42, 0.42, 7.5, 24, 1, true).toNonIndexed(); nc.translate(-11.15, 11.25, -8.45); const c3 = new THREE.BufferGeometry(); c3.setAttribute("position", nc.attributes.position.clone()); colG.push(c3); }
+    // (29-nov) caverna: la hondonada en x 18–38, z 142–147,5 baja 1–3 m con labios de 1–2 m por el norte y el sur: quien la cruzaba hacia L15
+    // (o volvía) se quedaba dentro. Un cuenco invisible y suave (fondo plano a −42,6 y faldas de ~13° hasta −41,85, por encima de los labios) deja entrar y
+    // salir caminando por cualquier lado; donde el suelo real queda más alto (las rocas), manda el suelo.
+    if (z.id === "caverna_hanwell" && z.collide !== false) { const x0 = 16.2, x1 = 39.2, z0 = 139.3, z1 = 148.8, yo = -41.85, a0 = 20.5, a1 = 35.5, c0 = 142.6, c1 = 146.4, yi = -42.6;
+      const O = [[x0, yo, z0], [x1, yo, z0], [x1, yo, z1], [x0, yo, z1]], I = [[a0, yi, c0], [a1, yi, c0], [a1, yi, c1], [a0, yi, c1]], q = [I];
+      for (let k = 0; k < 4; k++) q.push([O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]]);
+      const v = []; const tri = (A, B, C) => { const ny = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); v.push(...A, ...(ny >= 0 ? B : C), ...(ny >= 0 ? C : B)); };
+      for (const [A, B, C, D] of q) { tri(A, B, C); tri(A, C, D); }
+      const cu = new THREE.BufferGeometry(); cu.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); colG.push(cu); }
     if (colG.length) { const cg = mergeGeometries(colG, false); cg.computeBoundsTree({ maxLeafTris: 8 }); const cm = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + z.id; scene.add(cm); colliders.push(cm); }
     if (camG.length) { const cg2 = mergeGeometries(camG, false); cg2.computeBoundsTree({ maxLeafTris: 8 }); const cm2 = new THREE.Mesh(cg2); cm2.name = "camcol_" + z.id; camColliders.push(cm2); }
     for (const L of z.lights || []) zoneLights.push(L);
@@ -882,6 +892,7 @@ LOOK_CTX.ZONE_AMB = ZONE_AMB; LOOK_CTX.ZONE_FOG = ZONE_FOG; LOOK_CTX.ZONES = ZON
 if (LOOK.init) { try { await LOOK.init(LOOK_CTX); } catch (e) { console.warn("look.init", e); } }
 if (PINT.init) { try { await PINT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, loadGLB, texLoader }); } catch (e) { console.warn("pinturas.init", e); } }
 if (CRIAT.init) { try { await CRIAT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, loadGLB, texLoader, cat, ui }); } catch (e) { console.warn("criaturas.init", e); } }
+if (GRAJ.init) { try { await GRAJ.init({ ...LOOK_CTX }); } catch (e) { console.warn("grajos.init", e); } }
 
 // altar (interacción E en L07)
 let altarMoved = false, altarAnim = 0;
@@ -1041,6 +1052,7 @@ function tick() {
   if (ui.open && ((tick._skip = ((tick._skip || 0) + 1) % 3) !== 0)) return; // con una lámina abierta el 3D queda detrás, desenfocado: basta 1 de cada 3 fotogramas
   if (PINT.update) { try { PINT.update(dt, t, player.level); } catch (e) { if (!tick._pw) { console.warn("pinturas.update", e); tick._pw = 1; } } }
   if (CRIAT.update) { try { CRIAT.update(dt, t, player.level); } catch (e) { if (!tick._cw) { console.warn("criaturas.update", e); tick._cw = 1; } } }
+  if (GRAJ.update) { try { GRAJ.update(dt, t); } catch (e) { if (!tick._gw) { console.warn("grajos.update", e); tick._gw = 1; } } }
   if (LOOK.update) { try { LOOK.update(dt, t, player.level); } catch (e) { if (!tick._lw) { console.warn("look.update", e); tick._lw = 1; } } }
   if (LOOK.render) { try { LOOK.render(t); } catch (e) { if (!tick._lr) { console.warn("look.render", e); tick._lr = 1; } paint.render(t); } } else paint.render(t);
 }

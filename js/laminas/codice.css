@@ -203,10 +203,10 @@
 #lamina .lomo-b{left:calc(var(--W) - var(--dR) - var(--t));width:calc(var(--dR) + var(--t));transform-origin:100% 50%;transform:rotateY(-90deg);background-position:0 0}
 #lamina .lomo-a{left:0;width:calc(var(--dL) + var(--t));transform-origin:0 50%;transform:rotateY(-90deg);background-position:calc(-1 * (var(--dR) + var(--t))) 0}
 /* cantos del bloque: una línea por hoja, más oscuros hacia la tabla; en reposo se escalonan (abanico) */
-#lamina .pila{background-color:#d3c29e}
-#lamina .pila.del{background-image:var(--luz-canto),repeating-linear-gradient(90deg,rgba(255,250,236,.42) 0 1px,rgba(96,72,44,.34) 1px 1.8px,rgba(0,0,0,0) 1.8px 3.1px),url(../../assets/laminas/libro/cantos_v.webp);
+#lamina .pila{background-color:#cdb78c}
+#lamina .pila.del{background-image:var(--luz-canto),repeating-linear-gradient(90deg,rgba(104,74,40,.15) 0 .7px,rgba(0,0,0,0) .7px 2.3px),url(../../assets/laminas/libro/cantos_v.webp);
   background-size:100% 100%,auto,100% 100%}
-#lamina .pila.inf,#lamina .pila.sup{background-image:var(--luz-canto),repeating-linear-gradient(180deg,rgba(255,250,236,.42) 0 1px,rgba(96,72,44,.34) 1px 1.8px,rgba(0,0,0,0) 1.8px 3.1px),url(../../assets/laminas/libro/cantos_h.webp);
+#lamina .pila.inf,#lamina .pila.sup{background-image:var(--luz-canto),repeating-linear-gradient(180deg,rgba(104,74,40,.15) 0 .7px,rgba(0,0,0,0) .7px 2.3px),url(../../assets/laminas/libro/cantos_h.webp);
   background-size:100% 100%,auto,100% 100%}
 #lamina .pila.der.del{left:calc(var(--W) + var(--pw));top:var(--o);width:var(--dR);height:var(--ph);transform-origin:0 50%;transform:rotateY(90deg);
   --luz-canto:linear-gradient(90deg,rgba(60,40,20,.14),rgba(40,26,12,.52))}
@@ -290,6 +290,11 @@
 #lamina .p-tit{font-family:var(--f-almendra);font-weight:400;font-size:1.6em;line-height:1.15;color:var(--tinta);margin:0;text-wrap:balance}
 #lamina .p-tema{font-family:var(--f-mano);font-style:italic;font-size:1em;line-height:1.3;color:var(--pizarra);margin:.55em 0 0;text-wrap:balance}
 #lamina .p-vin{display:block;max-width:56%;max-height:32%;min-height:0;object-fit:contain;mix-blend-mode:multiply;opacity:.86;margin:1.3em 0 1.15em;flex:0 1 auto}
+/* lema de Hogle en la portadilla (láminas que solo abren el cuaderno, sin imagen) */
+#lamina .p-lema{margin:1.5em 0 1.3em;padding:.9em .5em .8em;width:80%;border-top:1px solid rgba(36,26,16,.55);border-bottom:1px solid rgba(36,26,16,.55);flex:0 1 auto}
+#lamina .p-lema p{margin:0;font-family:var(--f-mano);font-style:italic;font-size:1.35em;line-height:1.28;color:var(--tinta);text-wrap:balance}
+#lamina .p-lema footer{margin-top:.6em;font-family:var(--f-cap);font-size:.7em;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--sepia)}
+#lamina .lam.solo{visibility:hidden}
 #lamina .p-ord{font-family:var(--f-cap);font-size:.76em;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--musgo-osc);margin:0}
 
 /* ---------------------------------------------------------------- el texto (flujo en columnas: una columna por página) */
@@ -387,6 +392,9 @@
 #lamina .lib-barra .lib-ant,#lamina .lib-barra .lib-sig{padding:.35em .85em;font-size:1.1em;min-width:44px}
 #lamina .lib-folio{min-width:9.5em;text-align:center;font-family:var(--f-cap);font-size:.86em;letter-spacing:.12em;color:var(--plata-luz);text-transform:uppercase}
 #lamina .lib-folio b{color:var(--hueso)}
+#lamina .lib-barra .lib-explica svg{width:1.15em;height:1.15em;flex:none}
+#lamina .libro-dlg.movil .lib-explica{order:7}
+#lamina .libro-dlg.lado .lib-explica{right:calc(var(--rr) / 2);top:var(--y0);transform:translateX(50%);max-width:calc(min(var(--rl), var(--rr)) - 22px);font-size:.93em;line-height:1.15;text-align:left;white-space:normal;padding:.25em .75em}
 #lamina .lib-barra .lib-seguir{border-color:rgba(107,122,69,.8);background:rgba(45,54,33,.75)}
 #lamina .lib-barra .lib-seguir svg{width:1.6em;height:1.6em;flex:none}
 #lamina .pg-sitio{cursor:default}
@@ -410,3 +418,15 @@
 #lamina .pg.colofon .pista-fin{font-size:1.04em;margin-top:.3em}
 #lamina .pg.colofon .col::before,#lamina .pg.colofon .col::after{content:"";display:block;width:34%;height:1px;background:linear-gradient(90deg,transparent,rgba(122,98,62,.5),transparent)}
 #lamina .hoja-chica.pg.colofon .col,#lamina .hoja-chica .pg.colofon .col{gap:.7em}
+/* una sola página: el lado del lomo es un borde limpio (sin cabezada ni cantos de la tapa izquierda asomando); lo que se ve a la izquierda del pliegue es solo el cuero de la tapa */
+#lamina .libro-dlg.movil .cabezada,#lamina .libro-dlg.movil .tapa-canto,#lamina .libro-dlg.movil .pila.izq{display:none}
+/* una sola página: sin hombros en la esquina del pliegue (dejaban un hueco oscuro al faltar la cabezada); la hoja y su alma se cuadran juntas */
+#lamina .libro-dlg.movil .pg.recto{clip-path:none}
+#lamina .libro-dlg.movil .hoja-g.pri>.alma{background:#e8dcc3}
+
+/* (29-nov) una sola página (movil), ya abierto: el lomo visto por dentro y las
+   cabezadas asomaban en las esquinas del lado del lomo como un escalón de cuero y un arquito suelto. Ahí sobran: la ceja de la
+   tabla derecha cierra el borde. (Durante la apertura y el cierre se ven, porque la tapa gira sobre el lomo.) */
+#lamina .libro-dlg.movil.listo .lomo-b,#lamina .libro-dlg.movil.listo .lomo-a,#lamina .libro-dlg.movil.listo .cabezada{visibility:hidden}
+#lamina .libro-dlg.movil .pg.verso{clip-path:none}
+#lamina .libro-dlg.movil .tapa-dentro{box-shadow:inset 0 0 0 .08em rgba(20,12,6,.6);background:url(../../assets/laminas/libro/piel.webp) 0 0/100% 100%;background-color:var(--cuero)}

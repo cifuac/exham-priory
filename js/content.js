@@ -53,6 +53,7 @@ export const LAMINAS = [
     exham: "Delapore reconstruye el priorato «según los cánones medievales» con un interior «absolutamente nuevo»: no había «detalle medieval que no estuviera diestramente reproducido». Lo que cruzamos es una copia de un castillo que a su vez copiaba un priorato que copiaba un templo. Como Strawberry Hill, la casa neogótica de Walpole, Exham es un signo de signos: un pasado vacío en el que el presente proyecta lo que no quiere ver.",
     cuento: "No había detalle medieval que no estuviera diestramente reproducido, y las partes nuevas armonizaban a la perfección con los muros y cimientos originales. […] Aunque Exham Priory estaba construido según los cánones medievales, su interior era absolutamente nuevo y se hallaba libre de vetustos fantasmas y nocivas alimañas.",
     imagen: "assets/illustrations/01_exterior.jpg",
+    soloLibro: true, lema: "fantasmas de falsificaciones", // comparte ilustración con otra lámina: abre solo el cuaderno, sin imagen; el lema (de la cita de Hogle) ocupa la portadilla
     pista: "Cruza la puerta gótica. Dentro, la gran sala de la planta baja."
   },
   {
@@ -111,9 +112,10 @@ export const LAMINAS = [
     cita: { texto: "La versión más primordial de este «intermedio» es la multiplicidad que recordamos visceralmente desde el momento del nacimiento, en el que estábamos tanto dentro como fuera de la madre y, por lo tanto, tanto vivos como aún no existentes (en ese sentido, muertos). […] Lo que sea que nos amenace con algo parecido a esta condición intermedia, incluso viva y muerta, concluye Kristeva, es lo que arrojamos […] en manifestaciones desfamiliarizadas, que a partir de entonces tememos y deseamos porque amenazan con volvernos a engullir y prometen devolvernos a nuestros orígenes primarios.", fuente: "Hogle sobre Kristeva, Powers of Horror (1980)" },
     exham: "Bajo el altar central de la cripta, entre inscripciones a la Magna Mater (Cibeles), la diosa madre cuyo culto Roma prohibió en vano, se abre el pasadizo hacia los que no son ni humanos ni bestias, ni vivos ni muertos. El priorato entero descansa sobre lo materno arcaico que la familia quiso enterrar y de lo que se alimentó. La llama del farol oscila: por la rendija sube el aliento de ese «intermedio».",
     cuento: "En el sótano podían aún verse inscripciones con letras tan inconfundibles como «DIV… OPS… MAGNA. MAT…», signo de la Magna Mater cuyo tenebroso culto fue en vano prohibido a los ciudadanos romanos. […] La llama del farol colocado junto al altar oscilaba, ligera pero evidentemente, debido a una corriente de aire que no soplaba antes.",
-    video: "assets/laminas/explica/abyeccion.mp4", videoPoster: "assets/laminas/explica/abyeccion.webp",
+    video: "assets/laminas/explica/abyeccion.mp4", videoLimpio: true, videoPoster: "assets/laminas/explica/abyeccion.webp",
     videoAlt: "La abyección según Kristeva: lo intermedio y ambiguo (vivo y muerto, humano y animal, dentro y fuera de la madre) se arroja fuera y vuelve como el monstruo. En Exham: la Magna Mater bajo el priorato, las ratas que se alimentan de vivos y muertos, los esqueletos semihumanos y Delapore. Cierra con Hogle, que sigue a Kristeva: debemos «separarnos para poder ser» una persona definible, y lo abyecto que arrojamos nos amenaza y a la vez nos atrae.",
     imagen: "assets/illustrations/05_cripta.jpg",
+    soloLibro: true, lema: "tanto vivos como aún no existentes", // comparte ilustración con otra lámina: abre solo el cuaderno, sin imagen; el lema (de la cita de Hogle) ocupa la portadilla
     pista: "Sir William desplazó el altar con una palanca. Baja por el orificio."
   },
   {
@@ -146,9 +148,10 @@ export const LAMINAS = [
     cita: { texto: "El término «gótico» ha sido durante mucho tiempo utilizado para proyectar preocupaciones modernas en un pasado deliberadamente vago, e incluso ficcionalizado. […] El gótico está intrínsecamente conectado con una explotación del pasado despojado de su contenido para simbolizar y disimular preocupaciones presentes, incluidas los prejuicios.", fuente: "Hogle, Introducción" },
     exham: "Lovecraft apila épocas como un anticuario: címrico, druida, romano, sajón, normando, inglés de 1610. Pero ninguna conserva su contenido: el culto de Cibeles se convierte al cristianismo «sin cambiar en lo fundamental sus creencias», y el ritual que sir William traduce es una dieta. Los monolitos son un pasado vago sobre el que el narrador de 1923 proyecta sus propios prejuicios: nótese que Trask mide esa «mezcolanza degradada» con el hombre de Piltdown, un fraude científico desenmascarado en 1953.",
     cuento: "Con una mirada presa de terror divisé un extraño túmulo, un imponente círculo de monolitos, unas ruinas romanas de baja bóveda, una pira funeraria sajona derruida y una primitiva construcción inglesa de madera.",
-    video: "assets/laminas/explica/estratos.mp4", videoPoster: "assets/laminas/explica/estratos.webp",
+    video: "assets/laminas/explica/estratos.mp4", videoLimpio: true, videoPoster: "assets/laminas/explica/estratos.webp",
     videoAlt: "Corte del precipicio con los estratos de Exham Priory, de abajo arriba: la caverna nocturna, la gruta prehistórica, la ruina romana, la pira y las celdas sajonas, el edificio inglés de 1610, la cripta romana, la base sajona, las torres góticas y la restauración de 1921–1923. Para cerrar, como señala Hogle, el gótico explota un pasado «despojado de su contenido» para simbolizar y disimular preocupaciones presentes.",
     imagen: "assets/illustrations/07_gruta.jpg",
+    soloLibro: true, lema: "un pasado despojado de su contenido", // comparte ilustración con otra lámina: abre solo el cuaderno, sin imagen; el lema (de la cita de Hogle) ocupa la portadilla
     pista: "Al sur, el edificio sajón bajo. Su puerta de roble está en el suelo."
   },
   {
@@ -204,6 +207,7 @@ export const LAMINAS = [
     exham: "El monólogo final retrocede por la lengua (en el original inglés: inglés moderno, inglés isabelino y medieval, latín, gaélico, gruñidos). Delapore, que vino a demostrar que «un De la Poer no tenía por qué ser un ser diabólico», es encontrado agazapado sobre el cuerpo «a medio devorar» de Norrys. Lo reprimido vuelve como herencia: «¿Por qué no iban a comer las ratas a un De la Poer si los De la Poer no se recataban de comer cosas prohibidas?». La anomalía no estaba en la gruta sino en él.",
     cuento: "¡Magna Mater! ¡Magna Mater!… Atys… Dia ad aghaidh ad aodaun… ¡agus bas dunach ort!… ¡Dhonas dholas ort, agus eat-sa!… Ungl… ungl… rrlh… […] Estas cosas y otras, según cuentan, decía yo cuando me encontraron en medio de las tinieblas tres horas después. Estaba agazapado […] sobre el cuerpo rechoncho y a medio devorar del capitán Norrys.",
     imagen: "assets/illustrations/10_caverna.jpg",
+    soloLibro: true, lema: "parte de nosotros mismos", // comparte ilustración con otra lámina: abre solo el cuaderno, sin imagen; el lema (de la cita de Hogle) ocupa la portadilla
     pista: "Cuando todo termine, despertarás en Hanwell."
   },
   {

@@ -442,7 +442,7 @@ export class Codice {
       if (!ev.getAttribute("src")) this.cargarExplicacion();
       ir(e.key === "Home" ? 0 : e.key === "End" ? (ev.duration || 0) : ev.currentTime + paso);
     });
-    ev.addEventListener("error", () => { if (!ev.getAttribute("src")) return; const b = $(".b-explica", lam); if (b) b.remove(); this.ponerModo("lamina"); });
+    ev.addEventListener("error", () => { if (!ev.getAttribute("src")) return; const b = $(".b-explica", lam); if (b) b.remove(); if (this.st.l.soloLibro) this.abrirLibro(); else this.ponerModo("lamina"); });
   }
   cargarExplicacion() {
     const ev = $(".ex-v", this.raiz), l = this.st.l;
@@ -463,7 +463,7 @@ export class Codice {
     if (m === "explica" && !ev) m = "lamina";
     this.st.modo = m;
     pl.classList.toggle("explica", m === "explica"); lam.classList.toggle("modo-explica", m === "explica");
-    if (b) { b.setAttribute("aria-pressed", String(m === "explica")); b.innerHTML = m === "explica" ? `${SVG.hoja}<span>Volver a la lámina</span>` : `${SVG.play}<span>Explicación animada</span>`; }
+    if (b) { b.setAttribute("aria-pressed", String(m === "explica")); b.innerHTML = m === "explica" ? `${SVG.hoja}<span>${l.soloLibro ? "Volver al libro" : "Volver a la lámina"}</span>` : `${SVG.play}<span>Explicación animada</span>`; }
     if (m === "explica") {
       if (this.capas) this.capas.parar();
       this.exQuiere = !quieto();
@@ -517,7 +517,7 @@ export class Codice {
     const n = (this.st.l && this.st.l.numero) || 1;
     const dL = Math.max(3, Math.round(D * (0.06 + 0.86 * (n - 1) / 15))), dR = Math.max(3, D - dL);
     // abanico de los cantos en reposo: las hojas del pie y del canto se escalonan hacia fuera (sin pasar mucho de la ceja)
-    const fan = (d) => Math.asin(Math.min(0.4, (o + 3) / d)) / RAD;
+    const fan = (d) => Math.asin(Math.min(0.4, o * 0.62 / d)) / RAD; // el canto asoma ~60 % de la ceja: el cuero queda a la vista, parejo
     // hoja pequeña (apaisado bajo): letra de 14–15 px y márgenes más ceñidos, para una medida de ~28 caracteres
     const em = doble && !bajo ? Math.max(16, Math.min(25, pw / 24.5)) : bajo ? Math.max(13.5, Math.min(15, pw / 14.5)) : 16;
     const mg = doble && !bajo ? { mi: 2.3, me: 2.0, mt: 3.2, mb: 2.6 } : bajo ? { mi: 1.3, me: 1.05, mt: 2.6, mb: 1.95 } : { mi: 1.5, me: 1.3, mt: 2.7, mb: 2.4 };
@@ -673,6 +673,7 @@ export class Codice {
     </div>
     <div class="lib-barra" role="toolbar" aria-label="Cuaderno de láminas">
       <button class="lib-cerrar" type="button" aria-keyshortcuts="Escape L"><span aria-hidden="true">✕</span> Cerrar el libro <kbd aria-hidden="true">Esc</kbd></button>
+      ${l.soloLibro && l.video && l.videoLimpio ? `<button class="lib-explica" type="button">${SVG.play}<span>Explicación animada</span></button>` : ""}
       <span class="esp"></span>
       <button class="lib-ant" type="button" aria-label="Página anterior (flecha izquierda)">‹</button>
       <span class="lib-folio" aria-live="polite"></span>
@@ -833,9 +834,11 @@ export class Codice {
       <div class="sep">${SVG.sep}</div>
       <h2 class="p-tit">${esc(l.titulo)}</h2>
       <p class="p-tema">${esc(l.tema)}</p>
-      ${this.sinVin ? "" : `<img class="p-vin" src="${BASE}margen/${estudioDe(l)}.webp" alt="" decoding="sync">`}
+      ${l.soloLibro ? this.lemaHtml(l) : this.sinVin ? "" : `<img class="p-vin" src="${BASE}margen/${estudioDe(l)}.webp" alt="" decoding="sync">`}
       <p class="p-ord">Lámina ${esc(l.ordinal)} de dieciséis</p></div></div>`;
   }
+  // láminas sin pliego (soloLibro): la portadilla no lleva imagen; en su lugar, el lema de Hogle en cursiva entre dos filetes de tinta
+  lemaHtml(l) { return `<blockquote class="p-lema"><p>«${esc(l.lema)}»</p><footer>Hogle</footer></blockquote>`; }
   // una página: 0 la portadilla; de 1 a N el texto; N+1 el colofón (doble página: si N es par; una página: si el remate
   // no cabe al pie de la última); si no, en blanco. Las imágenes se pintan ya descodificadas (decoding=sync): al cambiar
   // de página no hay un fotograma sin la capitular o sin el estudio de la portadilla.
@@ -1029,6 +1032,7 @@ export class Codice {
   async abrirLibro() {
     if (!this.st.abierta || this.L || this.zoom) return;
     const l = this.st.l, gen = this.gen;
+    if (l.soloLibro) { const lm = $(".lam", this.raiz); if (lm) lm.classList.add("solo"); } // (vuelve del modo explica: de nuevo sin pliego)
     if (this.capas) this.capas.parar();
     const ev = $(".ex-v", this.raiz); if (ev) { this.exQuiere = false; ev.pause(); }
     const L0 = (this.L = { v: 0, sp: 0, estado: "abriendo", anims: [] });
@@ -1145,6 +1149,7 @@ export class Codice {
       this.pre = null; this.premontarLuego();
       this.raiz.classList.remove("libro-on");
       const lam = $(".lam", this.raiz); if (lam) { lam.inert = false; lam.removeAttribute("aria-hidden"); }
+      if (this.st.l && this.st.l.soloLibro) { this.salidaSolo(); return; }
       if (this.st.abierta && this.st.modo !== "explica" && this.capas) this.capas.iniciar();
       return;
     }
@@ -1158,6 +1163,7 @@ export class Codice {
       dlg.hidden = true; dlg.innerHTML = ""; dlg.removeAttribute("style"); dlg.classList.remove("pre");
       velo.getAnimations().forEach((a) => a.cancel()); velo.style.opacity = "0";
       this.raiz.classList.remove("libro-on");
+      if (this.st.l && this.st.l.soloLibro) { this.salidaSolo(); return; } // sin pliego al que volver: se cierra la lámina entera
       const lam = $(".lam", this.raiz); if (lam) { lam.inert = false; lam.removeAttribute("aria-hidden"); }
       if (this.st.abierta && this.st.modo !== "explica" && this.capas) this.capas.iniciar();
       const b = $(".lam .b-libro", this.raiz); if (b) b.focus({ preventScroll: true });
@@ -1182,6 +1188,18 @@ export class Codice {
     const anims = this.animarLista(lista, T, (q, u) => [M.doble || q.th < 25, u < 0.72, true]);
     L.anims = anims;
     anims[0].onfinish = fin;
+  }
+
+  // láminas soloLibro: al cerrar el cuaderno se cierra la lámina, salvo que se pidiera la explicación animada: entonces el pliego
+  // aparece ya en modo explica (el grabado repetido nunca se ve: .plancha.explica lo oculta antes de quitar .solo)
+  salidaSolo() {
+    if (this.alSalir !== "explica") { this.onCerrar(); return; }
+    this.alSalir = null;
+    const lam = $(".lam", this.raiz); if (!lam || !this.st.abierta) return;
+    this.ponerModo("explica");
+    lam.classList.remove("solo"); lam.inert = false; lam.removeAttribute("aria-hidden");
+    if (!quieto()) lam.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+    const b = $(".b-explica", lam); if (b) b.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- pasar la hoja (el cuaderno no se mueve: gira la hoja)
@@ -1380,6 +1398,7 @@ export class Codice {
     if (b) {
       if (b.dataset.seguir || b.classList.contains("lib-seguir")) this.onCerrar();
       else if (b.classList.contains("lib-cerrar")) this.cerrarLibro();
+      else if (b.classList.contains("lib-explica")) { if (this.L && this.L.estado === "abierto") { this.alSalir = "explica"; this.cerrarLibro(); } }
       else if (b.classList.contains("lib-sig")) this.girar(1);
       else if (b.classList.contains("lib-ant")) this.girar(-1);
       return;
@@ -1439,12 +1458,18 @@ export class Codice {
       if (b.classList.contains("lam-cerrar")) this.onCerrar();
       else if (b.classList.contains("b-libro")) this.abrirLibro();
       else if (b.classList.contains("b-ampliar")) this.ampliar(true);
+      else if (b.classList.contains("b-explica") && l.soloLibro && this.st.modo === "explica") this.abrirLibro();
       else if (b.classList.contains("b-explica")) this.ponerModo(this.st.modo === "explica" ? "lamina" : "explica");
     });
     $(".lam-zoom", raiz).addEventListener("click", (e) => { if (e.target.closest(".zoom-cerrar") || e.target === e.currentTarget) this.ampliar(false); });
     $(".libro-dlg", raiz).addEventListener("click", (e) => this.clicLibro(e));
     this.cablearMarcas(lam);
     this.disponer();
+    if (l.soloLibro) { // sin pliego: se abre directamente el cuaderno (el pliego queda montado, pero invisible, bajo él)
+      lam.classList.add("solo"); lam.inert = true; lam.setAttribute("aria-hidden", "true");
+      this.abrirLibro();
+      return;
+    }
     this.montarExplicacion();
     this.montarCapas(l, gen);
     if (!quieto()) {
