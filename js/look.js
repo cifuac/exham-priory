@@ -239,7 +239,7 @@ const PRESETS = {
   // L6: niebla gris verdosa oscura (antes #3a3a2f: con la exposición al máximo volvía casi blanca la pared del fondo; la lámina 07 la
   // pinta en penumbra) + más luz de ambiente y exposición para que el suelo de huesos y las paredes se lean como en la lámina
   L6: { ill: "07_gruta", grade: ["#2c2b20", "#3d3c31", "#585647", "#827d62", "#aea686"], key: 0.33, contrast: 1.3, exp: [0.2, 4.4], expBias: 1.3,
-        fog: ["#2a2e25", 0.011], hemi: [0.6, "#a8ad9c", "#2c2a1e"], lightMul: 2.6, lantern: 2.6, ao: [1.0, 1.3], wash: [0.32, 0.8], glow: 1.0, vign: 0.62, vtop: 0.1, beams: 1 },
+        fog: ["#2a2e25", 0.011], hemi: [0.6, "#a8ad9c", "#2c2a1e"], lightMul: 2.6, lantern: 2.6, ao: [1.0, 1.3], wash: [0.32, 0.8], glow: 0.45, vign: 0.62, vtop: 0.1, beams: 1 }, // (29-nov) halo 1,0 → 0,45: los huesos claros hacían corona
   // L7: niebla algo más clara y verdosa y menos densa (antes #17160f/0.028: a ~60 m de la vista c1 la pared del fondo y el puente se
   // fundían en un pardo uniforme, y el puente, con más niebla que el telón del fondo, salía MÁS claro que lo de detrás). Ahora el fondo
   // es una bruma gris verdosa y el puente se recorta oscuro contra ella, como en la lámina 10.

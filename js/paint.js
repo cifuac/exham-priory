@@ -185,7 +185,7 @@ export class PaintPipeline {
       // tinta
       ink: U(new THREE.Color(0.11, 0.085, 0.06)), inkAmt: U(0.9), creaseLo: U(0.5), creaseHi: U(1.2), creaseAmt: U(0.85), texInk: U(0.5), lineW: U(1.0), fogDensity: U(0.01), lineFar: U(220),
       // rayado
-      hatchStart: U(0.34), hatchAmt: U(0.6), hatchPeriod: U(5.0), hatchAO: U(1.0),
+      hatchStart: U(0.34), hatchAmt: U(0.6), hatchPeriod: U(5.0), hatchAO: U(0.45),
       // halo, haces
       glowAmt: U(0.7), nBeams: U(0),
       // fuego (llamas marcadas con alfa 0 por look.js): paleta sRGB de las láminas, de brasa a núcleo; halo cálido
@@ -350,7 +350,7 @@ export class PaintPipeline {
         if (!sky) {
           float shade = smoothstep(hatchStart, hatchStart - 0.2, L);
           float shade2 = smoothstep(hatchStart - 0.1, hatchStart - 0.28, L);
-          float aoS = smoothstep(0.85, 0.35, ao)*hatchAO;
+          float aoS = smoothstep(0.78, 0.25, ao)*hatchAO; // (29-nov) más suave y solo en rincones hondos: la trama de oclusión cambiaba al moverse y titilaba
           shade = max(shade, aoS*0.9); shade2 = max(shade2, aoS*smoothstep(0.6, 0.25, ao));
           vec2 hp = gl_FragCoord.xy/dpr + camOff + (nz.xy-0.5)*1.5;
           float ang = abs(Nw.y) > 0.72 ? 0.12 : (Nv.x > 0.0 ? 1.15 : 1.98);
@@ -593,7 +593,7 @@ export class PaintPipeline {
         if (!sky) {
           float shade = smoothstep(hatchStart, hatchStart - 0.2, L);
           float shade2 = smoothstep(hatchStart - 0.1, hatchStart - 0.28, L);
-          float aoS = smoothstep(0.85, 0.35, ao)*hatchAO;
+          float aoS = smoothstep(0.78, 0.25, ao)*hatchAO; // (29-nov) más suave y solo en rincones hondos: la trama de oclusión cambiaba al moverse y titilaba
           shade = max(shade, aoS*0.9); shade2 = max(shade2, aoS*smoothstep(0.6, 0.25, ao));
           float hfade = (1.0 - fogF) * (1.0 - smoothstep(25.0, 70.0, zc));
           if ((shade > 0.01 || shade2 > 0.01) && hfade > 0.001) {
@@ -603,10 +603,13 @@ export class PaintPipeline {
             else if (aN.x > aN.z) { float sg = Nw.x > 0.0 ? -1.0 : 1.0; p2 = vec2(Pw.z*sg, Pw.y); dx2 = vec2(dPx.z*sg, dPx.y); dy2 = vec2(dPy.z*sg, dPy.y); ang = 1.15; }
             else { float sg = Nw.z > 0.0 ? 1.0 : -1.0; p2 = vec2(Pw.x*sg, Pw.y); dx2 = vec2(dPx.x*sg, dPx.y); dy2 = vec2(dPy.x*sg, dPy.y); ang = 1.15; }
             // en una arista viva (derivada desbocada) no se raya: ahí ya hay contorno
-            float mpp = zc*2.0*tanFov.y/res.y; float sane = 1.0 - smoothstep(8.0, 16.0, (length(dx2) + length(dy2))/max(mpp, 1e-6));
+            float mpp = zc*2.0*tanFov.y/res.y; float sane = 1.0 - smoothstep(3.5, 7.0, /* (29-nov) antes 8–16: en caras oblicuas (bajo un travesaño, derrames) el rayado se apretaba y titilaba */ (length(dx2) + length(dy2))/max(mpp, 1e-6));
             float h1 = shade > 0.01 ? hatchW(p2, dx2, dy2, ang, hatchPeriod*dpr, 0.6 + 1.1*shade, 0.0) * shade : 0.0;
             float h2 = shade2 > 0.01 ? hatchW(p2, dx2, dy2, ang + 1.35, hatchPeriod*1.15*dpr, 0.5 + 1.0*shade2, 0.5) * shade2 : 0.0;
-            v = mix(v, ink, clamp(h1 + h2*0.85, 0.0, 1.0)*hatchAmt*hfade*sane*(1.0 - fireN));
+            // (29-nov) caras que miran hacia abajo (bajo travesaños, dinteles, vigas): sin rayado; vistas desde abajo la rejilla se
+            // apretaba en una tira fina y titilaba al moverse. Siguen oscuras por su propia sombra.
+            float bajo = 1.0 - smoothstep(-0.55, -0.8, Nw.y);
+            v = mix(v, ink, clamp(h1 + h2*0.85, 0.0, 1.0)*hatchAmt*hfade*sane*bajo*(1.0 - fireN));
           }
         }
         // ---- contorno ----
