@@ -948,10 +948,34 @@ const audio = (() => {
 status("Listo. Pulsa «Entrar en el priorato».");
 if (window.portada) window.portada.listo(); else { enterBtn.removeAttribute("aria-disabled"); enterBtn.removeAttribute("aria-busy"); }
 let running = false;
+// (29-nov) con progreso guardado (láminas leídas en localStorage), la portada ofrece «Continuar el recorrido» y «Empezar de nuevo»;
+// este borra el progreso (pide confirmación con un segundo clic) y entra desde el principio
+const reiniciarBtn = document.getElementById("reiniciar");
+function prepararPortada() {
+  const hay = ui.visited.size > 0, sp = enterBtn.querySelector("span");
+  if (sp) sp.textContent = hay ? "Continuar el recorrido" : "Entrar en el priorato";
+  if (reiniciarBtn) { reiniciarBtn.hidden = !hay; reiniciarBtn.textContent = "Empezar de nuevo"; reiniciarBtn.classList.remove("aviso"); }
+}
+prepararPortada();
+if (reiniciarBtn) {
+  let armado = 0;
+  reiniciarBtn.onclick = () => {
+    if (running || enterBtn.getAttribute("aria-disabled") === "true") return;
+    if (!armado) {
+      reiniciarBtn.textContent = `¿Borrar el progreso (${ui.visited.size} / ${LAMINAS.length})? Pulsa otra vez`; reiniciarBtn.classList.add("aviso");
+      armado = setTimeout(() => { armado = 0; prepararPortada(); }, 4500); return;
+    }
+    clearTimeout(armado); armado = 0;
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("exham.")) localStorage.removeItem(k); } catch (e) {}
+    ui.visited.clear(); ui.renderProgress(); prepararPortada();
+    enterBtn.click();
+  };
+}
 enterBtn.onclick = () => {
   if (running) return; // la portada tarda 0,7 s en fundirse: un segundo clic no debe arrancar el sonido dos veces
   if (!SON.replacesAudio) audio.start(); if (SON.start) { try { SON.start({ THREE, camera, player, ui, lights }); } catch (e) { console.warn("sonido.start", e); } } try { introFilm.pause(); } catch (e) {}
   if (window.portada) window.portada.salir(); else intro.style.display = "none";
+  document.body.classList.add("jugando");
   running = true; window.__introHasta = performance.now() + 6500; teleport("L0"); zonasPara("L0"); ui.setLevel("L0");
   const oeste = "Camina hacia el oeste, entre los huertos, hasta la puerta del priorato.";
   if (isTouch) { ui.hint("Arrastra para mirar, camina con el mando de la esquina y toca dos veces para abrir una lámina.", true); setTimeout(() => ui.hint(oeste, true), 5500); setTimeout(() => ui.hint("", false), 12500); } // en el teléfono la portada no da la indicación táctil

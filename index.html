@@ -78,6 +78,7 @@ canvas{display:block}
 .k-ico--lamina{--ico:url(assets/ui/icono_lamina.svg)} .k-ico--puerta{--ico:url(assets/ui/icono_puerta.svg)}
 .k-ico--reproducir{--ico:url(assets/ui/icono_reproducir.svg)}
 .k-ico--teclas{--ico:url(assets/ui/icono_teclas.svg)} .k-ico--pausa{--ico:url(assets/ui/icono_pausa.svg)}
+.k-ico--pantalla{--ico:url(assets/ui/icono_pantalla.svg)} .k-ico--pantalla-salir{--ico:url(assets/ui/icono_pantalla_salir.svg)}
 /* botón de texto: principal = aguada de gouache (máscara pintada + veta del pincel) teñida con --c; secundario = marco doble a pluma */
 .k-btn{--c:var(--k-accion);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:12px;
   box-sizing:border-box;min-height:var(--k-boton);min-width:var(--k-toque);padding:12px 30px;margin:0;
@@ -589,9 +590,23 @@ canvas{display:block}
   #intro{transition:none}#intro .p-capas{display:none}
   .k-btn .k-ico,.k-btn--principal::after{transition:none}
 }
+
+/* (29-nov) «Empezar de nuevo» (portada, si hay progreso guardado) y pantalla completa: discretos, a pluma */
+#intro .k-botones{gap:26px;align-items:center;flex-wrap:wrap}
+.k-btn-texto{font-family:var(--f-cap);font-weight:700;font-size:13px;letter-spacing:.14em;color:#3b3127;background:none;border:0;
+  border-bottom:1px solid rgba(59,49,39,.45);padding:7px 2px 5px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,border-color .2s}
+.k-btn-texto:hover,.k-btn-texto:focus-visible{color:#1d1813;border-color:#1d1813}
+.k-btn-texto.aviso{color:#6b2a1c;border-color:#6b2a1c}
+.k-pantalla-portada{position:fixed;top:14px;right:14px;z-index:60;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;
+  background:rgba(236,229,213,.55);color:#3b3127;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
+.k-pantalla-portada:hover,.k-pantalla-portada:focus-visible{opacity:1;background:rgba(236,229,213,.85)}
+.k-pantalla-portada .k-ico{width:20px;height:20px}
+body.jugando .k-pantalla-portada{display:none}
+.k-pantalla-btn[hidden]{display:none!important}
 </style>
 <div id="app"></div>
 <div id="grain"></div><div id="vignette"></div>
+<button type="button" class="k-pantalla-portada k-pantalla-btn" id="pantallaPortada" aria-label="Pantalla completa (F)" aria-pressed="false" title="Pantalla completa (F)"><i class="k-ico k-ico--pantalla" aria-hidden="true"></i></button>
 <div class="hud" id="hud" inert>
   <div class="plate" id="lvl"><div class="eyebrow" id="lvlEyebrow">Estación I · Exterior</div><div class="name" id="lvlName">El camino desde Anchester</div><span class="k-filete" aria-hidden="true"></span></div>
   <div id="compass" aria-hidden="true"><div class="ring"></div><span class="pt" style="left:46px;top:15px">N</span><span class="pt" style="left:46px;top:78px">S</span><span class="pt" style="left:77px;top:46px">E</span><span class="pt o" style="left:15px;top:45px">O</span><div class="needle" id="needle"></div></div>
@@ -599,6 +614,7 @@ canvas{display:block}
   <div class="hud-botones">
     <button type="button" class="k-btn-ico k-btn-ico--noche" id="hudMapa" aria-label="Mapa del recorrido (M)" title="Mapa del recorrido (M)"><i class="k-ico k-ico--mapa" aria-hidden="true"></i></button>
     <button type="button" class="k-btn-ico k-btn-ico--noche" id="hudSonido" aria-label="Silenciar el sonido (N)" aria-pressed="false" title="Silenciar el sonido (N)"><i class="k-ico k-ico--sonido" aria-hidden="true"></i></button>
+    <button type="button" class="k-btn-ico k-btn-ico--noche k-pantalla-btn" id="hudPantalla" aria-label="Pantalla completa (F)" aria-pressed="false" title="Pantalla completa (F)"><i class="k-ico k-ico--pantalla" aria-hidden="true"></i></button>
     <button type="button" class="k-btn-ico k-btn-ico--noche" id="hudTeclas" aria-label="Controles del teclado (H)" aria-controls="controls" aria-expanded="true" title="Controles del teclado (H)"><i class="k-ico k-ico--teclas" aria-hidden="true"></i></button>
   </div>
   <div id="reticle"></div>
@@ -658,6 +674,7 @@ canvas{display:block}
         </div>
         <div class="k-botones btns">
           <button type="button" id="enter" class="k-btn k-btn--principal" aria-disabled="true" aria-busy="true" aria-describedby="status" aria-label="Entrar en el priorato (cargando)"><span>Entrar en el priorato</span></button>
+          <button type="button" id="reiniciar" class="k-btn-texto" hidden>Empezar de nuevo</button>
         </div>
       </div>
     </section>
@@ -948,6 +965,18 @@ canvas{display:block}
     mudo = !mudo; SONIDO.silenciar(mudo);
     son.setAttribute("aria-pressed", String(mudo)); son.querySelector(".k-ico").className = "k-ico " + (mudo ? "k-ico--silencio" : "k-ico--sonido");
     const ui = window.exham && window.exham.ui; if (ui) ui.hint(mudo ? "Sonido silenciado (N para volver a oír)" : "", mudo);
+  }
+  // pantalla completa (botón discreto en la portada y en el HUD, y tecla F); donde el navegador no la permite (iPhone), no se muestra
+  const fsBtns = [$("hudPantalla"), $("pantallaPortada")].filter(Boolean), raizFs = document.documentElement;
+  const fsOk = !!(raizFs.requestFullscreen || raizFs.webkitRequestFullscreen);
+  const enFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const alternaFs = () => { try { if (enFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = (raizFs.requestFullscreen || raizFs.webkitRequestFullscreen).call(raizFs); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
+  const pintaFs = () => { const on = enFs(); fsBtns.forEach((b) => { const t = on ? "Salir de pantalla completa (F)" : "Pantalla completa (F)"; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", t); b.title = t; const i = b.querySelector(".k-ico"); if (i) i.className = "k-ico " + (on ? "k-ico--pantalla-salir" : "k-ico--pantalla"); }); };
+  if (!fsOk) fsBtns.forEach((b) => { b.hidden = true; });
+  else {
+    fsBtns.forEach((b) => b.addEventListener("click", alternaFs));
+    document.addEventListener("fullscreenchange", pintaFs); document.addEventListener("webkitfullscreenchange", pintaFs);
+    addEventListener("keydown", (e) => { if (e.code !== "KeyF" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const u = window.exham && window.exham.ui; if (u && (u.open || u.mapOpen)) return; alternaFs(); });
   }
   $("hudMapa").addEventListener("click", () => tecla("KeyM", "m"));
   son.addEventListener("click", alternaSonido);
