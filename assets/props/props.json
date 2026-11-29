@@ -337,7 +337,8 @@
    "collide": false,
    "replace": [
     "^esq_2_"
-   ]
+   ],
+   "gain": 0.78
   },
   {
    "id": "esqueleto_celda_5",
@@ -353,7 +354,8 @@
    "collide": false,
    "replace": [
     "^esq_5_"
-   ]
+   ],
+   "gain": 0.78
   },
   {
    "id": "esqueleto_celda_8",
@@ -369,7 +371,8 @@
    "collide": false,
    "replace": [
     "^esq_8_"
-   ]
+   ],
+   "gain": 0.78
   },
   {
    "id": "esqueleto_escalera",
@@ -398,7 +401,8 @@
    "rotY": 40,
    "height": 1.6,
    "axis": "max",
-   "collide": false
+   "collide": false,
+   "gain": 0.78
   },
   {
    "id": "esqueleto_gruta_2",
@@ -411,7 +415,8 @@
    "rotY": -120,
    "height": 1.6,
    "axis": "max",
-   "collide": false
+   "collide": false,
+   "gain": 0.78
   },
   {
    "id": "farol_1",
@@ -707,7 +712,8 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "ao": false
+   "ao": false,
+   "gain": 0.78
   },
   {
    "id": "esq_gruta_b",
@@ -723,7 +729,8 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "ao": false
+   "ao": false,
+   "gain": 0.78
   },
   {
    "id": "esq_gruta_c",
@@ -739,7 +746,8 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "ao": false
+   "ao": false,
+   "gain": 0.78
   },
   {
    "id": "esq_gruta_d",
@@ -755,7 +763,8 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "ao": false
+   "ao": false,
+   "gain": 0.78
   },
   {
    "id": "esq_gruta_e",
@@ -771,7 +780,8 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "ao": false
+   "ao": false,
+   "gain": 0.78
   },
   {
    "id": "esq_sima_a",
@@ -787,7 +797,8 @@
    "collide": false,
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
-   "ao": false
+   "ao": false,
+   "gain": 0.78
   },
   {
    "id": "esq_cripta_a",

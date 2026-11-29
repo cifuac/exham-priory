@@ -440,7 +440,10 @@ async function buildBonesV2(ctx) {
           m4.toArray(mats, k * 16);
           const sh = 0.32 + 0.68 * Math.pow(d[o + 9] / enc[5], 0.9); // sombra entre piezas más suave: el suelo ya no sale negro
           const tc = tints[d[o + 10]] || tints[0];
-          const sk = TYPES[t].startsWith("craneo") ? ((rname === "gruta" || rname === "sima") ? 0.68 : 0.86) : 1; // cráneos algo menos claros: sin el brillo de «palomitas» (28-nov: en gruta y sima, 0,74)
+          // (29-nov) en la gruta y la sima la escena va con mucha luz de ambiente y exposición automática (look.js, L6): el hueso, el
+          // material más claro, salía casi blanco y parecía brillar aun sin luz propia. Ahí todo el hueso baja de tono y el cráneo más.
+          const hondo = rname === "gruta" || rname === "sima";
+          const sk = (TYPES[t].startsWith("craneo") ? (hondo ? 0.56 : 0.86) : 1) * (hondo ? 0.72 : 1); // cráneos algo menos claros: sin el brillo de «palomitas»
           cols[k * 3] = tc[0] * sh * sk; cols[k * 3 + 1] = tc[1] * sh * sk; cols[k * 3 + 2] = tc[2] * sh * sk;
         });
         typeTotal[t] += list.length;
