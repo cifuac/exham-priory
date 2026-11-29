@@ -1,0 +1,521 @@
+{
+"frames": {
+"sombras_rejas_0001": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0002": {
+"duration": 83,
+"frame": {
+"x": 121,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0003": {
+"duration": 83,
+"frame": {
+"x": 242,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0004": {
+"duration": 83,
+"frame": {
+"x": 363,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0005": {
+"duration": 83,
+"frame": {
+"x": 484,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0006": {
+"duration": 83,
+"frame": {
+"x": 605,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0007": {
+"duration": 83,
+"frame": {
+"x": 726,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0008": {
+"duration": 83,
+"frame": {
+"x": 847,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0009": {
+"duration": 83,
+"frame": {
+"x": 968,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0010": {
+"duration": 83,
+"frame": {
+"x": 1089,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0011": {
+"duration": 83,
+"frame": {
+"x": 1210,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0012": {
+"duration": 83,
+"frame": {
+"x": 1331,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0013": {
+"duration": 83,
+"frame": {
+"x": 1452,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0014": {
+"duration": 83,
+"frame": {
+"x": 1573,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0015": {
+"duration": 83,
+"frame": {
+"x": 1694,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0016": {
+"duration": 83,
+"frame": {
+"x": 1815,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0017": {
+"duration": 83,
+"frame": {
+"x": 1936,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0018": {
+"duration": 83,
+"frame": {
+"x": 2057,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0019": {
+"duration": 83,
+"frame": {
+"x": 2178,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0020": {
+"duration": 83,
+"frame": {
+"x": 2299,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0021": {
+"duration": 83,
+"frame": {
+"x": 2420,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0022": {
+"duration": 83,
+"frame": {
+"x": 2541,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0023": {
+"duration": 83,
+"frame": {
+"x": 2662,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+},
+"sombras_rejas_0024": {
+"duration": 83,
+"frame": {
+"x": 2783,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"rotated": false,
+"sourceSize": {
+"w": 121,
+"h": 113
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 121,
+"h": 113
+},
+"trimmed": false
+}
+},
+"meta": {
+"app": "AniCraft 0.2.1 + EffectCraft 0.25.1 (empaquetado: anim_demo/src/c12_base.py)",
+"image": "sombras_rejas.webp",
+"format": "RGBA8888",
+"scale": "1",
+"size": {
+"w": 2904,
+"h": 113
+},
+"frameRate": 12,
+"fotogramas": 24,
+"celdas": 24
+}
+}

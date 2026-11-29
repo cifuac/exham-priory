@@ -1,0 +1,182 @@
+{
+ "version": 1,
+ "pila": [
+  "cielo",
+  "valle",
+  "niebla_b",
+  "priorato",
+  "niebla_a",
+  "aguada",
+  "grano"
+ ],
+ "formatos": {
+  "h": {
+   "tam": [
+    2752,
+    1536
+   ],
+   "plana": "portada_16x9.webp",
+   "mini": "portada_16x9_mini.webp",
+   "capas": {
+    "cielo": "capas/h_cielo.webp",
+    "valle": "capas/h_valle.webp",
+    "priorato": "capas/h_priorato.webp",
+    "aguada": "capas/h_aguada.webp"
+   },
+   "horizonte_pct": [
+    60.0,
+    69.0
+   ],
+   "niebla_b": {
+    "top": 0.56,
+    "alto": 0.3,
+    "opac": 0.55,
+    "seg": 150,
+    "archivo": "capas/niebla_b.webp",
+    "nota": "banda a la mitad de resolución (1024 px de tesela), remuestreada con la tesela repetida a los lados"
+   },
+   "niebla_a": {
+    "top": 0.7,
+    "alto": 0.34,
+    "opac": 0.5,
+    "seg": 95,
+    "archivo": "capas/niebla_a.webp",
+    "nota": "banda a la mitad de resolución (1024 px de tesela), remuestreada con la tesela repetida a los lados",
+    "nota_integracion": "opacidad 0,75 → 0,5 (crítica 2, fidelidad): con menos bruma delante, el pie del risco se lee unido a la tierra y el priorato no flota sobre un peñón aislado"
+   },
+   "zona_tranquila_pct": {
+    "x": 4.0,
+    "y": 10.0,
+    "w": 44.0,
+    "h": 74.0
+   },
+   "contraste_zona": {
+    "lum_p5": 0.147,
+    "lum_mediana": 0.413,
+    "lum_p95": 0.837,
+    "tinta_2a2119_peor": 2.96,
+    "hueso_efe8d8_peor": 1.03
+   },
+   "zonas_texto_pct": {
+    "texto_tinta": {
+     "x": 4.0,
+     "y": 34.0,
+     "w": 44.0,
+     "h": 40.0,
+     "tinta_peor": 5.41,
+     "hueso_peor": 1.06
+    },
+    "cielo_oscuro": {
+     "x": 4.0,
+     "y": 6.0,
+     "w": 44.0,
+     "h": 22.0,
+     "tinta_peor": 2.04,
+     "hueso_peor": 1.78
+    }
+   },
+   "encuadre": {
+    "object_position": "78% 50%",
+    "anclaje": "paralaje de puntero permitido (inset -3%)"
+   },
+   "bytes": {
+    "cielo": 145600,
+    "valle": 81716,
+    "priorato": 440670,
+    "aguada": 117188,
+    "plana": 475246
+   }
+  },
+  "v": {
+   "tam": [
+    1152,
+    2064
+   ],
+   "plana": "portada_9x16.webp",
+   "mini": "portada_9x16_mini.webp",
+   "capas": {
+    "cielo": "capas/v_cielo.webp",
+    "valle": "capas/v_valle.webp",
+    "priorato": "capas/v_priorato.webp",
+    "aguada": "capas/v_aguada.webp"
+   },
+   "horizonte_pct": [
+    50.0,
+    58.0
+   ],
+   "niebla_b": {
+    "top": 0.5,
+    "alto": 0.2,
+    "opac": 0.55,
+    "seg": 150,
+    "archivo": "capas/niebla_b.webp",
+    "nota": "banda a la mitad de resolución (1024 px de tesela), remuestreada con la tesela repetida a los lados"
+   },
+   "niebla_a": {
+    "top": 0.62,
+    "alto": 0.26,
+    "opac": 0.55,
+    "seg": 95,
+    "archivo": "capas/niebla_a.webp",
+    "nota": "banda a la mitad de resolución (1024 px de tesela), remuestreada con la tesela repetida a los lados"
+   },
+   "zona_tranquila_pct": {
+    "x": 6.0,
+    "y": 66.0,
+    "w": 88.0,
+    "h": 28.0
+   },
+   "contraste_zona": {
+    "lum_p5": 0.341,
+    "lum_mediana": 0.628,
+    "lum_p95": 0.815,
+    "tinta_2a2119_peor": 5.88,
+    "hueso_efe8d8_peor": 1.01
+   },
+   "zonas_texto_pct": {
+    "titulo_tinta": {
+     "x": 6.0,
+     "y": 19.0,
+     "w": 88.0,
+     "h": 14.0,
+     "tinta_peor": 6.26,
+     "hueso_peor": 1.1
+    },
+    "texto_tinta": {
+     "x": 6.0,
+     "y": 66.0,
+     "w": 88.0,
+     "h": 28.0,
+     "tinta_peor": 5.88,
+     "hueso_peor": 1.01
+    },
+    "cielo_oscuro": {
+     "x": 6.0,
+     "y": 3.0,
+     "w": 88.0,
+     "h": 16.0,
+     "tinta_peor": 2.66,
+     "hueso_peor": 1.4
+    }
+   },
+   "encuadre": {
+    "object_position": "100% 50%",
+    "anclaje": "capas pegadas al borde derecho (inset -3% 0 -3% -6%), sin paralaje de puntero: la torre redonda queda a ~1,5 % del borde"
+   },
+   "bytes": {
+    "cielo": 67126,
+    "valle": 39296,
+    "priorato": 228856,
+    "aguada": 132896,
+    "plana": 270626
+   }
+  }
+ },
+ "grano": {
+  "archivo": "capas/papel_grano.webp",
+  "tesela_px": 256,
+  "mostrar_px": 512,
+  "mezcla": "normal",
+  "nota": "tesela de 256 px (media de bloques 2×2 de la original, sin costura), 66 KB; se muestra a 512 px"
+ }
+}

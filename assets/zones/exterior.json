@@ -1,0 +1,13 @@
+{
+ "title": "Exterior: el precipicio, el priorato y los huertos",
+ "file": "assets/zones/exterior.glb",
+ "replace": [
+  "^(macizo_caliza|valle_suelo|hierba_meseta_[NSEW]|laja_\\d+|matorral_\\d+|camino_anchester|col_\\d+_\\d+|bancal_\\d+|cerca_[NS]_end|arq_ciega_.*|hiedra_\\d+|musgo_\\d+|torre_(oeste|sur|noreste|sureste)_(cordon|matacan|almena|garita|saetera|nido|liquen).*|contrafuerte_[NS]_.*|canecillo_[NS]_.*|hilada_pizarra_.*|cumbrera|chimenea_tejado_.*|tejado_[NS]|hood_.*|grajo_.*|cimiento_oeste_\\d+|sillar_romano_[NS]_\\d+|cordon_[NSEW]_.*|arquivolta_.*|escalinata_puerta_\\d|cornisa_[NSEW]|estudio_guardapolvo|zoc_E_end)$"
+ ],
+ "lights": [
+  { "pos": [19.4, 4.1, 0.0], "color": "#ffc07a", "intensity": 1.65, "dist": 16, "flicker": 0.22 },
+  { "pos": [22.8, 3.2, 0.0], "color": "#ffd29b", "intensity": 0.65, "dist": 18, "flicker": 0.08 },
+  { "pos": [-19.4, 10.6, 0.0], "color": "#ffbc72", "intensity": 0.85, "dist": 14, "flicker": 0.14 }
+ ],
+ "collide": true
+}

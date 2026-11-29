@@ -1,0 +1,647 @@
+{
+"frames": {
+"cola_gato_0001": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0002": {
+"duration": 83,
+"frame": {
+"x": 100,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0003": {
+"duration": 83,
+"frame": {
+"x": 200,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0004": {
+"duration": 83,
+"frame": {
+"x": 300,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0005": {
+"duration": 83,
+"frame": {
+"x": 400,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0006": {
+"duration": 83,
+"frame": {
+"x": 500,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0007": {
+"duration": 83,
+"frame": {
+"x": 600,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0008": {
+"duration": 83,
+"frame": {
+"x": 700,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0009": {
+"duration": 83,
+"frame": {
+"x": 800,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0010": {
+"duration": 83,
+"frame": {
+"x": 900,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0011": {
+"duration": 83,
+"frame": {
+"x": 1000,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0012": {
+"duration": 83,
+"frame": {
+"x": 1100,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0013": {
+"duration": 83,
+"frame": {
+"x": 1200,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0014": {
+"duration": 83,
+"frame": {
+"x": 1300,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0015": {
+"duration": 83,
+"frame": {
+"x": 1400,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0016": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0017": {
+"duration": 83,
+"frame": {
+"x": 1500,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0018": {
+"duration": 83,
+"frame": {
+"x": 1600,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0019": {
+"duration": 83,
+"frame": {
+"x": 1700,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0020": {
+"duration": 83,
+"frame": {
+"x": 1800,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0021": {
+"duration": 83,
+"frame": {
+"x": 1900,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0022": {
+"duration": 83,
+"frame": {
+"x": 2000,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0023": {
+"duration": 83,
+"frame": {
+"x": 2100,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0024": {
+"duration": 83,
+"frame": {
+"x": 2200,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0025": {
+"duration": 83,
+"frame": {
+"x": 2300,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0026": {
+"duration": 83,
+"frame": {
+"x": 2400,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0027": {
+"duration": 83,
+"frame": {
+"x": 2500,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0028": {
+"duration": 83,
+"frame": {
+"x": 2600,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0029": {
+"duration": 83,
+"frame": {
+"x": 2700,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+},
+"cola_gato_0030": {
+"duration": 83,
+"frame": {
+"x": 2800,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"rotated": false,
+"sourceSize": {
+"w": 100,
+"h": 58
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 100,
+"h": 58
+},
+"trimmed": false
+}
+},
+"meta": {
+"app": "AniCraft 0.2.1 + EffectCraft 0.25.1 (empaquetado: anim_demo/src/c12_base.py)",
+"image": "cola_gato.webp",
+"format": "RGBA8888",
+"scale": "1",
+"size": {
+"w": 2900,
+"h": 58
+},
+"frameRate": 12,
+"fotogramas": 30,
+"celdas": 29
+}
+}

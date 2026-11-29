@@ -1,0 +1,269 @@
+{
+"frames": {
+"velas_0001": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0002": {
+"duration": 83,
+"frame": {
+"x": 658,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0003": {
+"duration": 83,
+"frame": {
+"x": 1316,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0004": {
+"duration": 83,
+"frame": {
+"x": 1974,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0005": {
+"duration": 83,
+"frame": {
+"x": 2632,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0006": {
+"duration": 83,
+"frame": {
+"x": 3290,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0007": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 62,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0008": {
+"duration": 83,
+"frame": {
+"x": 658,
+"y": 62,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0009": {
+"duration": 83,
+"frame": {
+"x": 1316,
+"y": 62,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0010": {
+"duration": 83,
+"frame": {
+"x": 1974,
+"y": 62,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0011": {
+"duration": 83,
+"frame": {
+"x": 2632,
+"y": 62,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+},
+"velas_0012": {
+"duration": 83,
+"frame": {
+"x": 3290,
+"y": 62,
+"w": 658,
+"h": 62
+},
+"rotated": false,
+"sourceSize": {
+"w": 658,
+"h": 62
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 658,
+"h": 62
+},
+"trimmed": false
+}
+},
+"meta": {
+"app": "AniCraft 0.2.1 + EffectCraft 0.25.1 (empaquetado: anim_demo/src/c12_base.py)",
+"image": "velas.webp",
+"format": "RGBA8888",
+"scale": "1",
+"size": {
+"w": 3948,
+"h": 124
+},
+"frameRate": 12,
+"fotogramas": 12,
+"celdas": 12
+}
+}

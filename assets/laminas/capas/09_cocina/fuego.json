@@ -1,0 +1,185 @@
+{
+"frames": {
+"fuego_0001": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+},
+"fuego_0002": {
+"duration": 83,
+"frame": {
+"x": 112,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+},
+"fuego_0003": {
+"duration": 83,
+"frame": {
+"x": 224,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+},
+"fuego_0004": {
+"duration": 83,
+"frame": {
+"x": 336,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+},
+"fuego_0005": {
+"duration": 83,
+"frame": {
+"x": 448,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+},
+"fuego_0006": {
+"duration": 83,
+"frame": {
+"x": 560,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+},
+"fuego_0007": {
+"duration": 83,
+"frame": {
+"x": 672,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+},
+"fuego_0008": {
+"duration": 83,
+"frame": {
+"x": 784,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"rotated": false,
+"sourceSize": {
+"w": 112,
+"h": 56
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 112,
+"h": 56
+},
+"trimmed": false
+}
+},
+"meta": {
+"app": "AniCraft 0.2.1 + EffectCraft 0.25.1 (empaquetado: anim_demo/src/c12_base.py)",
+"image": "fuego.webp",
+"format": "RGBA8888",
+"scale": "1",
+"size": {
+"w": 896,
+"h": 56
+},
+"frameRate": 12,
+"fotogramas": 8,
+"celdas": 8
+}
+}

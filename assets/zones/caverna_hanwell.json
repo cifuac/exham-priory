@@ -1,0 +1,32 @@
+{
+ "title": "la caverna nocturna y Hanwell",
+ "file": "assets/zones/caverna_hanwell.glb",
+ "replace": [
+  "^caverna_(suelo|techo|[NSEW]_)",
+  "^foso_borde_",
+  "^norrys_",
+  "^mar_negro$",
+  "^puente_onix_",
+  "^rampa_caverna$",
+  "^hanwell_",
+  "^acolchado_[NSEW]_"
+ ],
+ "lights": [
+  {"pos": [26.2, -39.2, 143.6], "color": "#dcc08d", "intensity": 2.8, "dist": 18},
+  {"pos": [16.5, -39.4, 144.2], "color": "#c9ae7e", "intensity": 2.4, "dist": 17},
+  {"pos": [37.4, -38.8, 137.4], "color": "#cab68f", "intensity": 2.7, "dist": 19},
+  {"pos": [45.0, -39.9, 151.2], "color": "#d8bd8a", "intensity": 3.0, "dist": 15},
+  {"pos": [52.2, -34.8, 157.5], "color": "#b0b19c", "intensity": 2.9, "dist": 23},
+  {"pos": [17.4, -33.2, 168.0], "color": "#a3ac9d", "intensity": 2.9, "dist": 24},
+  {"pos": [48.2, -36.2, 169.5], "color": "#b4a88c", "intensity": 2.4, "dist": 19},
+  {"pos": [32.0, -27.2, 156.5], "color": "#9aa092", "intensity": 2.0, "dist": 25},
+  {"pos": [29.0, -37.0, 189.5], "color": "#9ca99b", "intensity": 2.9, "dist": 29},
+  {"pos": [27.5, -31.8, 199.0], "color": "#b2bfb0", "intensity": 8.0, "dist": 48},
+  {"pos": [17.0, -33.2, 198.0], "color": "#a2b0a1", "intensity": 6.25, "dist": 40},
+  {"pos": [38.5, -32.2, 198.0], "color": "#a6b4a5", "intensity": 6.75, "dist": 42},
+  {"type": "spot", "pos": [296.3, 3.6, -0.8], "target": [300.2, 0.0, -0.1], "color": "#edf2f7", "intensity": 13, "dist": 10, "angle": 0.46, "penumbra": 0.65, "decay": 1.2},
+  {"pos": [300.6, 2.6, 0.6], "color": "#e2e6e8", "intensity": 1.6, "dist": 7}
+ ],
+ "dropBaseLightsIn": [296, 304, -1, 4, -3, 3],
+ "collide": true
+}

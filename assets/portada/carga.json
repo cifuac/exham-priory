@@ -1,0 +1,9 @@
+{
+ "bytes": 160792996,
+ "archivos": 66,
+ "texturas_bytes": 43482872,
+ "texturas": 102,
+ "medido": "2026-11-28",
+ "segundos_local": 3.6,
+ "nota": "Bytes de GLB/.wasm (bytes) y de texturas PNG/JPG/WebP (texturas_bytes) descargados hasta «Listo» (tools/portada_plan/src/medir_carga.py); la barra de la portada avanza contra su suma y estima con su ritmo el tiempo que falta."
+}

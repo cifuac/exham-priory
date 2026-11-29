@@ -1,0 +1,182 @@
+{
+ "title": "la cripta romana y la escalera de huesos",
+ "file": "assets/zones/cripta.glb",
+ "replace": [
+  "^cripta_",
+  "^pilar_\\d_\\d$",
+  "^basa_\\d_\\d$",
+  "^capitel_\\d_\\d$",
+  "^altar_sol",
+  "^altar_manchas",
+  "^altar_3$",
+  "^sofa_",
+  "^hornacina_W_",
+  "^lucerna_W_",
+  "^escalera_huesos_",
+  "^hueco_altar_",
+  "^pasadizo_[abc]_",
+  "^estria_",
+  "^fisura_pasadizo_",
+  "^caja_bajada_2_",
+  "^gran_puerta_roble",
+  "^rendija_",
+  "^liquen_altar_",
+  "^altar_central_fuego$",
+  "^insc_(atys|getae|magna_mater)$",
+  "^cimiento_oeste_[567]$"
+ ],
+ "lights": [
+  {
+   "pos": [
+    -15.9,
+    -11.68,
+    10.82
+   ],
+   "color": "#ffb468",
+   "intensity": 5.6,
+   "dist": 11,
+   "flicker": 0.6
+  },
+  {
+   "pos": [
+    -15.0,
+    -11.69,
+    14.5
+   ],
+   "color": "#ffb468",
+   "intensity": 2.2,
+   "dist": 9,
+   "flicker": 0.6
+  },
+  {
+   "pos": [
+    -16.4,
+    -9.9,
+    12.6
+   ],
+   "color": "#e89a58",
+   "intensity": 0.55,
+   "dist": 6,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -23.6,
+    -10.7,
+    12.2
+   ],
+   "color": "#ffb468",
+   "intensity": 0.6,
+   "dist": 6,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -13.53,
+    -10.72,
+    2.3
+   ],
+   "color": "#ffb060",
+   "intensity": 1.2,
+   "dist": 7,
+   "flicker": 0.55
+  },
+  {
+   "pos": [
+    -25.33,
+    -10.72,
+    21.7
+   ],
+   "color": "#ffb060",
+   "intensity": 1.0,
+   "dist": 7,
+   "flicker": 0.55
+  },
+  {
+   "pos": [
+    -18.0,
+    -8.4,
+    12.0
+   ],
+   "color": "#8f9a86",
+   "intensity": 0.3,
+   "dist": 12,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -24.5,
+    -9.0,
+    5.0
+   ],
+   "color": "#8a9584",
+   "intensity": 0.165,
+   "dist": 8,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -11.0,
+    -9.0,
+    19.5
+   ],
+   "color": "#8a9584",
+   "intensity": 0.15,
+   "dist": 8,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -25.7,
+    -16.9,
+    12.75
+   ],
+   "color": "#fff0c8",
+   "intensity": 1.5,
+   "dist": 9,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -25.9,
+    -21.6,
+    22.0
+   ],
+   "color": "#fff0c8",
+   "intensity": 1.3,
+   "dist": 10,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -25.9,
+    -24.9,
+    29.0
+   ],
+   "color": "#fff0c8",
+   "intensity": 1.2,
+   "dist": 10,
+   "flicker": 0
+  },
+  {
+   "pos": [
+    -25.9,
+    -27.8,
+    35.5
+   ],
+   "color": "#fff0c8",
+   "intensity": 1.2,
+   "dist": 10,
+   "flicker": 0
+  }
+ ],
+ "dropBaseLightsIn": [
+  -28,
+  -8,
+  -32,
+  -9.4,
+  2,
+  40
+ ],
+ "collide": true
+}

@@ -1,0 +1,851 @@
+{
+ "_doc": "Piezas héroe generadas con Meshy (texto a 3D, meshy-t2.5) colocadas sobre el plano maestro. height = altura final (m); replace = objetos del GLB de Blender que sustituyen (regex).",
+ "props": [
+  {
+   "id": "cama_dosel",
+   "file": "assets/props/cama_dosel.glb",
+   "pos": [
+    -20,
+    15.06,
+    -10.5
+   ],
+   "rotY": 0,
+   "height": 2.9,
+   "replace": [
+    "^cama_",
+    "^baldaquin_",
+    "^dosel",
+    "^negrito_"
+   ],
+   "enabled": false,
+   "nota": "sustituida por la zona detallada (torre / estancia)"
+  },
+  {
+   "id": "chimenea",
+   "file": "assets/props/chimenea.glb",
+   "pos": [
+    -12.0,
+    0,
+    -4
+   ],
+   "rotY": 90,
+   "height": 5.6,
+   "replace": [
+    "^chimenea_(?!fuego)",
+    "^moril_",
+    "^tronco_"
+   ],
+   "enabled": false,
+   "nota": "sustituida por la zona detallada (torre / estancia)"
+  },
+  {
+   "id": "altar_central",
+   "file": "assets/props/altar.glb",
+   "pos": [
+    -18,
+    -12,
+    12
+   ],
+   "rotY": 0,
+   "height": 1.15,
+   "replace": [
+    "^altar_central$",
+    "^altar_central_fuego$",
+    "^liquen_altar_"
+   ],
+   "dyn": "altar_central"
+  },
+  {
+   "id": "gargola_1",
+   "file": "assets/props/gargola.glb",
+   "pos": [
+    -11.95,
+    31.45,
+    -12
+   ],
+   "rotY": 90,
+   "height": 1.5,
+   "collide": false,
+   "nota": "sobresale del parapeto de la torre (r=7.64)"
+  },
+  {
+   "id": "gargola_2",
+   "file": "assets/props/gargola.glb",
+   "pos": [
+    -20,
+    31.45,
+    -20.05
+   ],
+   "rotY": 180,
+   "height": 1.5,
+   "collide": false,
+   "nota": "sobresale del parapeto de la torre (r=7.64)"
+  },
+  {
+   "id": "gargola_3",
+   "file": "assets/props/gargola.glb",
+   "pos": [
+    20.62,
+    25.45,
+    -14
+   ],
+   "rotY": 90,
+   "height": 1.4,
+   "collide": false,
+   "nota": "sobre la cornisa de la fachada este (x=20.15)"
+  },
+  {
+   "id": "gargola_4",
+   "file": "assets/props/gargola.glb",
+   "pos": [
+    20.62,
+    22.45,
+    14
+   ],
+   "rotY": 90,
+   "height": 1.4,
+   "collide": false,
+   "nota": "sobre la cornisa de la fachada este (x=20.15)"
+  },
+  {
+   "id": "monolito_0",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    48.0,
+    -40.3,
+    56.0
+   ],
+   "rotY": -8.8,
+   "height": 3.9,
+   "replace": [
+    "^monolito_0$"
+   ]
+  },
+  {
+   "id": "monolito_1",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    46.62547230783852,
+    -40.3,
+    50.423321935474775
+   ],
+   "rotY": 35.2,
+   "height": 3.74,
+   "replace": [
+    "^monolito_1$"
+   ]
+  },
+  {
+   "id": "monolito_2",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    42.81677696077387,
+    -40.3,
+    46.12419360927612
+   ],
+   "rotY": 57.2,
+   "height": 4.33,
+   "replace": [
+    "^monolito_2$"
+   ]
+  },
+  {
+   "id": "monolito_3",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    37.446440163063876,
+    -40.3,
+    44.08749351082335
+   ],
+   "rotY": 61.0,
+   "height": 4.61,
+   "replace": [
+    "^monolito_3$"
+   ]
+  },
+  {
+   "id": "monolito_4",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    31.744741355489573,
+    -40.3,
+    44.779805087775024
+   ],
+   "rotY": 87.6,
+   "height": 4.47,
+   "replace": [
+    "^monolito_4$"
+   ]
+  },
+  {
+   "id": "monolito_5",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    27.017871021946785,
+    -40.3,
+    48.042528101110456
+   ],
+   "rotY": 117.0,
+   "height": 3.78,
+   "replace": [
+    "^monolito_5$"
+   ]
+  },
+  {
+   "id": "monolito_6",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    24.348698190887376,
+    -40.3,
+    53.12821202854931
+   ],
+   "rotY": 162.4,
+   "height": 5.25,
+   "replace": [
+    "^monolito_6$"
+   ]
+  },
+  {
+   "id": "monolito_7",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    24.348698190887376,
+    -40.3,
+    58.871787971450686
+   ],
+   "rotY": 175.0,
+   "height": 4.05,
+   "replace": [
+    "^monolito_7$"
+   ]
+  },
+  {
+   "id": "monolito_8",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    27.017871021946785,
+    -40.3,
+    63.95747189888954
+   ],
+   "rotY": 227.9,
+   "height": 5.5,
+   "replace": [
+    "^monolito_8$"
+   ]
+  },
+  {
+   "id": "monolito_9",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    31.74474135548957,
+    -40.3,
+    67.22019491222497
+   ],
+   "rotY": 253.1,
+   "height": 4.39,
+   "replace": [
+    "^monolito_9$"
+   ]
+  },
+  {
+   "id": "monolito_10",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    37.446440163063876,
+    -40.3,
+    67.91250648917665
+   ],
+   "rotY": 300.7,
+   "height": 3.69,
+   "replace": [
+    "^monolito_10$"
+   ]
+  },
+  {
+   "id": "monolito_11",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    42.81677696077386,
+    -40.3,
+    65.87580639072388
+   ],
+   "rotY": 322.5,
+   "height": 4.18,
+   "replace": [
+    "^monolito_11$"
+   ]
+  },
+  {
+   "id": "monolito_12",
+   "file": "assets/props/monolito.glb",
+   "pos": [
+    46.62547230783852,
+    -40.3,
+    61.57667806452522
+   ],
+   "rotY": 314.5,
+   "height": 3.84,
+   "replace": [
+    "^monolito_12$"
+   ]
+  },
+  {
+   "id": "candelabro_1",
+   "file": "assets/props/candelabro.glb",
+   "pos": [
+    -6.5,
+    4.6,
+    0
+   ],
+   "rotY": 0,
+   "height": 1.5,
+   "collide": false,
+   "replace": [
+    "^cadena_-6.5",
+    "^candelabro_-6.5",
+    "^bujia_hall_-6.5"
+   ]
+  },
+  {
+   "id": "candelabro_2",
+   "file": "assets/props/candelabro.glb",
+   "pos": [
+    6.5,
+    4.6,
+    0
+   ],
+   "rotY": 35,
+   "height": 1.5,
+   "collide": false,
+   "replace": [
+    "^cadena_6.5",
+    "^candelabro_6.5",
+    "^bujia_hall_6.5"
+   ]
+  },
+  {
+   "id": "esqueleto_celda_2",
+   "file": "assets/props/esqueleto.glb",
+   "pos": [
+    -16.4,
+    -40,
+    103.0
+   ],
+   "rotY": 20,
+   "height": 1.6,
+   "axis": "max",
+   "collide": false,
+   "replace": [
+    "^esq_2_"
+   ]
+  },
+  {
+   "id": "esqueleto_celda_5",
+   "file": "assets/props/esqueleto.glb",
+   "pos": [
+    -9.5,
+    -40,
+    103.0
+   ],
+   "rotY": -15,
+   "height": 1.6,
+   "axis": "max",
+   "collide": false,
+   "replace": [
+    "^esq_5_"
+   ]
+  },
+  {
+   "id": "esqueleto_celda_8",
+   "file": "assets/props/esqueleto.glb",
+   "pos": [
+    -2.6,
+    -40,
+    103.0
+   ],
+   "rotY": 200,
+   "height": 1.6,
+   "axis": "max",
+   "collide": false,
+   "replace": [
+    "^esq_8_"
+   ]
+  },
+  {
+   "id": "esqueleto_escalera",
+   "file": "assets/props/esqueleto.glb",
+   "pos": [
+    -20.2,
+    -14.4,
+    12.3
+   ],
+   "rotY": 95,
+   "height": 1.5,
+   "axis": "max",
+   "collide": false,
+   "tint": "#b9ab8c",
+   "enabled": false,
+   "nota": "sustituido por los esqueletos v2 de criaturas.js (salía enorme y pardo)"
+  },
+  {
+   "id": "esqueleto_gruta_1",
+   "file": "assets/props/esqueleto.glb",
+   "pos": [
+    -8,
+    -39.9,
+    52
+   ],
+   "rotY": 40,
+   "height": 1.6,
+   "axis": "max",
+   "collide": false
+  },
+  {
+   "id": "esqueleto_gruta_2",
+   "file": "assets/props/esqueleto.glb",
+   "pos": [
+    14,
+    -39.9,
+    72
+   ],
+   "rotY": -120,
+   "height": 1.6,
+   "axis": "max",
+   "collide": false
+  },
+  {
+   "id": "farol_1",
+   "file": "assets/props/farol.glb",
+   "pos": [
+    -15.9,
+    -11.99,
+    10.82
+   ],
+   "rotY": 0,
+   "height": 0.5,
+   "collide": false,
+   "replace": [
+    "^farol_0$",
+    "^farol_0_llama$"
+   ],
+   "llama": {
+    "vidrio": {"y": [-0.32, 0.01], "r": [0.115, 0.165], "area": 0.05},
+    "base": -0.316,
+    "plato": 0.12,
+    "alto": 0.065,
+    "ancho": 0.025,
+    "opacidad": 0.4,
+    "tinte": 0.3,
+    "brillo": 0.35,
+    "umbral": 0.5,
+    "color": "#ffb060"
+   },
+   "nota_pos": "antes en (-15.9, -11.95, 10.6): la mitad de atrás quedaba metida en el zócalo del pilar (escalones de 19 y 39 cm), que tapaba la llama; ahora delante del zócalo y apoyado en el suelo (antes flotaba 4-5 cm)",
+   "nota_llama": "farol_0_llama, la bola de 14 cm del modelo base, quedaba suelta. main.js separa el globo de vidrio (islas UV del GLB dentro de vidrio.y/vidrio.r, con área ≥ vidrio.area; unidades del GLB), lo deja semitransparente (opacidad) y sin la llama pintada (píxeles más claros que umbral), cierra su fondo con un plato (radio plato, a la altura base, unidades del GLB) y pone dentro un mechero y una llama de tres planos en cruz (alto y ancho en metros) que tiembla; el vidrio brilla con ella (brillo)"
+  },
+  {
+   "id": "farol_2",
+   "file": "assets/props/farol.glb",
+   "pos": [
+    -15,
+    -12.0,
+    14.5
+   ],
+   "rotY": 60,
+   "height": 0.5,
+   "collide": false,
+   "replace": [
+    "^farol_1$",
+    "^farol_1_llama$"
+   ],
+   "llama": {
+    "vidrio": {"y": [-0.32, 0.01], "r": [0.115, 0.165], "area": 0.05},
+    "base": -0.316,
+    "plato": 0.12,
+    "alto": 0.065,
+    "ancho": 0.025,
+    "opacidad": 0.4,
+    "tinte": 0.3,
+    "brillo": 0.35,
+    "umbral": 0.5,
+    "color": "#ffb060"
+   },
+   "nota_pos": "antes a y = -11.95: flotaba 5 cm sobre el suelo",
+   "nota_llama": "farol_1_llama, la bola de 14 cm del modelo base, quedaba suelta. main.js separa el globo de vidrio (islas UV del GLB dentro de vidrio.y/vidrio.r, con área ≥ vidrio.area; unidades del GLB), lo deja semitransparente (opacidad) y sin la llama pintada (píxeles más claros que umbral), cierra su fondo con un plato (radio plato, a la altura base, unidades del GLB) y pone dentro un mechero y una llama de tres planos en cruz (alto y ancho en metros) que tiembla; el vidrio brilla con ella (brillo)"
+  },
+  {
+   "id": "puerta_hanwell",
+   "file": "assets/props/puerta_gotica.glb",
+   "pos": [
+    300,
+    0,
+    1.75
+   ],
+   "rotY": 180,
+   "height": 2.5,
+   "collide": false,
+   "replace": [
+    "^hanwell_puerta$"
+   ]
+  },
+  {
+   "id": "esq_sentado_celda_EC",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    3.44,
+    -44.0,
+    81.1
+   ],
+   "rotY": -90,
+   "height": 0.86,
+   "collide": false,
+   "tint": "#d9cfb6",
+   "gain": 1.35,
+   "glow": 0.22,
+   "ao": false
+  },
+  {
+   "id": "esq_sentado_celda_EA",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    3.44,
+    -44.0,
+    76.55
+   ],
+   "rotY": -105,
+   "height": 0.82,
+   "collide": false,
+   "tint": "#d4c9ae",
+   "gain": 1.35,
+   "glow": 0.22,
+   "ao": false
+  },
+  {
+   "id": "esq_sentado_celda_WC",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    -2.12,
+    -44.0,
+    80.47
+   ],
+   "rotY": 28,
+   "height": 0.92,
+   "collide": false,
+   "tint": "#d9cfb6",
+   "nota": "celda del primer plano izq. (lámina 08): apoyado en el tabique, visible tras la reja",
+   "gain": 1.35,
+   "glow": 0.22,
+   "ao": false
+  },
+  {
+   "id": "esq_sentado_celda_EB",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    3.36,
+    -44.0,
+    78.62
+   ],
+   "rotY": -72,
+   "height": 0.8,
+   "collide": false,
+   "tint": "#c9bea2",
+   "nota": "desplomado contra el fondo de la celda central dcha. (visible por la reja entreabierta)",
+   "gain": 1.35,
+   "glow": 0.22,
+   "ao": false
+  },
+  {
+   "id": "jarra_peltre_mesa",
+   "file": "assets/props/jarra_peltre.glb",
+   "pos": [
+    50.55,
+    -39.04,
+    74.02
+   ],
+   "rotY": 200,
+   "height": 0.3,
+   "collide": false,
+   "tint": "#c9c6bc"
+  },
+  {
+   "id": "jarra_peltre_suelo",
+   "file": "assets/props/jarra_peltre.glb",
+   "pos": [
+    47.35,
+    -39.98,
+    76.1
+   ],
+   "rotY": 120,
+   "height": 0.34,
+   "collide": false,
+   "tint": "#bdbab0"
+  },
+  {
+   "id": "caldero_hogar",
+   "file": "assets/props/caldero.glb",
+   "pos": [
+    46.05,
+    -39.98,
+    76.95
+   ],
+   "rotY": 25,
+   "height": 0.5,
+   "collide": false,
+   "tint": "#8a8478"
+  },
+  {
+   "id": "tajo_cocina",
+   "file": "assets/props/tajo.glb",
+   "pos": [
+    49.4,
+    -39.97,
+    74.6
+   ],
+   "rotY": 35,
+   "height": 0.72,
+   "axis": "x",
+   "stretch": [
+    1,
+    2.1,
+    1
+   ],
+   "collide": true,
+   "tint": "#d8c8aa"
+  },
+  {
+   "id": "estalagmitas_cav_1",
+   "file": "assets/props/estalagmitas.glb",
+   "pos": [
+    20.0,
+    -42.35,
+    148.6
+   ],
+   "rotY": 20,
+   "height": 3.2,
+   "collide": false,
+   "tint": "#77705f"
+  },
+  {
+   "id": "estalagmitas_cav_2",
+   "file": "assets/props/estalagmitas.glb",
+   "pos": [
+    34.4,
+    -42.35,
+    148.7
+   ],
+   "rotY": 140,
+   "height": 2.6,
+   "collide": false,
+   "tint": "#77705f"
+  },
+  {
+   "id": "estalagmitas_cav_3",
+   "file": "assets/props/estalagmitas.glb",
+   "pos": [
+    11.5,
+    -41.9,
+    152.0
+   ],
+   "rotY": 75,
+   "height": 3.6,
+   "collide": true,
+   "tint": "#77705f"
+  },
+  {
+   "id": "estalagmitas_gruta_1",
+   "file": "assets/props/estalagmitas.glb",
+   "pos": [
+    -23.0,
+    -40.05,
+    50.0
+   ],
+   "rotY": 200,
+   "height": 3.0,
+   "collide": true,
+   "tint": "#b3aa92"
+  },
+  {
+   "id": "estalagmitas_gruta_2",
+   "file": "assets/props/estalagmitas.glb",
+   "pos": [
+    -22.5,
+    -40.02,
+    40.0
+   ],
+   "rotY": 310,
+   "height": 2.4,
+   "collide": true,
+   "tint": "#b3aa92"
+  },
+  {
+   "id": "esq_gruta_a",
+   "file": "assets/props/esqueleto_boca_arriba.glb",
+   "pos": [
+    -8.5,
+    -39.93,
+    51.5
+   ],
+   "rotY": 30,
+   "height": 1.9,
+   "axis": "max",
+   "collide": false,
+   "tint": "#efe4cc",
+   "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
+   "glow": 0.16,
+   "ao": false
+  },
+  {
+   "id": "esq_gruta_b",
+   "file": "assets/props/esqueleto_encogido.glb",
+   "pos": [
+    -4.5,
+    -39.94,
+    56.0
+   ],
+   "rotY": 120,
+   "height": 1.15,
+   "axis": "max",
+   "collide": false,
+   "tint": "#efe4cc",
+   "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
+   "glow": 0.16,
+   "ao": false
+  },
+  {
+   "id": "esq_gruta_c",
+   "file": "assets/props/esqueleto_arrastrandose.glb",
+   "pos": [
+    -10.5,
+    -39.92,
+    57.5
+   ],
+   "rotY": -40,
+   "height": 1.78,
+   "axis": "max",
+   "collide": false,
+   "tint": "#efe4cc",
+   "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
+   "glow": 0.16,
+   "ao": false
+  },
+  {
+   "id": "esq_gruta_d",
+   "file": "assets/props/esqueleto_boca_arriba.glb",
+   "pos": [
+    21.5,
+    -39.94,
+    75.5
+   ],
+   "rotY": 200,
+   "height": 1.9,
+   "axis": "max",
+   "collide": false,
+   "tint": "#efe4cc",
+   "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
+   "glow": 0.16,
+   "ao": false
+  },
+  {
+   "id": "esq_gruta_e",
+   "file": "assets/props/esqueleto_arrastrandose.glb",
+   "pos": [
+    25.0,
+    -39.92,
+    79.5
+   ],
+   "rotY": 80,
+   "height": 1.78,
+   "axis": "max",
+   "collide": false,
+   "tint": "#efe4cc",
+   "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
+   "glow": 0.16,
+   "ao": false
+  },
+  {
+   "id": "esq_sima_a",
+   "file": "assets/props/esqueleto_encogido.glb",
+   "pos": [
+    33.0,
+    -42.28,
+    147.0
+   ],
+   "rotY": 10,
+   "height": 1.15,
+   "axis": "max",
+   "collide": false,
+   "tint": "#efe4cc",
+   "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
+   "glow": 0.26,
+   "ao": false
+  },
+  {
+   "id": "esq_cripta_a",
+   "file": "assets/props/esqueleto_boca_arriba.glb",
+   "pos": [
+    -21.4,
+    -11.97,
+    12.2
+   ],
+   "rotY": 95,
+   "height": 1.84,
+   "axis": "max",
+   "collide": false,
+   "tint": "#efe4cc",
+   "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
+   "glow": 0.16,
+   "ao": false
+  },
+  {
+   "id": "esq_sentado_cromlech_0",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    21.85,
+    -39.95,
+    53.1
+   ],
+   "rotY": -103.8,
+   "height": 1.0,
+   "collide": false,
+   "tint": "#f3e9d2",
+   "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
+   "gain": 1.35,
+   "glow": 0.22,
+   "ao": false
+  },
+  {
+   "id": "esq_sentado_cromlech_1",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    21.85,
+    -39.95,
+    58.9
+   ],
+   "rotY": -76.2,
+   "height": 1.0,
+   "collide": false,
+   "tint": "#f3e9d2",
+   "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
+   "gain": 1.35,
+   "glow": 0.22,
+   "ao": false
+  },
+  {
+   "id": "esq_sentado_cromlech_2",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    25.1,
+    -39.95,
+    46.4
+   ],
+   "rotY": -131.5,
+   "height": 1.0,
+   "collide": false,
+   "tint": "#f3e9d2",
+   "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
+   "gain": 1.35,
+   "glow": 0.22,
+   "ao": false
+  }
+ ]
+}

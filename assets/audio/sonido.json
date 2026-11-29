@@ -1,0 +1,478 @@
+{
+ "version": 1,
+ "sr": 48000,
+ "nota": "Generado por tools/sonido/terminar.py. ogg = Opus (principal), mp3 = reserva.",
+ "archivos": {
+  "viento": {
+   "tipo": "lecho",
+   "sr": 32000,
+   "bucle": true,
+   "seg": 48.0,
+   "muestras": 2304000,
+   "rms_db": -22.0,
+   "pico_db": -6.7,
+   "pad": 0.25,
+   "ogg": "assets/audio/viento.ogg",
+   "mp3": "assets/audio/viento.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 165,
+   "kb_mp3": 283
+  },
+  "casa": {
+   "tipo": "lecho",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 40.0,
+   "muestras": 1920000,
+   "rms_db": -24.0,
+   "pico_db": -9.2,
+   "pad": 0.25,
+   "ogg": "assets/audio/casa.ogg",
+   "mp3": "assets/audio/casa.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 140,
+   "kb_mp3": 197
+  },
+  "cripta": {
+   "tipo": "lecho",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 40.0,
+   "muestras": 1920000,
+   "rms_db": -24.0,
+   "pico_db": -10.4,
+   "pad": 0.25,
+   "ogg": "assets/audio/cripta.ogg",
+   "mp3": "assets/audio/cripta.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 148,
+   "kb_mp3": 197
+  },
+  "gruta": {
+   "tipo": "lecho",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 50.0,
+   "muestras": 2400000,
+   "rms_db": -23.0,
+   "pico_db": -4.6,
+   "pad": 0.25,
+   "ogg": "assets/audio/gruta.ogg",
+   "mp3": "assets/audio/gruta.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 173,
+   "kb_mp3": 246
+  },
+  "caverna": {
+   "tipo": "lecho",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 40.0,
+   "muestras": 1920000,
+   "rms_db": -24.0,
+   "pico_db": -12.5,
+   "pad": 0.25,
+   "ogg": "assets/audio/caverna.ogg",
+   "mp3": "assets/audio/caverna.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 180,
+   "kb_mp3": 197
+  },
+  "hanwell": {
+   "tipo": "lecho",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 30.0,
+   "muestras": 1440000,
+   "rms_db": -26.0,
+   "pico_db": -13.3,
+   "pad": 0.25,
+   "ogg": "assets/audio/hanwell.ogg",
+   "mp3": "assets/audio/hanwell.mp3",
+   "mp3_hz": 22050,
+   "kb_ogg": 108,
+   "kb_mp3": 119
+  },
+  "fuego": {
+   "tipo": "bucle",
+   "sr": 32000,
+   "bucle": true,
+   "seg": 30.0,
+   "muestras": 1440000,
+   "rms_db": -21.0,
+   "pico_db": -1.8,
+   "pad": 0.25,
+   "ogg": "assets/audio/fuego.ogg",
+   "mp3": "assets/audio/fuego.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 170,
+   "kb_mp3": 208
+  },
+  "fisura": {
+   "tipo": "bucle",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 30.0,
+   "muestras": 1440000,
+   "rms_db": -21.0,
+   "pico_db": -7.5,
+   "pad": 0.25,
+   "ogg": "assets/audio/fisura.ogg",
+   "mp3": "assets/audio/fisura.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 111,
+   "kb_mp3": 148
+  },
+  "ratas_tropel": {
+   "tipo": "bucle",
+   "sr": 32000,
+   "bucle": true,
+   "seg": 22.0,
+   "muestras": 1056000,
+   "rms_db": -21.0,
+   "pico_db": -1.7,
+   "pad": 0.25,
+   "ogg": "assets/audio/ratas_tropel.ogg",
+   "mp3": "assets/audio/ratas_tropel.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 181,
+   "kb_mp3": 131
+  },
+  "flauta_a": {
+   "tipo": "bucle",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 41.0,
+   "muestras": 1968000,
+   "rms_db": -21.0,
+   "pico_db": -8.6,
+   "pad": 0.25,
+   "ogg": "assets/audio/flauta_a.ogg",
+   "mp3": "assets/audio/flauta_a.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 200,
+   "kb_mp3": 202
+  },
+  "flauta_b": {
+   "tipo": "bucle",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 37.0,
+   "muestras": 1776000,
+   "rms_db": -21.0,
+   "pico_db": -7.7,
+   "pad": 0.25,
+   "ogg": "assets/audio/flauta_b.ogg",
+   "mp3": "assets/audio/flauta_b.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 174,
+   "kb_mp3": 182
+  },
+  "lampara": {
+   "tipo": "bucle",
+   "sr": 22050,
+   "bucle": true,
+   "seg": 10.0,
+   "muestras": 480000,
+   "rms_db": -22.0,
+   "pico_db": -15.1,
+   "pad": 0.25,
+   "ogg": "assets/audio/lampara.ogg",
+   "mp3": "assets/audio/lampara.mp3",
+   "mp3_hz": 22050,
+   "kb_ogg": 36,
+   "kb_mp3": 41
+  },
+  "grajos": {
+   "tipo": "sprite",
+   "sr": 22050,
+   "bucle": false,
+   "seg": 21.0,
+   "trozos": [
+    [
+     0.0,
+     1.8801
+    ],
+    [
+     3.0,
+     2.3558
+    ],
+    [
+     6.0,
+     2.4397
+    ],
+    [
+     9.0,
+     1.8841
+    ],
+    [
+     12.0,
+     2.541
+    ],
+    [
+     15.0,
+     2.1438
+    ],
+    [
+     18.0,
+     1.9552
+    ]
+   ],
+   "rms_db": -24.6,
+   "pico_db": -1.0,
+   "ogg": "assets/audio/grajos.ogg",
+   "mp3": "assets/audio/grajos.mp3",
+   "mp3_hz": 24000,
+   "kb_ogg": 69,
+   "kb_mp3": 103
+  },
+  "crujidos": {
+   "tipo": "sprite",
+   "sr": 32000,
+   "bucle": false,
+   "seg": 24.0,
+   "trozos": [
+    [
+     0.0,
+     1.5716
+    ],
+    [
+     3.0,
+     2.0324
+    ],
+    [
+     6.0,
+     2.58
+    ],
+    [
+     9.0,
+     1.1539
+    ],
+    [
+     12.0,
+     1.7211
+    ],
+    [
+     15.0,
+     2.2014
+    ],
+    [
+     18.0,
+     1.5484
+    ],
+    [
+     21.0,
+     2.6892
+    ]
+   ],
+   "rms_db": -21.2,
+   "pico_db": -1.0,
+   "ogg": "assets/audio/crujidos.ogg",
+   "mp3": "assets/audio/crujidos.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 116,
+   "kb_mp3": 141
+  },
+  "ratas_correteo": {
+   "tipo": "sprite",
+   "sr": 32000,
+   "bucle": false,
+   "seg": 43.2,
+   "trozos": [
+    [
+     0.0,
+     1.2914
+    ],
+    [
+     3.6,
+     2.1425
+    ],
+    [
+     7.2,
+     1.7458
+    ],
+    [
+     10.8,
+     2.9484
+    ],
+    [
+     14.4,
+     1.0852
+    ],
+    [
+     18.0,
+     2.4504
+    ],
+    [
+     21.6,
+     1.5008
+    ],
+    [
+     25.2,
+     3.3459
+    ],
+    [
+     28.8,
+     1.9076
+    ],
+    [
+     32.4,
+     1.3633
+    ],
+    [
+     36.0,
+     2.7276
+    ],
+    [
+     39.6,
+     1.6811
+    ]
+   ],
+   "rms_db": -28.5,
+   "pico_db": -1.0,
+   "ogg": "assets/audio/ratas_correteo.ogg",
+   "mp3": "assets/audio/ratas_correteo.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 239,
+   "kb_mp3": 296
+  },
+  "ratas_aranazos": {
+   "tipo": "sprite",
+   "sr": 32000,
+   "bucle": false,
+   "seg": 23.2,
+   "trozos": [
+    [
+     0.0,
+     1.5041
+    ],
+    [
+     2.9,
+     1.8727
+    ],
+    [
+     5.8,
+     2.1011
+    ],
+    [
+     8.7,
+     1.1576
+    ],
+    [
+     11.6,
+     0.8014
+    ],
+    [
+     14.5,
+     2.4877
+    ],
+    [
+     17.4,
+     1.6413
+    ],
+    [
+     20.3,
+     1.6365
+    ]
+   ],
+   "rms_db": -26.7,
+   "pico_db": -1.0,
+   "ogg": "assets/audio/ratas_aranazos.ogg",
+   "mp3": "assets/audio/ratas_aranazos.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 111,
+   "kb_mp3": 159
+  },
+  "goteo": {
+   "tipo": "sprite",
+   "sr": 32000,
+   "bucle": false,
+   "seg": 9.0,
+   "trozos": [
+    [
+     0.0,
+     0.191
+    ],
+    [
+     1.0,
+     0.2411
+    ],
+    [
+     2.0,
+     0.1667
+    ],
+    [
+     3.0,
+     0.2235
+    ],
+    [
+     4.0,
+     0.229
+    ],
+    [
+     5.0,
+     0.166
+    ],
+    [
+     6.0,
+     0.2431
+    ],
+    [
+     7.0,
+     0.2124
+    ],
+    [
+     8.0,
+     0.2085
+    ]
+   ],
+   "rms_db": -26.7,
+   "pico_db": -1.0,
+   "ogg": "assets/audio/goteo.ogg",
+   "mp3": "assets/audio/goteo.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 18,
+   "kb_mp3": 53
+  },
+  "huesos": {
+   "tipo": "sprite",
+   "sr": 32000,
+   "bucle": false,
+   "seg": 24.0,
+   "trozos": [
+    [
+     0.0,
+     1.0059
+    ],
+    [
+     4.0,
+     2.7467
+    ],
+    [
+     8.0,
+     2.2203
+    ],
+    [
+     12.0,
+     1.1158
+    ],
+    [
+     16.0,
+     3.1134
+    ],
+    [
+     20.0,
+     0.9952
+    ]
+   ],
+   "rms_db": -31.0,
+   "pico_db": -1.0,
+   "ogg": "assets/audio/huesos.ogg",
+   "mp3": "assets/audio/huesos.mp3",
+   "mp3_hz": 32000,
+   "kb_ogg": 81,
+   "kb_mp3": 141
+  }
+ },
+ "total_kb": 5465
+}

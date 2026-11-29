@@ -1,0 +1,503 @@
+{
+ "materials": {
+  "acolchado": {
+   "file": "g_acolchado.jpg",
+   "normal": "g_acolchado_n.png",
+   "normalScale": 0.6,
+   "scale": 2.0,
+   "anti": "none"
+  },
+  "alfombra_torre": {
+   "file": "g_tapiz.jpg",
+   "normal": "g_tapiz_n.png",
+   "normalScale": 0.35,
+   "scale": 1.2,
+   "anti": "none",
+   "tint": "#c9c0a8"
+  },
+  "arena": {
+   "file": "arena.jpg",
+   "scale": 3.0,
+   "anti": "none"
+  },
+  "barro": {
+   "file": "g_tierra_huesos.jpg",
+   "normal": "g_tierra_huesos_n.png",
+   "normalScale": 0.55,
+   "scale": 2.5,
+   "anti": "hex"
+  },
+  "cal": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.35,
+   "scale": 3.0,
+   "anti": "hex"
+  },
+  "cal_boveda": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.25,
+   "scale": 3.2,
+   "anti": "hex",
+   "tint": "#f2eee4"
+  },
+  "cal_lisa": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.25,
+   "scale": 3.2,
+   "anti": "hex",
+   "tint": "#f2eee4"
+  },
+  "caliza": {
+   "file": "g_caliza.jpg",
+   "normal": "g_caliza_n.png",
+   "normalScale": 0.6,
+   "scale": 3.3,
+   "anti": "low"
+  },
+  "caliza_sombra": {
+   "file": "g_caliza.jpg",
+   "normal": "g_caliza_n.png",
+   "normalScale": 0.6,
+   "scale": 3.3,
+   "anti": "low",
+   "tint": "#bdb6a6"
+  },
+  "ceniza": {
+   "file": "ceniza.jpg",
+   "scale": 1.6,
+   "anti": "none"
+  },
+  "cobre_viejo": {
+   "file": "g_hierro.jpg",
+   "normal": "g_hierro_n.png",
+   "normalScale": 0.4,
+   "scale": 1.0,
+   "anti": "none",
+   "tint": "#ffe6cc"
+  },
+  "colcha_torre": {
+   "file": "g_acolchado.jpg",
+   "normal": "g_acolchado_n.png",
+   "normalScale": 0.35,
+   "scale": 1.4,
+   "anti": "none",
+   "tint": "#a4987d"
+  },
+  "cuero": {
+   "file": "g_cuero.jpg",
+   "normal": "g_cuero_n.png",
+   "normalScale": 0.55,
+   "scale": 0.8,
+   "anti": "none"
+  },
+  "est_artesonado": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.5,
+   "scale": 2.0,
+   "anti": "low",
+   "tint": "#a8957c"
+  },
+  "est_bronce": {
+   "file": "g_hierro.jpg",
+   "normal": "g_hierro_n.png",
+   "normalScale": 0.4,
+   "scale": 1.2,
+   "anti": "none",
+   "tint": "#e8c9a4"
+  },
+  "est_mamposteria": {
+   "file": "g_piedra_romana.jpg",
+   "normal": "g_piedra_romana_n.png",
+   "normalScale": 0.65,
+   "scale": 2.2,
+   "anti": "low",
+   "tint": "#ece4d6"
+  },
+  "est_mortero": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.35,
+   "scale": 2.0,
+   "anti": "hex",
+   "tint": "#6c635f"
+  },
+  "est_pano": {
+   "file": "g_enlucido.jpg",
+   "normal": "g_enlucido_n.png",
+   "normalScale": 0.3,
+   "scale": 1.4,
+   "anti": "none",
+   "tint": "#7e9280"
+  },
+  "est_piedra_labrada": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#d8cfba"
+  },
+  "est_roble": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.5,
+   "scale": 2.0,
+   "anti": "low",
+   "tint": "#bba58a"
+  },
+  "est_roble_oscuro": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.5,
+   "scale": 2.0,
+   "anti": "low",
+   "tint": "#97836c"
+  },
+  "fleco_dosel": {
+   "file": "g_enlucido.jpg",
+   "normal": "g_enlucido_n.png",
+   "normalScale": 0.25,
+   "scale": 1.0,
+   "anti": "none",
+   "tint": "#e9d0ae"
+  },
+  "hierba": {
+   "file": "g_hierba.jpg",
+   "normal": "g_hierba_n.png",
+   "normalScale": 0.5,
+   "scale": 3.0,
+   "anti": "hex"
+  },
+  "hierro": {
+   "file": "g_hierro.jpg",
+   "normal": "g_hierro_n.png",
+   "normalScale": 0.5,
+   "scale": 1.0,
+   "anti": "none"
+  },
+  "hueso": {
+   "file": "hueso.jpg",
+   "normal": "hueso_n.jpg",
+   "normalScale": 0.4,
+   "scale": 0.9,
+   "anti": "none"
+  },
+  "labra_torre": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#ddd5bf"
+  },
+  "lana_roja": {
+   "file": "lana_roja.jpg",
+   "normal": "lana_roja_n.jpg",
+   "normalScale": 0.3,
+   "scale": 0.8,
+   "anti": "none"
+  },
+  "lino_torre": {
+   "file": "g_enlucido.jpg",
+   "normal": "g_enlucido_n.png",
+   "normalScale": 0.25,
+   "scale": 1.2,
+   "anti": "none",
+   "tint": "#ffffff"
+  },
+  "losa_torre": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#b9b19b"
+  },
+  "losa_torre_clara": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#cfc7b0"
+  },
+  "losas": {
+   "file": "g_losas_suelo.jpg",
+   "normal": "g_losas_suelo_n.png",
+   "normalScale": 0.6,
+   "scale": 3.6,
+   "anti": "low"
+  },
+  "madera_vieja": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.55,
+   "scale": 2.0,
+   "anti": "low"
+  },
+  "mortero": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.35,
+   "scale": 2.0,
+   "anti": "hex",
+   "tint": "#9d9582"
+  },
+  "musgo": {
+   "file": "g_musgo.jpg",
+   "normal": "g_musgo_n.png",
+   "normalScale": 0.6,
+   "scale": 1.6,
+   "anti": "hex"
+  },
+  "oro": {
+   "file": "oro.jpg",
+   "scale": 0.7,
+   "anti": "none"
+  },
+  "paja": {
+   "file": "g_hierba.jpg",
+   "normal": "g_hierba_n.png",
+   "normalScale": 0.5,
+   "scale": 1.6,
+   "anti": "hex",
+   "tint": "#f0dfae"
+  },
+  "peldano_torre": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#c9c1aa"
+  },
+  "peldano_torre_claro": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#ddd5bf"
+  },
+  "peltre": {
+   "file": "g_hierro.jpg",
+   "normal": "g_hierro_n.png",
+   "normalScale": 0.4,
+   "scale": 1.0,
+   "anti": "none",
+   "tint": "#ffffff"
+  },
+  "piedra_gruta": {
+   "file": "g_roca_cueva.jpg",
+   "normal": "g_roca_cueva_n.png",
+   "normalScale": 0.7,
+   "scale": 5.0,
+   "anti": "hex",
+   "antiScale": 1.3
+  },
+  "piedra_gruta_osc": {
+   "file": "g_roca_cueva.jpg",
+   "normal": "g_roca_cueva_n.png",
+   "normalScale": 0.7,
+   "scale": 5.0,
+   "anti": "hex",
+   "tint": "#a29f97",
+   "antiScale": 1.3
+  },
+  "piedra_labrada": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#e2d9c4"
+  },
+  "piedra_romana": {
+   "file": "g_piedra_romana.jpg",
+   "normal": "g_piedra_romana_n.png",
+   "normalScale": 0.65,
+   "scale": 2.4,
+   "anti": "low"
+  },
+  "piedra_vieja": {
+   "file": "g_piedra_romana.jpg",
+   "normal": "g_piedra_romana_n.png",
+   "normalScale": 0.65,
+   "scale": 2.2,
+   "anti": "low",
+   "tint": "#ddd8cc"
+  },
+  "pizarra": {
+   "file": "g_pizarra.jpg",
+   "normal": "g_pizarra_n.png",
+   "normalScale": 0.6,
+   "scale": 3.0,
+   "anti": "low"
+  },
+  "risco_caliza": {
+   "file": "g_roca_cueva.jpg",
+   "normal": "g_roca_cueva_n.png",
+   "normalScale": 0.7,
+   "scale": 7.0,
+   "anti": "hex",
+   "antiScale": 1.2,
+   "tint": "#efe2c6",
+   "gain": 1.3
+  },
+  "risco_caliza_sombra": {
+   "file": "g_roca_cueva.jpg",
+   "normal": "g_roca_cueva_n.png",
+   "normalScale": 0.7,
+   "scale": 7.0,
+   "anti": "hex",
+   "antiScale": 1.2,
+   "tint": "#cfc3a8",
+   "gain": 1.15
+  },
+  "roble": {
+   "file": "g_roble_paneles.jpg",
+   "normal": "g_roble_paneles_n.png",
+   "normalScale": 0.55,
+   "scale": 2.0,
+   "anti": "low"
+  },
+  "roble_cama": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.45,
+   "scale": 1.6,
+   "anti": "none",
+   "tint": "#bfa99e"
+  },
+  "roble_cama_claro": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.45,
+   "scale": 1.6,
+   "anti": "none",
+   "tint": "#fffde4"
+  },
+  "roble_oscuro": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.5,
+   "scale": 2.0,
+   "anti": "low",
+   "tint": "#a89580"
+  },
+  "roble_torre": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.5,
+   "scale": 2.0,
+   "anti": "low",
+   "tint": "#9c8670"
+  },
+  "sello_bronce": {
+   "file": "g_hierro.jpg",
+   "normal": "g_hierro_n.png",
+   "normalScale": 0.45,
+   "scale": 1.2,
+   "anti": "none",
+   "tint": "#fff0d6"
+  },
+  "sillar_galeria": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#ddd5bf"
+  },
+  "sillar_torre": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#cfc8b0"
+  },
+  "sillar_torre_claro": {
+   "file": "g_cal.jpg",
+   "normal": "g_cal_n.png",
+   "normalScale": 0.45,
+   "scale": 2.6,
+   "anti": "hex",
+   "tint": "#e4dcc6"
+  },
+  "tabla_torre": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.55,
+   "scale": 2.0,
+   "anti": "low"
+  },
+  "tapiz_azul": {
+   "file": "tapiz_azul.jpg",
+   "scale": 3.0,
+   "anti": "none"
+  },
+  "tapiz_rojo": {
+   "file": "tapiz_rojo.jpg",
+   "scale": 3.0,
+   "anti": "none"
+  },
+  "tapiz_verde": {
+   "file": "tapiz_verde.jpg",
+   "scale": 3.0,
+   "anti": "none"
+  },
+  "tela": {
+   "file": "g_enlucido.jpg",
+   "normal": "g_enlucido_n.png",
+   "normalScale": 0.3,
+   "scale": 1.4,
+   "anti": "none",
+   "tint": "#ddcec0"
+  },
+  "tela_dosel": {
+   "file": "g_enlucido.jpg",
+   "normal": "g_enlucido_n.png",
+   "normalScale": 0.3,
+   "scale": 1.4,
+   "anti": "none",
+   "tint": "#b9a590"
+  },
+  "tela_dosel_osc": {
+   "file": "g_enlucido.jpg",
+   "normal": "g_enlucido_n.png",
+   "normalScale": 0.3,
+   "scale": 1.4,
+   "anti": "none",
+   "tint": "#766961"
+  },
+  "teselado": {
+   "file": "g_losas_romanas.jpg",
+   "normal": "g_losas_romanas_n.png",
+   "normalScale": 0.6,
+   "scale": 3.2,
+   "anti": "low"
+  },
+  "tierra": {
+   "file": "g_tierra.jpg",
+   "normal": "g_tierra_n.png",
+   "normalScale": 0.5,
+   "scale": 3.0,
+   "anti": "hex",
+   "tint": "#e8dcc6"
+  },
+  "viga_torre": {
+   "file": "g_tablas.jpg",
+   "normal": "g_tablas_n.png",
+   "normalScale": 0.5,
+   "scale": 2.0,
+   "anti": "low",
+   "tint": "#8f7a64"
+  }
+ },
+ "_nota": "Texturas pintadas por nombre de material de Blender (main.js quita el sufijo .00N). file/normal relativas a esta carpeta; scale = metros por repetición (proyección de caja en mundo); tint multiplica; anti = anti-repetición en js/look.js (\"low\": manchas grandes descorrelacionadas; \"hex\": muestreo estocástico hexagonal; antiScale = celdas por tesela). g_*.jpg: pintadas por Gemini (assets/gemini_ag), cosidas con _fuente/coser.py (corte de costura mínima) o tomadas de gemini_ag/listas; normales g_*_n.png (OpenGL, +Y arriba). Inventario de materiales: INVENTARIO.md. risco_caliza/_sombra: no son nombres de GLB; look.js (swapRock) las pone en las mallas zone_exterior_caliza(_sombra), que son el macizo del acantilado."
+}

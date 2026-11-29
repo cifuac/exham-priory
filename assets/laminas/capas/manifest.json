@@ -1,0 +1,1256 @@
+{
+ "01_exterior": [
+  {
+   "id": "nubes",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/01_exterior/nubes.webp",
+   "mapa": "assets/laminas/capas/01_exterior/nubes.json",
+   "rect": [
+    0.0,
+    0.0,
+    1.0,
+    0.4219
+   ],
+   "fps": 4,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 40,
+   "duracion_s": 10.0,
+   "celda": [
+    550,
+    130
+   ],
+   "bytes": 347627,
+   "desc": "las nubes se revuelven despacio sobre el valle"
+  },
+  {
+   "id": "bruma",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/01_exterior/bruma.webp",
+   "mapa": "assets/laminas/capas/01_exterior/bruma.json",
+   "rect": [
+    0.0,
+    0.293,
+    0.3932,
+    0.8984
+   ],
+   "fps": 3,
+   "mezcla": "normal",
+   "opacidad": 0.12,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 10.0,
+   "celda": [
+    135,
+    116
+   ],
+   "bytes": 63655,
+   "desc": "bruma que deriva por el valle"
+  },
+  {
+   "id": "grajos_torre",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/01_exterior/grajos_torre.webp",
+   "mapa": "assets/laminas/capas/01_exterior/grajos_torre.json",
+   "rect": [
+    0.4855,
+    0.0547,
+    0.6613,
+    0.168
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    242,
+    87
+   ],
+   "bytes": 92405,
+   "desc": "grajos que vuelan en círculo sobre las torres"
+  },
+  {
+   "id": "grajos_muralla",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/01_exterior/grajos_muralla.webp",
+   "mapa": "assets/laminas/capas/01_exterior/grajos_muralla.json",
+   "rect": [
+    0.7115,
+    0.1328,
+    0.8198,
+    0.2188
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    149,
+    66
+   ],
+   "bytes": 67729,
+   "desc": "grajos que vuelan en círculo sobre las torres"
+  }
+ ],
+ "02_estancia": [
+  {
+   "id": "luz_fuego",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/02_estancia/luz_fuego.webp",
+   "mapa": "assets/laminas/capas/02_estancia/luz_fuego.json",
+   "rect": [
+    0.0,
+    0.375,
+    0.3299,
+    1.0
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    227,
+    240
+   ],
+   "bytes": 164573,
+   "desc": "luz cálida del fuego sobre chimenea, suelo y pared"
+  },
+  {
+   "id": "fuego",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/02_estancia/fuego.webp",
+   "mapa": "assets/laminas/capas/02_estancia/fuego.json",
+   "rect": [
+    0.0327,
+    0.526,
+    0.1526,
+    0.8047
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 24,
+   "duracion_s": 2.0,
+   "celda": [
+    165,
+    214
+   ],
+   "bytes": 232479,
+   "desc": "fuego de la chimenea: píxeles pintados que tiemblan + lenguas de tinta; morillos encima"
+  },
+  {
+   "id": "chispas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/02_estancia/chispas.webp",
+   "mapa": "assets/laminas/capas/02_estancia/chispas.json",
+   "rect": [
+    0.0291,
+    0.3906,
+    0.1526,
+    0.651
+   ],
+   "fps": 12,
+   "mezcla": "screen",
+   "opacidad": 0.85,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    170,
+    200
+   ],
+   "bytes": 65007,
+   "desc": "chispas que suben bajo la campana"
+  },
+  {
+   "id": "luz_vela",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/02_estancia/luz_vela.webp",
+   "mapa": "assets/laminas/capas/02_estancia/luz_vela.json",
+   "rect": [
+    0.686,
+    0.4635,
+    0.8459,
+    0.7161
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    220,
+    194
+   ],
+   "bytes": 110777,
+   "desc": "luz de la vela sobre el viejo y su libro"
+  },
+  {
+   "id": "vela",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/02_estancia/vela.webp",
+   "mapa": "assets/laminas/capas/02_estancia/vela.json",
+   "rect": [
+    0.742,
+    0.3919,
+    0.7827,
+    0.6107
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 2.5,
+   "celda": [
+    56,
+    168
+   ],
+   "bytes": 35248,
+   "desc": "llama de la vela y su hilo de humo",
+   "rect_pre_canon": [
+    0.7442,
+    0.3906,
+    0.7849,
+    0.6094
+   ]
+  },
+  {
+   "id": "gato_blanco",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/02_estancia/gato_blanco.webp",
+   "mapa": "assets/laminas/capas/02_estancia/gato_blanco.json",
+   "rect": [
+    0.5451,
+    0.7396,
+    0.6453,
+    0.8568
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 40,
+   "duracion_s": 3.333,
+   "celda": [
+    138,
+    90
+   ],
+   "bytes": 32187,
+   "desc": "el gato blanco dormido respira"
+  }
+ ],
+ "03_estudio": [
+  {
+   "id": "luz_ocaso",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/03_estudio/luz_ocaso.webp",
+   "mapa": "assets/laminas/capas/03_estudio/luz_ocaso.json",
+   "rect": [
+    0.0,
+    0.0664,
+    0.375,
+    0.7943
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    258,
+    280
+   ],
+   "bytes": 161231,
+   "desc": "la luz del ocaso crece y mengua con las nubes"
+  },
+  {
+   "id": "cielo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/03_estudio/cielo.webp",
+   "mapa": "assets/laminas/capas/03_estudio/cielo.json",
+   "rect": [
+    0.0821,
+    0.1237,
+    0.2892,
+    0.4935
+   ],
+   "fps": 3,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 10.0,
+   "celda": [
+    171,
+    170
+   ],
+   "bytes": 182183,
+   "desc": "el cielo del atardecer se mueve en la ventana"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/03_estudio/polvo.webp",
+   "mapa": "assets/laminas/capas/03_estudio/polvo.json",
+   "rect": [
+    0.0669,
+    0.1198,
+    0.3358,
+    0.7318
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.9,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    370,
+    470
+   ],
+   "bytes": 89598,
+   "desc": "polvo que flota en la luz de la ventana"
+  },
+  {
+   "id": "cola_gato",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/03_estudio/cola_gato.webp",
+   "mapa": "assets/laminas/capas/03_estudio/cola_gato.json",
+   "rect": [
+    0.7747,
+    0.7995,
+    0.8474,
+    0.875
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 2.5,
+   "celda": [
+    100,
+    58
+   ],
+   "bytes": 25108,
+   "desc": "el gato que araña el artesonado agita la cola",
+   "activa": false,
+   "nota_desactivada": "el gato ahora araña el zócalo bajo la ventana (lámina canon 28 nov): la cola pintada flotaría junto al artesonado vacío"
+  }
+ ],
+ "04_torre": [
+  {
+   "id": "luz_velas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/04_torre/luz_velas.webp",
+   "mapa": "assets/laminas/capas/04_torre/luz_velas.json",
+   "rect": [
+    0.2173,
+    0.2253,
+    0.8474,
+    0.5417
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    434,
+    122
+   ],
+   "bytes": 170537,
+   "desc": "luz de las bujías de los apliques",
+   "activa": false,
+   "nota_desactivada": "luz de dos apliques que ya no están donde estaban (lámina canon 28 nov)"
+  },
+  {
+   "id": "velas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/04_torre/velas.webp",
+   "mapa": "assets/laminas/capas/04_torre/velas.json",
+   "rect": [
+    0.2929,
+    0.3372,
+    0.7711,
+    0.418
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 12,
+   "duracion_s": 1.0,
+   "celda": [
+    658,
+    62
+   ],
+   "bytes": 29150,
+   "desc": "las llamas de las bujías tiemblan (sus propios píxeles)",
+   "activa": false,
+   "nota_desactivada": "el aplique derecho ya no existe y el izquierdo se movió (lámina canon 28 nov): las llamas pintadas flotarían"
+  },
+  {
+   "id": "tapiz_1",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/04_torre/tapiz_1.webp",
+   "mapa": "assets/laminas/capas/04_torre/tapiz_1.json",
+   "rect": [
+    0.0538,
+    0.1562,
+    0.1424,
+    0.599
+   ],
+   "fps": 8,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 80,
+   "duracion_s": 10.0,
+   "celda": [
+    122,
+    340
+   ],
+   "bytes": 111762,
+   "desc": "algo corre detrás del tapiz"
+  },
+  {
+   "id": "tapiz_2",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/04_torre/tapiz_2.webp",
+   "mapa": "assets/laminas/capas/04_torre/tapiz_2.json",
+   "rect": [
+    0.0669,
+    0.2865,
+    0.1773,
+    0.6198
+   ],
+   "fps": 8,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 80,
+   "duracion_s": 10.0,
+   "celda": [
+    152,
+    256
+   ],
+   "bytes": 97591,
+   "desc": "algo corre detrás del tapiz"
+  }
+ ],
+ "05_cripta": [
+  {
+   "id": "luz_farol",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/05_cripta/luz_farol.webp",
+   "mapa": "assets/laminas/capas/05_cripta/luz_farol.json",
+   "rect": [
+    0.3786,
+    0.4661,
+    0.6134,
+    0.8372
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    162,
+    142
+   ],
+   "bytes": 91207,
+   "desc": "la luz del farol parpadea con la corriente que sale bajo el altar"
+  },
+  {
+   "id": "erizado",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/05_cripta/erizado.webp",
+   "mapa": "assets/laminas/capas/05_cripta/erizado.json",
+   "rect": [
+    0.5007,
+    0.6406,
+    0.6235,
+    0.875
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 12,
+   "duracion_s": 1.0,
+   "celda": [
+    169,
+    180
+   ],
+   "bytes": 109062,
+   "desc": "Negrito, erizado, tiembla",
+   "activa": false,
+   "nota_desactivada": "Negrito ya no está erizado junto al altar: ahora araña la base, más abajo (lámina canon 28 nov)"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/05_cripta/polvo.webp",
+   "mapa": "assets/laminas/capas/05_cripta/polvo.json",
+   "rect": [
+    0.4215,
+    0.4688,
+    0.5959,
+    0.7682
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.85,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    240,
+    230
+   ],
+   "bytes": 58056,
+   "desc": "motas que suben con la corriente"
+  }
+ ],
+ "06_escalera": [
+  {
+   "id": "luz_linternas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/06_escalera/luz_linternas.webp",
+   "mapa": "assets/laminas/capas/06_escalera/luz_linternas.json",
+   "rect": [
+    0.3452,
+    0.3151,
+    0.7209,
+    0.875
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    258,
+    215
+   ],
+   "bytes": 192422,
+   "desc": "parpadeo de las linternas sobre la fosa"
+  },
+  {
+   "id": "haz_v",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/06_escalera/haz_v.webp",
+   "mapa": "assets/laminas/capas/06_escalera/haz_v.json",
+   "rect": [
+    0.4055,
+    0.332,
+    0.5342,
+    0.5091
+   ],
+   "fps": 6,
+   "mezcla": "screen",
+   "opacidad": 0.42,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 5.0,
+   "celda": [
+    88,
+    68
+   ],
+   "bytes": 28999,
+   "desc": "el haz de la linterna riela"
+  },
+  {
+   "id": "haz",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/06_escalera/haz.webp",
+   "mapa": "assets/laminas/capas/06_escalera/haz.json",
+   "rect": [
+    0.407,
+    0.2995,
+    0.5305,
+    0.5078
+   ],
+   "fps": 12,
+   "mezcla": "screen",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 24,
+   "duracion_s": 2.0,
+   "celda": [
+    170,
+    160
+   ],
+   "bytes": 33896,
+   "desc": "la mano de Norrys tiembla y el haz se mece"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/06_escalera/polvo.webp",
+   "mapa": "assets/laminas/capas/06_escalera/polvo.json",
+   "rect": [
+    0.3416,
+    0.3646,
+    0.5814,
+    0.7422
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.9,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    330,
+    290
+   ],
+   "bytes": 75099,
+   "desc": "polvo sobre la fosa de huesos"
+  }
+ ],
+ "07_gruta": [
+  {
+   "id": "haces",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/07_gruta/haces.webp",
+   "mapa": "assets/laminas/capas/07_gruta/haces.json",
+   "rect": [
+    0.0799,
+    0.0651,
+    0.3416,
+    0.5078
+   ],
+   "fps": 6,
+   "mezcla": "screen",
+   "opacidad": 0.44,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 5.0,
+   "celda": [
+    180,
+    170
+   ],
+   "bytes": 81857,
+   "desc": "los haces de luz de la grieta rielan"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/07_gruta/polvo.webp",
+   "mapa": "assets/laminas/capas/07_gruta/polvo.json",
+   "rect": [
+    0.0799,
+    0.0651,
+    0.3416,
+    0.5078
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.9,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    360,
+    340
+   ],
+   "bytes": 90862,
+   "desc": "polvo que flota en los haces"
+  },
+  {
+   "id": "luz_linternas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/07_gruta/luz_linternas.webp",
+   "mapa": "assets/laminas/capas/07_gruta/luz_linternas.json",
+   "rect": [
+    0.2253,
+    0.6042,
+    0.4884,
+    0.9583
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    181,
+    136
+   ],
+   "bytes": 131329,
+   "desc": "parpadeo de las linternas de la procesión y del suelo que alumbran",
+   "activa": false,
+   "nota_desactivada": "la procesión se recompuso (lámina canon 28 nov): las linternas ya no están en esos sitios"
+  },
+  {
+   "id": "antorchas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/07_gruta/antorchas.webp",
+   "mapa": "assets/laminas/capas/07_gruta/antorchas.json",
+   "rect": [
+    0.3198,
+    0.5729,
+    0.4942,
+    0.7812
+   ],
+   "fps": 12,
+   "mezcla": "screen",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 24,
+   "duracion_s": 2.0,
+   "celda": [
+    240,
+    160
+   ],
+   "bytes": 20884,
+   "desc": "haces de las linternas que se mecen al paso",
+   "activa": false,
+   "nota_desactivada": "la procesión se recompuso (lámina canon 28 nov): los haces flotarían"
+  },
+  {
+   "id": "cola_gato",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/07_gruta/cola_gato.webp",
+   "mapa": "assets/laminas/capas/07_gruta/cola_gato.json",
+   "rect": [
+    0.6605,
+    0.5753,
+    0.6925,
+    0.6417
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 40,
+   "duracion_s": 3.333,
+   "celda": [
+    44,
+    51
+   ],
+   "bytes": 28008,
+   "desc": "cola del gato negro sobre los cráneos",
+   "rect_pre_canon": [
+    0.6584,
+    0.5729,
+    0.6904,
+    0.6393
+   ]
+  }
+ ],
+ "08_celdas": [
+  {
+   "id": "luz_linterna",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/08_celdas/luz_linterna.webp",
+   "mapa": "assets/laminas/capas/08_celdas/luz_linterna.json",
+   "rect": [
+    0.3576,
+    0.4271,
+    0.5676,
+    0.681
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    144,
+    98
+   ],
+   "bytes": 70999,
+   "desc": "la linterna de Delapore sobre el esqueleto"
+  },
+  {
+   "id": "haz_v",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/08_celdas/haz_v.webp",
+   "mapa": "assets/laminas/capas/08_celdas/haz_v.json",
+   "rect": [
+    0.3903,
+    0.4414,
+    0.5363,
+    0.6367
+   ],
+   "fps": 6,
+   "mezcla": "screen",
+   "opacidad": 0.22,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 5.0,
+   "celda": [
+    100,
+    75
+   ],
+   "bytes": 28260,
+   "desc": "el haz riela"
+  },
+  {
+   "id": "sombras_rejas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/08_celdas/sombras_rejas.webp",
+   "mapa": "assets/laminas/capas/08_celdas/sombras_rejas.json",
+   "rect": [
+    0.3416,
+    0.4349,
+    0.5174,
+    0.7292
+   ],
+   "fps": 12,
+   "mezcla": "multiply",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 24,
+   "duracion_s": 2.0,
+   "celda": [
+    121,
+    113
+   ],
+   "bytes": 60775,
+   "desc": "las sombras de los barrotes se mueven con la linterna"
+  },
+  {
+   "id": "haz",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/08_celdas/haz.webp",
+   "mapa": "assets/laminas/capas/08_celdas/haz.json",
+   "rect": [
+    0.3924,
+    0.4167,
+    0.5233,
+    0.625
+   ],
+   "fps": 12,
+   "mezcla": "screen",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 24,
+   "duracion_s": 2.0,
+   "celda": [
+    180,
+    160
+   ],
+   "bytes": 24510,
+   "desc": "la linterna tiembla en la mano"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/08_celdas/polvo.webp",
+   "mapa": "assets/laminas/capas/08_celdas/polvo.json",
+   "rect": [
+    0.3924,
+    0.4375,
+    0.5233,
+    0.6276
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.9,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    180,
+    146
+   ],
+   "bytes": 55832,
+   "desc": "polvo en el haz"
+  }
+ ],
+ "09_cocina": [
+  {
+   "id": "luces",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/09_cocina/luces.webp",
+   "mapa": "assets/laminas/capas/09_cocina/luces.json",
+   "rect": [
+    0.2733,
+    0.5,
+    0.7747,
+    0.7083
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    345,
+    80
+   ],
+   "bytes": 150235,
+   "desc": "la linterna parpadea (la cocina lleva abandonada desde 1610: sin fuego)",
+   "activa": false,
+   "nota_desactivada": "la linterna pasó a la puerta con Norrys y Delapore (lámina canon 28 nov)"
+  },
+  {
+   "id": "haz_v",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/09_cocina/haz_v.webp",
+   "mapa": "assets/laminas/capas/09_cocina/haz_v.json",
+   "rect": [
+    0.2892,
+    0.4961,
+    0.4273,
+    0.6419
+   ],
+   "fps": 6,
+   "mezcla": "screen",
+   "opacidad": 0.2,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 5.0,
+   "celda": [
+    95,
+    56
+   ],
+   "bytes": 22500,
+   "desc": "el haz de la linterna riela",
+   "activa": false,
+   "nota_desactivada": "el haz salía de la linterna antigua, que ya no está ahí (lámina canon 28 nov)"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/09_cocina/polvo.webp",
+   "mapa": "assets/laminas/capas/09_cocina/polvo.json",
+   "rect": [
+    0.298,
+    0.5,
+    0.4215,
+    0.6432
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.9,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    170,
+    110
+   ],
+   "bytes": 45894,
+   "desc": "polvo en el haz de la linterna",
+   "activa": false,
+   "nota_desactivada": "polvo del haz antiguo (lámina canon 28 nov)"
+  },
+  {
+   "id": "telaranas",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/09_cocina/telaranas.webp",
+   "mapa": "assets/laminas/capas/09_cocina/telaranas.json",
+   "rect": [
+    0.0291,
+    0.0521,
+    0.1555,
+    0.3464
+   ],
+   "fps": 6,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 5.0,
+   "celda": [
+    174,
+    226
+   ],
+   "bytes": 187707,
+   "desc": "las telarañas se mecen con la corriente"
+  }
+ ],
+ "10_caverna": [
+  {
+   "id": "foco",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/10_caverna/foco.webp",
+   "mapa": "assets/laminas/capas/10_caverna/foco.json",
+   "rect": [
+    0.3241,
+    0.2188,
+    0.524,
+    0.6107
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    138,
+    150
+   ],
+   "bytes": 82352,
+   "desc": "el foco de Delapore parpadea y se apaga un instante"
+  },
+  {
+   "id": "oscuridad",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/10_caverna/oscuridad.webp",
+   "mapa": "assets/laminas/capas/10_caverna/oscuridad.json",
+   "rect": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "fps": 12,
+   "mezcla": "multiply",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    172,
+    96
+   ],
+   "bytes": 56275,
+   "desc": "la oscuridad respira y se cierra cuando el foco falla"
+  }
+ ],
+ "11_hanwell": [
+  {
+   "id": "luz_ventana",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/11_hanwell/luz_ventana.webp",
+   "mapa": "assets/laminas/capas/11_hanwell/luz_ventana.json",
+   "rect": [
+    0.0422,
+    0.0,
+    0.2711,
+    0.3763
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    158,
+    144
+   ],
+   "bytes": 74669,
+   "desc": "la luz fría de la ventana crece y mengua"
+  },
+  {
+   "id": "haz_v",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/11_hanwell/haz_v.webp",
+   "mapa": "assets/laminas/capas/11_hanwell/haz_v.json",
+   "rect": [
+    0.0574,
+    0.1497,
+    0.3815,
+    0.7031
+   ],
+   "fps": 6,
+   "mezcla": "screen",
+   "opacidad": 0.28,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 5.0,
+   "celda": [
+    156,
+    149
+   ],
+   "bytes": 91480,
+   "desc": "un haz de luz fría cae desde la ventana"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/11_hanwell/polvo.webp",
+   "mapa": "assets/laminas/capas/11_hanwell/polvo.json",
+   "rect": [
+    0.0872,
+    0.2214,
+    0.3561,
+    0.638
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.85,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    370,
+    320
+   ],
+   "bytes": 77859,
+   "desc": "polvo en la luz fría"
+  },
+  {
+   "id": "acolchado_1",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/11_hanwell/acolchado_1.webp",
+   "mapa": "assets/laminas/capas/11_hanwell/acolchado_1.json",
+   "rect": [
+    0.4985,
+    0.0,
+    0.7064,
+    0.4453
+   ],
+   "fps": 8,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 80,
+   "duracion_s": 10.0,
+   "celda": [
+    286,
+    342
+   ],
+   "bytes": 219308,
+   "desc": "las ratas corren detrás del acolchado"
+  },
+  {
+   "id": "acolchado_2",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/11_hanwell/acolchado_2.webp",
+   "mapa": "assets/laminas/capas/11_hanwell/acolchado_2.json",
+   "rect": [
+    0.532,
+    0.3151,
+    0.8786,
+    0.7409
+   ],
+   "fps": 8,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 80,
+   "duracion_s": 10.0,
+   "celda": [
+    477,
+    327
+   ],
+   "bytes": 284624,
+   "desc": "las ratas corren detrás del acolchado"
+  },
+  {
+   "id": "acolchado_3",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/11_hanwell/acolchado_3.webp",
+   "mapa": "assets/laminas/capas/11_hanwell/acolchado_3.json",
+   "rect": [
+    0.7965,
+    0.1393,
+    0.9731,
+    0.7917
+   ],
+   "fps": 8,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 80,
+   "duracion_s": 10.0,
+   "celda": [
+    243,
+    501
+   ],
+   "bytes": 231605,
+   "desc": "las ratas corren detrás del acolchado"
+  }
+ ],
+ "12_nichos": [
+  {
+   "id": "luz_farol",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/12_nichos/luz_farol.webp",
+   "mapa": "assets/laminas/capas/12_nichos/luz_farol.json",
+   "rect": [
+    0.1824,
+    0.3555,
+    0.5632,
+    0.6484
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 1.0,
+   "bucle": true,
+   "fotogramas": 120,
+   "duracion_s": 10.0,
+   "celda": [
+    262,
+    112
+   ],
+   "bytes": 106298,
+   "desc": "la linterna eléctrica de sir William parpadea"
+  },
+  {
+   "id": "haz_v",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/12_nichos/haz_v.webp",
+   "mapa": "assets/laminas/capas/12_nichos/haz_v.json",
+   "rect": [
+    0.1795,
+    0.3503,
+    0.5015,
+    0.6224
+   ],
+   "fps": 6,
+   "mezcla": "screen",
+   "opacidad": 0.42,
+   "bucle": true,
+   "fotogramas": 30,
+   "duracion_s": 5.0,
+   "celda": [
+    222,
+    104
+   ],
+   "bytes": 55591,
+   "desc": "el haz riela sobre los nichos"
+  },
+  {
+   "id": "polvo",
+   "tipo": "sprite",
+   "archivo": "assets/laminas/capas/12_nichos/polvo.webp",
+   "mapa": "assets/laminas/capas/12_nichos/polvo.json",
+   "rect": [
+    0.1948,
+    0.3646,
+    0.4855,
+    0.612
+   ],
+   "fps": 12,
+   "mezcla": "normal",
+   "opacidad": 0.95,
+   "bucle": true,
+   "fotogramas": 60,
+   "duracion_s": 5.0,
+   "celda": [
+    400,
+    190
+   ],
+   "bytes": 106709,
+   "desc": "polvo en el haz del farol"
+  }
+ ]
+}

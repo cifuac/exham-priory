@@ -1,0 +1,964 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exham Priory</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e6d8bb'/%3E%3Cpath d='M8 28V16c0-6 3.6-10.4 8-12.4 4.4 2 8 6.4 8 12.4v12z' fill='%234a3828'/%3E%3Cpath d='M16 8.6v19.4M11.6 18h8.8' stroke='%23e6d8bb' stroke-width='1.6'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- las tres letras de la portada (la gótica del título, las versalitas y la cursiva) se sirven desde assets/fonts con @font-face
+     propio ('Exham Titulo', 'Exham Versal', 'Exham Cursiva') y se piden desde el principio: no dependen de Google Fonts (bloqueado
+     por el cortafuegos de algunos centros) ni de sus cambios de versión. El título espera a la gótica oculto (#intro.n-espera) -->
+<link rel="preload" href="assets/fonts/unifrakturcook-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/cardo-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/portada/portada_16x9.webp" as="image" type="image/webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" href="assets/portada/portada_9x16.webp" as="image" type="image/webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Almendra:ital@0;1&display=swap">
+<link rel="stylesheet" href="js/laminas/codice.css">
+<style>
+/* letras de la portada (assets/fonts/LEEME.txt): subconjunto latin de Google Fonts, con nombres propios para no mezclarse con las
+   de la hoja de Google (que sigue sirviendo las del recorrido) y para que document.fonts.load no pida dos archivos */
+@font-face{font-family:'Exham Titulo';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/unifrakturcook-700-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Exham Versal';font-style:normal;font-weight:400 900;font-display:swap;src:url(assets/fonts/cinzel-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Exham Cursiva';font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/cardo-italic-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Paleta nocturna fría (lámina v4): pizarra-noche, peltre, hueso, tinta, verdigrís */
+:root{
+  /* Paleta tomada de las ilustraciones a tinta y gouache (Gemini) */
+  --marco:#231b14; --marco2:#3a2d22; --tinta:#2b241c; --tinta-osc:#1a1510; --tinta-suave:#5a4f41;
+  --papel:#e0cbad; --papel2:#cbb98f; --papel-borde:#ac9776; --musgo:#6b7a45; --musgo-osc:#3f4a2e;
+  --pizarra:#4a5563; --pizarra-osc:#2f3741; --ocre:#9c8a66; --ocre-luz:#c9b792; --hueso:#efe6d2; --vidrio:#1b1a1c; --tormenta:#6b7684;
+  --noche:#16130f; --noche2:#2a2219; --plata:#b9ad94; --plata-luz:#e6dcc6; --perg:#e0cbad; --verdigris:#6b7a45; --verdigris-osc:#3f4a2e;
+  --f-gotica:'UnifrakturMaguntia', 'Cardo', serif; --f-titulo:'Exham Titulo', 'UnifrakturMaguntia', 'Cardo', serif; --f-cap:'Cinzel', 'Cardo', serif; --f-capdec:'Cinzel Decorative','Cinzel',serif;
+  --f-cuerpo:'Cardo', 'Georgia', serif; --f-almendra:'Almendra SC','Cardo',serif; --f-almendra-it:'Almendra','Cardo',serif;
+  color-scheme: dark;
+}
+html,body{height:100%;margin:0;background:var(--noche);color:var(--hueso);font-family:var(--f-cuerpo);overflow:hidden}
+#app{position:fixed;inset:0}
+canvas{display:block}
+/* grano de papel y viñeta sobre el 3D */
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, transparent 55%, rgba(5,6,10,.55) 100%)}
+/* ================================================================ Kit de interfaz «Exham Priory» (tools/portada_plan/kit.md;
+   Figma «Exham Priory · interfaz» https://www.figma.com/design/bNcD3npKDaaAJHPTxwRUgC). Tokens --k-*: alias de la paleta de arriba.
+   Ornamentos e iconos entintados con VectorCraft; hoja, brochazo de gouache y trazo de tinta pintados en Affinity (assets/ui/). */
+:root{
+  --k-papel:#e6d8bb; --k-papel-osc:var(--papel2); --k-noche:var(--noche); --k-noche2:var(--noche2);
+  --k-tinta:var(--tinta);             /* 10,9:1 sobre --k-papel */
+  --k-tinta-suave:var(--tinta-suave); /* 5,7:1 */
+  --k-hueso:var(--hueso);             /* 14,9:1 sobre --k-noche */
+  --k-plata:var(--plata-luz);         /* 13,6:1 sobre --k-noche */
+  --k-musgo-txt:var(--musgo-osc);     /* 6,7:1 sobre --k-papel */
+  --k-borde:var(--tinta); --k-borde-plata:var(--plata);
+  --k-accion:var(--musgo-osc); --k-accion-hover:#323b23; /* musgo más hondo: hueso 9,4:1 */ --k-accion-pulsado:var(--tinta); --k-accion-off:var(--papel2);
+  --k-foco:var(--tinta); --k-foco-noche:var(--hueso); --k-orn:var(--tinta); --k-orn-plata:var(--plata);
+  --k-progreso:#4a3828; --k-pista:#9a7d5c;
+  --k-toque:44px; --k-boton:52px;
+  --k-sombra-tarjeta:drop-shadow(0 24px 30px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.35));
+  --k-sombra-placa:drop-shadow(0 6px 9px rgba(0,0,0,.45));
+  --k-marco-in:14px; --k-marco-e:84px;
+  /* la aguada del brochazo (máscara del botón principal, de las placas del HUD, del aviso y de la fila actual del mapa) va
+     incrustada: 7,5 KB, la de assets/ui/lavado_mascara.webp reducida a 448 × 97. Pedida aparte, si su única petición fallaba el
+     navegador la daba por vacía y el botón «Entrar» desaparecía (hueso sobre papel, 1,14:1) */
+  --k-lavado:url("data:image/webp;base64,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");
+  /* las piezas de la barra de carga (Figma › «Barra de carga» › Pieza · Aguada 27:5 y Pieza · Frente 27:63, exportadas a
+     assets/ui/barra_aguada.svg y barra_filo.svg) van incrustadas (20 KB): si su petición fallaba, la barra se quedaba sin tinta */
+  --k-barra-aguada:url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' width='600' height='14' viewBox='0 0 600 14' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath d='M18.0 3.08L22.7 2.93L27.5 2.92L32.2 2.49L37.0 2.62L41.7 2.62L46.5 2.26L51.2 2.37L55.9 2.42L60.7 3.07L65.4 3.01L70.2 2.74L74.9 2.64L79.7 2.35L84.4 2.36L89.1 1.71L93.9 1.66L98.6 1.85L103.4 1.99L108.1 2.06L112.9 1.54L117.6 1.75L122.3 1.73L127.1 1.78L131.8 1.79L136.6 1.86L141.3 2.66L146.1 2.77L150.8 2.83L155.5 2.53L160.3 2.43L165.0 2.57L169.8 2.08L174.5 2.08L179.3 2.02L184.0 2.43L188.7 2.51L193.5 2.06L198.2 2.08L203.0 1.91L207.7 2.20L212.5 2.07L217.2 2.26L221.9 2.87L226.7 2.89L231.4 2.85L236.2 2.12L240.9 1.93L245.7 1.82L250.4 1.48L255.1 1.33L259.9 0.97L264.6 1.44L269.4 1.44L274.1 1.24L278.9 1.02L283.6 0.83L288.3 1.29L293.1 1.15L297.8 1.38L302.6 1.70L307.3 2.18L312.1 2.62L316.8 2.18L321.5 2.21L326.3 2.11L331.0 2.31L335.8 2.32L340.5 2.16L345.3 2.75L350.0 2.95L354.7 3.25L359.5 2.97L364.2 2.94L369.0 3.43L373.7 3.55L378.5 4.09L383.2 4.31L387.9 4.81L392.7 4.97L397.4 4.61L402.2 4.41L406.9 3.96L411.7 4.19L416.4 3.95L421.1 3.71L425.9 3.79L430.6 3.78L435.4 4.04L440.1 3.42L444.9 3.18L449.6 3.14L454.3 3.23L459.1 3.46L463.8 3.17L468.6 3.60L473.3 3.70L478.1 3.64L482.8 3.22L487.5 2.64L492.3 2.84L497.0 2.63L501.8 2.66L506.5 2.51L511.3 2.67L516.0 3.08L557.1 3.07L595.0 3.21L593.5 3.57L564.3 4.20L536.0 4.83L552.4 4.99L586.0 5.27L584.5 5.63L554.8 6.10L526.0 6.58L546.2 6.79L574.0 7.11L572.5 7.47L544.9 7.82L518.0 8.17L538.9 8.46L560.0 8.85L558.5 9.21L534.0 9.40L510.0 9.60L531.1 9.95L545.0 10.38L543.5 10.74L528.0 10.87L516.0 11.02L511.3 11.13L506.5 11.33L501.8 11.95L497.0 11.67L492.3 11.34L487.5 11.17L482.8 10.82L478.1 10.83L473.3 10.15L468.6 9.68L463.8 10.11L459.1 10.38L454.3 10.75L449.6 10.49L444.9 10.11L440.1 10.37L435.4 10.17L430.6 10.09L425.9 9.89L421.1 9.69L416.4 10.26L411.7 10.25L406.9 10.00L402.2 9.71L397.4 9.19L392.7 9.30L387.9 8.98L383.2 8.51L378.5 8.61L373.7 8.65L369.0 9.23L364.2 9.37L359.5 9.03L354.7 9.25L350.0 9.23L345.3 9.44L340.5 9.47L335.8 9.16L331.0 9.69L326.3 10.02L321.5 10.18L316.8 10.15L312.1 9.56L307.3 9.61L302.6 9.38L297.8 8.81L293.1 8.67L288.3 8.58L283.6 9.28L278.9 9.81L274.1 9.62L269.4 9.69L264.6 9.49L259.9 9.69L255.1 9.88L250.4 9.46L245.7 9.66L240.9 9.88L236.2 10.21L231.4 10.50L226.7 9.94L221.9 9.83L217.2 9.79L212.5 9.57L207.7 9.59L203.0 9.17L198.2 9.45L193.5 10.08L188.7 10.25L184.0 10.55L179.3 10.38L174.5 10.57L169.8 11.11L165.0 11.01L160.3 11.23L155.5 11.37L150.8 11.67L146.1 12.24L141.3 12.13L136.6 12.30L131.8 12.41L127.1 12.34L122.3 12.61L117.6 12.21L112.9 12.16L108.1 12.62L103.4 12.89L98.6 13.38L93.9 13.17L89.1 13.01L84.4 13.36L79.7 13.25L74.9 13.33L70.2 13.15L65.4 13.08L60.7 13.65L55.9 13.65L51.2 13.46L46.5 13.08L41.7 12.53L37.0 12.59L32.2 12.08L27.5 11.57L22.7 11.49L18.0 11.38L9.7 10.96L8.5 10.72L10.3 10.50L22.0 9.56L4.2 8.97L3.0 8.73L4.8 8.51L19.0 7.73L11.7 7.22L10.5 6.98L12.3 6.76L21.0 6.07L3.0 5.56L1.8 5.32L3.6 5.10L17.5 4.41L7.7 3.99L6.5 3.75L8.3 3.53ZM16.0 5.89L20.7 5.68L25.3 5.55L30.0 5.43L34.7 5.54L39.3 5.89L44.0 5.90L39.3 6.25L34.7 6.16L30.0 6.15L25.3 6.18L20.7 6.04ZM22.0 8.65L27.7 8.57L33.3 8.76L39.0 9.02L44.7 9.09L50.3 9.63L56.0 9.95L50.3 9.93L44.7 9.61L39.0 9.62L33.3 9.28L27.7 8.87ZM38.0 4.87L42.0 4.67L46.0 4.44L50.0 4.57L54.0 4.62L58.0 4.97L62.0 5.46L58.0 5.19L54.0 5.00L50.0 5.01L46.0 4.82L42.0 4.89ZM468.0 5.26L475.7 5.44L483.3 5.02L491.0 4.88L498.7 4.92L506.3 4.84L514.0 5.28L506.3 5.14L498.7 5.44L491.0 5.48L483.3 5.54L475.7 5.74ZM482.0 7.53L489.0 7.32L496.0 7.36L503.0 7.46L510.0 7.04L517.0 7.32L524.0 7.46L517.0 7.66L510.0 7.63L503.0 8.14L496.0 7.95L489.0 7.66ZM456.0 8.74L462.7 8.25L469.3 7.88L476.0 8.56L482.7 8.62L489.3 8.92L496.0 9.25L489.3 9.18L482.7 9.07L476.0 9.08L469.3 8.33L462.7 8.51ZM295.0 2.36L300.2 2.68L305.3 2.96L310.5 3.50L315.7 3.34L320.8 3.38L326.0 3.38L320.8 3.58L315.7 3.69L310.5 3.90L305.3 3.30L300.2 2.88Z' fill-rule='evenodd' clip-rule='evenodd' fill='url(%23paint0_linear_27_5)'/%3E %3Cpath d='M305.3 4.50L309.8 4.74L314.3 4.68L318.9 4.58L323.4 4.55L327.9 4.46L332.5 4.55L337.0 4.41L341.5 4.72L337.0 4.73L332.5 5.05L327.9 5.07L323.4 5.20L318.9 5.19L314.3 5.18L309.8 5.05Z' fill='%232B2017' fill-opacity='0.144'/%3E %3Cpath d='M321.8 3.83L336.2 3.48L350.6 3.94L365.0 3.94L379.4 4.67L393.8 5.39L408.2 4.89L422.6 4.76L437.0 5.20L422.6 5.15L408.2 5.50L393.8 6.14L379.4 5.47L365.0 4.70L350.6 4.55L336.2 3.87Z' fill='%232B2017' fill-opacity='0.087'/%3E %3Cpath d='M118.9 3.49L128.9 3.36L138.9 3.59L148.9 3.95L158.9 3.47L168.8 3.28L178.8 3.10L188.8 3.58L198.8 3.22L188.8 3.89L178.8 3.59L168.8 3.88L158.9 4.10L148.9 4.54L138.9 4.07L128.9 3.67Z' fill='%232B2017' fill-opacity='0.137'/%3E %3Cpath d='M263.4 5.90L270.2 5.80L276.9 5.58L283.7 5.08L290.4 4.85L297.2 5.01L304.0 5.73L310.7 6.23L317.5 6.70L310.7 6.77L304.0 6.58L297.2 6.04L290.4 5.95L283.7 6.11L276.9 6.43L270.2 6.33Z' fill='%232B2017' fill-opacity='0.086'/%3E %3Cpath d='M379.0 5.86L391.2 6.53L403.4 6.19L415.6 6.19L427.7 5.86L439.9 5.83L452.1 5.82L464.3 5.69L476.5 6.36L464.3 5.98L452.1 6.28L439.9 6.40L427.7 6.46L415.6 6.75L403.4 6.65L391.2 6.82Z' fill='%232B2017' fill-opacity='0.162'/%3E %3Cpath d='M171.1 3.91L176.4 3.54L181.7 3.47L187.0 3.72L192.3 3.23L197.6 3.12L202.9 3.00L208.2 3.50L213.6 3.60L208.2 4.04L202.9 3.86L197.6 4.18L192.3 4.36L187.0 4.78L181.7 4.34L176.4 4.09Z' fill='%232B2017' fill-opacity='0.133'/%3E %3Cpath d='M379.6 6.50L392.1 6.97L404.7 6.71L417.2 6.60L429.8 6.47L442.3 6.33L454.9 6.72L467.4 6.47L480.0 7.40L467.4 7.07L454.9 7.66L442.3 7.48L429.8 7.69L417.2 7.75L404.7 7.65L392.1 7.57Z' fill='%232B2017' fill-opacity='0.115'/%3E %3Cpath d='M266.6 6.27L280.2 5.81L293.9 5.12L307.6 6.01L321.3 6.31L335.0 5.84L348.7 6.17L362.3 6.27L376.0 6.61L362.3 6.82L348.7 7.05L335.0 6.90L321.3 7.45L307.6 7.07L293.9 6.00L280.2 6.36Z' fill='%232B2017' fill-opacity='0.131'/%3E %3Cpath d='M334.1 4.50L338.9 4.13L343.7 4.41L348.4 4.50L353.2 4.67L358.0 4.61L362.8 4.50L367.5 5.00L372.3 5.09L367.5 5.34L362.8 5.04L358.0 5.27L353.2 5.37L348.4 5.16L343.7 4.95L338.9 4.47Z' fill='%232B2017' fill-opacity='0.091'/%3E %3Cpath d='M125.1 5.36L130.5 5.19L135.9 5.01L141.3 5.43L146.7 5.49L152.1 5.32L157.5 5.06L162.9 5.24L168.3 5.24L162.9 5.71L157.5 5.80L152.1 6.23L146.7 6.45L141.3 6.34L135.9 5.75L130.5 5.65Z' fill='%232B2017' fill-opacity='0.114'/%3E %3Cpath d='M186.0 5.21L192.6 4.47L199.3 4.00L205.9 3.96L212.5 3.96L219.2 4.44L225.8 4.74L232.4 5.04L239.1 4.57L232.4 5.62L225.8 5.66L219.2 5.56L212.5 5.15L205.9 5.08L199.3 4.91L192.6 5.05Z' fill='%232B2017' fill-opacity='0.137'/%3E %3Cpath d='M291.8 6.14L298.0 6.19L304.2 6.73L310.4 6.90L316.6 7.17L322.8 7.18L329.0 7.08L335.2 6.75L341.4 7.09L335.2 7.05L329.0 7.54L322.8 7.75L316.6 7.78L310.4 7.47L304.2 7.20L298.0 6.48Z' fill='%232B2017' fill-opacity='0.115'/%3E %3Cpath d='M460.4 7.13L469.7 6.69L479.0 7.15L488.3 6.82L497.7 7.05L507.0 6.76L516.3 6.98L525.7 7.05L535.0 7.16L525.7 7.54L516.3 7.75L507.0 7.71L497.7 8.05L488.3 7.76L479.0 7.92L469.7 7.17Z' fill='%232B2017' fill-opacity='0.152'/%3E %3Cpath d='M365.8 4.16L372.6 4.17L379.5 4.62L386.3 4.93L393.2 5.28L400.0 5.00L406.9 4.67L413.8 5.03L420.6 4.68L413.8 5.38L406.9 5.22L400.0 5.68L393.2 6.00L386.3 5.61L379.5 5.17L372.6 4.52Z' fill='%232B2017' fill-opacity='0.106'/%3E %3Cpath d='M115.5 9.66L130.4 9.77L145.4 9.81L160.4 8.87L175.4 8.19L190.3 8.05L205.3 7.43L220.3 8.07L235.3 8.47L220.3 8.42L205.3 7.98L190.3 8.72L175.4 8.91L160.4 9.55L145.4 10.37L130.4 10.12Z' fill='%232B2017' fill-opacity='0.137'/%3E %3Cpath d='M197.3 5.63L211.9 5.45L226.6 5.94L241.2 5.35L255.9 4.99L270.5 4.95L285.2 4.47L299.8 4.89L314.5 5.91L299.8 5.23L285.2 5.00L270.5 5.59L255.9 5.67L241.2 6.00L226.6 6.46L211.9 5.79Z' fill='%232B2017' fill-opacity='0.105'/%3E %3Cpath d='M270.7 6.02L277.9 5.69L285.2 5.01L292.4 4.82L299.6 5.13L306.9 5.78L314.1 6.12L321.4 6.40L328.6 6.51L321.4 6.97L314.1 7.02L306.9 6.87L299.6 6.29L292.4 5.92L285.2 5.91L277.9 6.25Z' fill='%232B2017' fill-opacity='0.117'/%3E %3Cpath d='M119.2 7.18L134.8 7.00L150.4 7.13L166.0 6.56L181.5 6.11L197.1 5.65L212.7 5.65L228.3 6.46L243.9 5.92L228.3 6.72L212.7 6.07L197.1 6.17L181.5 6.66L166.0 7.08L150.4 7.55L134.8 7.27Z' fill='%232B2017' fill-opacity='0.089'/%3E %3Cpath d='M70.6 10.16L82.0 9.97L93.3 9.48L104.7 9.31L116.1 8.66L127.5 8.90L138.9 8.97L150.3 8.96L161.7 8.64L150.3 9.35L138.9 9.59L127.5 9.65L116.1 9.46L104.7 10.06L93.3 10.10L82.0 10.36Z' fill='%232B2017' fill-opacity='0.090'/%3E %3Cpath d='M191.1 6.37L206.6 5.68L222.2 6.03L237.8 5.59L253.4 5.15L269.0 5.18L284.5 4.70L300.1 5.17L315.7 6.31L300.1 5.76L284.5 5.64L269.0 6.33L253.4 6.37L237.8 6.73L222.2 6.97L206.6 6.27Z' fill='%232B2017' fill-opacity='0.154'/%3E %3Cpath d='M27.1 8.38L39.5 8.71L52.0 9.03L64.4 9.05L76.9 8.84L89.3 8.40L101.8 8.59L114.2 7.96L126.7 8.45L114.2 8.39L101.8 9.27L89.3 9.24L76.9 9.73L64.4 9.89L52.0 9.72L39.5 9.14Z' fill='%232B2017' fill-opacity='0.106'/%3E %3Cpath d='M305.9 5.44L311.5 5.55L317.0 5.48L322.5 5.42L328.0 5.26L333.5 5.17L339.1 5.06L344.6 5.56L350.1 5.80L344.6 5.96L339.1 5.70L333.5 5.95L328.0 6.08L322.5 6.19L317.0 6.11L311.5 5.95Z' fill='%232B2017' fill-opacity='0.161'/%3E %3Cpath d='M410.0 7.11L417.2 6.86L424.5 6.55L431.7 6.68L439.0 6.68L446.2 6.38L453.5 6.74L460.7 6.67L468.0 6.62L460.7 6.97L453.5 7.21L446.2 6.96L439.0 7.30L431.7 7.26L424.5 7.02L417.2 7.16Z' fill='%232B2017' fill-opacity='0.158'/%3E %3Cpath d='M407.6 7.59L415.3 7.61L422.9 6.95L430.6 7.12L438.2 7.23L445.9 6.91L453.5 7.37L461.2 7.26L468.8 7.25L461.2 7.72L453.5 8.10L445.9 7.80L438.2 8.17L430.6 8.01L422.9 7.67L415.3 8.07Z' fill='%232B2017' fill-opacity='0.097'/%3E %3Cpath d='M359.8 7.21L370.2 7.17L380.6 6.92L390.9 7.60L401.3 7.63L411.7 8.03L422.1 7.55L432.5 8.02L442.9 8.10L432.5 8.45L422.1 8.23L411.7 8.86L401.3 8.51L390.9 8.43L380.6 7.60L370.2 7.60Z' fill='%232B2017' fill-opacity='0.085'/%3E %3Cpath d='M165.6 9.40L170.1 9.09L174.5 8.51L179.0 8.23L183.5 8.42L188.0 8.28L192.4 8.16L196.9 7.94L201.4 7.76L196.9 8.50L192.4 9.04L188.0 9.36L183.5 9.57L179.0 9.31L174.5 9.39L170.1 9.65Z' fill='%232B2017' fill-opacity='0.152'/%3E %3Cdefs%3E%3ClinearGradient id='paint0_linear_27_5' x1='0' y1='7' x2='600' y2='7' gradientUnits='userSpaceOnUse'%3E %3Cstop offset='0.00' stop-color='%232B2017' stop-opacity='0.720'/%3E %3Cstop offset='0.04' stop-color='%232B2017' stop-opacity='0.810'/%3E %3Cstop offset='0.10' stop-color='%232B2017' stop-opacity='0.850'/%3E %3Cstop offset='0.18' stop-color='%232B2017' stop-opacity='0.860'/%3E %3Cstop offset='0.28' stop-color='%232B2017' stop-opacity='0.830'/%3E %3Cstop offset='0.38' stop-color='%232B2017' stop-opacity='0.790'/%3E %3Cstop offset='0.50' stop-color='%232B2017' stop-opacity='0.760'/%3E %3Cstop offset='0.62' stop-color='%232B2017' stop-opacity='0.730'/%3E %3Cstop offset='0.74' stop-color='%232B2017' stop-opacity='0.710'/%3E %3Cstop offset='0.85' stop-color='%232B2017' stop-opacity='0.660'/%3E %3Cstop offset='0.94' stop-color='%232B2017' stop-opacity='0.620'/%3E %3Cstop offset='1.00' stop-color='%232B2017' stop-opacity='0.580'/%3E %3C/linearGradient%3E%3C/defs%3E%3C/svg%3E");
+  --k-barra-frente:url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' width='8' height='10' viewBox='0 0 8 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath d='M0 0L2.7 0.6L1.7 1.09L6.6 1.58L1 2.07L5.1 2.65L1.2 3.04L7 3.48L1.2 4.02L3.4 4.43L2 5L7.7 5.44L1.4 5.98L3.7 6.55L1.3 6.96L7.5 7.45L1.3 7.93L6.5 8.5L2.2 8.91L2 9.36L0 10V0Z' fill='black'/%3E %3C/svg%3E");
+}
+.k-solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* iconos a pluma: el SVG es la máscara y toman currentColor */
+.k-ico{display:inline-block;width:22px;height:22px;flex:none;background:currentColor;
+  -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.k-ico--cerrar{--ico:url(assets/ui/icono_cerrar.svg)} .k-ico--sonido{--ico:url(assets/ui/icono_sonido.svg)}
+.k-ico--silencio{--ico:url(assets/ui/icono_silencio.svg)} .k-ico--mapa{--ico:url(assets/ui/icono_mapa.svg)}
+.k-ico--lamina{--ico:url(assets/ui/icono_lamina.svg)} .k-ico--puerta{--ico:url(assets/ui/icono_puerta.svg)}
+.k-ico--reproducir{--ico:url(assets/ui/icono_reproducir.svg)}
+.k-ico--teclas{--ico:url(assets/ui/icono_teclas.svg)} .k-ico--pausa{--ico:url(assets/ui/icono_pausa.svg)}
+/* botón de texto: principal = aguada de gouache (máscara pintada + veta del pincel) teñida con --c; secundario = marco doble a pluma */
+.k-btn{--c:var(--k-accion);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  box-sizing:border-box;min-height:var(--k-boton);min-width:var(--k-toque);padding:12px 30px;margin:0;
+  font-family:var(--f-cap);font-weight:700;font-size:16px;line-height:1.2;letter-spacing:.06em;white-space:nowrap;
+  color:var(--k-hueso);background:none;border:0;border-radius:0;cursor:pointer;text-decoration:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s ease,color .2s}
+.k-btn--principal::before,.k-btn--principal::after{content:"";position:absolute;inset:-3px -9px;z-index:-1;
+  -webkit-mask:var(--k-lavado) center/100% 100% no-repeat;mask:var(--k-lavado) center/100% 100% no-repeat}
+.k-btn--principal::before{background:url(assets/ui/veta_pincel.webp) center/100% 100% no-repeat,var(--c);transition:background-color .2s}
+.k-btn--principal::after{z-index:-2;background:rgba(43,36,28,.35);transform:translateY(2px)}
+/* pasar el ratón: el brochazo se levanta del papel (sube 2 px y su sombra se alarga), el musgo se aviva un punto (hueso 6,3:1) y
+   la puerta del icono se entreabre. Pulsado: el brochazo se aplasta contra el papel y se entinta (hueso 13:1) */
+.k-btn .k-ico{transition:transform .2s ease}
+.k-btn--principal::after{transition:transform .15s ease,background-color .15s}
+.k-btn--principal:hover{--c:#4a5735;transform:translateY(-2px)}
+.k-btn--principal:hover::after{transform:translate(1px,7px);background:rgba(43,36,28,.46)}
+.k-btn--principal:hover .k-ico--puerta{transform:scaleX(.74);transform-origin:18% 50%}
+.k-btn:active,.k-btn--principal:active{transform:translateY(2px)}
+.k-btn--principal:active{--c:var(--k-accion-pulsado)}
+.k-btn--principal:active::after{transform:none}
+/* foco de teclado: un lazo a pluma (assets/ui/foco_tinta.svg, entintado con VectorCraft) rodea el botón a 6 px del brochazo o del
+   marco; trazo continuo de 3 px en tinta sobre el papel (10,9:1). Sustituye a la sombra del brochazo mientras dura el foco */
+.k-btn:focus-visible{outline:none}
+.k-btn:focus-visible::after{content:"";position:absolute;z-index:0;inset:-17px -23px;pointer-events:none;background:none;transform:none;
+  -webkit-mask:none;mask:none;box-sizing:border-box;border:30px solid transparent;border-image:url(assets/ui/foco_tinta.svg) 30 / 30px stretch}
+.k-btn--secundario:focus-visible::after{inset:-26px}
+.k-btn--secundario{--c:transparent;color:var(--k-tinta);padding:0 18px;border:12px solid transparent;
+  border-image:url(assets/ui/marco-boton.svg) 12 / 12px stretch;background:var(--c);background-clip:padding-box;transition:background-color .2s,transform .12s}
+/* al pasar, la aguada sepia llena la cartela entera, hasta el filete interior del marco, con el borde más cargado de pigmento,
+   como la aguada que se seca hacia los bordes (tinta 8,6:1) */
+.k-btn--secundario::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .2s;background:var(--k-papel-osc);
+  box-shadow:inset 0 0 0 1px rgba(122,92,62,.28),inset 0 0 12px rgba(122,92,62,.3)}
+.k-btn--secundario:hover::before{opacity:1}
+.k-btn--secundario:active::before{opacity:1;background-color:var(--papel-borde)}
+.k-btn:disabled,.k-btn[aria-disabled="true"],.k-btn[aria-disabled="true"]:hover,.k-btn[aria-disabled="true"]:active{cursor:not-allowed;transform:none}
+.k-btn[aria-disabled="true"]:hover .k-ico{transform:none}
+.k-btn--principal[aria-disabled="true"]:not([aria-busy="true"]){--c:var(--k-accion-off);color:var(--k-tinta-suave)}
+.k-btn--principal[aria-disabled="true"]:not([aria-busy="true"])::after{display:none}
+/* cargando: el botón no responde (main.js le pone el manejador solo cuando el priorato está listo); en la portada ni se ve */
+.k-btn[aria-busy="true"]{cursor:progress}
+/* botón redondo de 48 px: aro a pluma e icono; papel o noche */
+.k-btn-ico{--c:var(--k-papel);--r:var(--k-orn);position:relative;display:inline-grid;place-items:center;box-sizing:border-box;
+  width:48px;height:48px;padding:0;margin:0;border:0;border-radius:50%;cursor:pointer;color:var(--k-tinta);background:var(--c);
+  -webkit-tap-highlight-color:transparent;transition:background-color .2s,transform .12s}
+.k-btn-ico::before{content:"";position:absolute;inset:0;background:var(--r);
+  -webkit-mask:url(assets/ui/aro.svg) center/100% 100% no-repeat;mask:url(assets/ui/aro.svg) center/100% 100% no-repeat}
+.k-btn-ico:hover{--c:var(--k-papel-osc);transform:translateY(-1px)}
+.k-btn-ico:active{--c:var(--ocre-luz);transform:translateY(1px)}
+.k-btn-ico:focus-visible{outline:3px solid var(--k-foco);outline-offset:3px}
+.k-btn-ico--noche{--c:rgba(22,19,15,.84);--r:var(--k-orn-plata);color:var(--k-hueso)}
+/* noche, al pasar: el aro pasa de plata a hueso y engorda (un segundo aro por dentro); el musgo queda para el estado activo */
+.k-btn-ico--noche:hover{--r:var(--k-hueso);box-shadow:inset 0 0 0 2.5px rgba(239,230,210,.72);transform:translateY(-1px) scale(1.05)}
+.k-btn-ico--noche:active{--c:var(--k-noche2)}
+/* en la noche: aro de hueso entre dos anillos de tinta, legible sobre el cielo claro o la cripta oscura */
+.k-btn-ico--noche:focus-visible{outline-color:var(--k-foco-noche);box-shadow:0 0 0 3px rgba(22,19,15,.92),0 0 0 9px rgba(22,19,15,.8)}
+.k-btn-ico--noche[aria-pressed="true"]{--c:var(--k-accion)}
+/* tecla */
+.k-tecla{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:26px;height:26px;padding:0 7px;
+  font-family:var(--f-cap);font-weight:700;font-style:normal;font-size:12px;letter-spacing:.06em;line-height:1;
+  color:var(--k-tinta);background:linear-gradient(#f1e9d6,#e2d3b5);border:1px solid var(--k-tinta);border-radius:2px;box-shadow:0 2px 0 var(--k-tinta)}
+.k-tecla--noche{color:var(--k-plata);background:rgba(13,16,23,.55);border-color:var(--plata);box-shadow:0 2px 0 rgba(185,173,148,.45)}
+/* barra de carga (Figma › página «Barra de carga» › componente «Barra de carga · sin hoja», 28:457; Estado 0 · 35 · 70 · Lista ×
+   Tamaño Escritorio · Teléfono). Medidas, las mismas aquí y en Figma (tools/portada_plan/kit.md): Escritorio 360 = barra 306 + 12 +
+   porcentaje 42; Teléfono 300 = barra 248 + 10 + 42; alto 24. Va directa sobre la ilustración, sin halo, cartela, rombos ni plumilla:
+   - pista: hilo de tinta parda de 1 px, solo por delante del pincel (bajo la aguada se leía como una raya en el eje);
+   - aguada (assets/ui/barra_aguada.svg, Figma 27:5): un trazo de pincel plano de tinta parda. Bordes ondulados (±0,6–0,9 px, sin
+     regla), más ancho y más denso en el primer tercio (la presión) y más fino hacia el final; arranque seco en seis mechones; densidad
+     que varía a lo largo con suavidad (sin bandas; nunca a lo alto: nada de tubo, bordes oscuros ni veta central) con vetas finas
+     de pigmento; y, al 100 %, el pincel se levanta y la cola se abre en seis cerdas separadas y asimétricas: el borde de abajo sube
+     antes y las cerdas de abajo acaban antes (no una punta de aguja);
+   - frente: la misma aguada, recortada por dos capas de máscara: un macizo hasta p × (100 % + 8 px) − 7 px y, justo delante, las
+     puntas de cerdas (assets/ui/barra_filo.svg, 8 × 10). El borde que avanza es blando y deshilachado y tiene la densidad del
+     propio trazo, sin remate. En mask-position el 100 % vale «ancho − 8 px»: de ahí el +16 px de la segunda capa. Al 0 % no se ve
+     nada y al 100 % el macizo cubre el trazo entero;
+   - porcentaje en Cinzel 700 de 12 px, en tinta con un halo de hueso propio del texto.
+   API del script de la portada: #carga.k-carga[role=progressbar] con --p 0–1, aria-valuenow / aria-valuetext, #cargaPct y .is-lista */
+.k-carga-fila{
+  --k-barra-hilo:var(--k-progreso,#4a3828);                             /* Figma: progreso/tinta */
+  --k-barra-pct:var(--k-tinta,#2b241c);                                 /* Figma: texto/tinta    */
+  --k-barra-t:.65s cubic-bezier(.22,.61,.36,1);
+  position:relative;display:flex;align-items:center;gap:12px;width:360px;max-width:100%;box-sizing:border-box}
+.k-carga{--p:0;position:relative;flex:1;min-width:0;height:24px}
+.k-carga__hilo{position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k-barra-hilo) 62%,transparent) 11px,
+                                    color-mix(in srgb,var(--k-barra-hilo) 62%,transparent) calc(100% - 11px),transparent);
+  clip-path:inset(-1px 0 -1px calc(var(--p) * 100%));transition:clip-path var(--k-barra-t)}
+.k-carga__aguada{position:absolute;left:0;right:0;top:50%;height:14px;margin-top:-7px;
+  background:var(--k-barra-aguada) 0 0/100% 100% no-repeat;
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/calc(var(--p) * (100% + 8px) - 7px) 100% no-repeat,
+               var(--k-barra-frente) calc(var(--p) * (100% + 16px) - 8px) 0/8px 100% no-repeat;
+  mask:linear-gradient(#000 0 0) 0 0/calc(var(--p) * (100% + 8px) - 7px) 100% no-repeat,
+       var(--k-barra-frente) calc(var(--p) * (100% + 16px) - 8px) 0/8px 100% no-repeat;
+  transition:-webkit-mask-size var(--k-barra-t),-webkit-mask-position var(--k-barra-t),mask-size var(--k-barra-t),mask-position var(--k-barra-t)}
+.k-carga__pct{flex:none;width:42px;font-family:var(--f-cap,'Cinzel',serif);font-weight:700;font-size:12px;line-height:16px;
+  letter-spacing:.12em;color:var(--k-barra-pct);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 1.5px color-mix(in srgb,var(--hueso,#efe6d2) 90%,transparent),0 0 5px color-mix(in srgb,var(--hueso,#efe6d2) 95%,transparent)}
+/* teléfono: la variante Teléfono (300 = 248 + 10 + 42) */
+@media (max-width:520px){.k-carga-fila{gap:10px;width:300px}}
+@media (prefers-reduced-motion:reduce){.k-carga__hilo,.k-carga__aguada{transition:none}}
+@media (forced-colors:active){.k-carga{forced-color-adjust:none}}
+.k-estado{margin:2px 0 0;font-family:var(--f-cuerpo);font-style:italic;font-size:15.5px;line-height:1.3;color:var(--k-tinta-suave);text-align:center}
+/* hoja de trapo con canto barbado (9-slice, Affinity) + marco gótico de doble filete (9-slice SVG, VectorCraft). La sombra va en
+   la hoja (::before) y no en el contenedor: así lo que se anima o se desplaza dentro no obliga a recalcular el filtro */
+.k-hoja{position:relative;isolation:isolate;box-sizing:border-box;color:var(--k-tinta)}
+/* bajo el canto barbado, papel liso a 14 px del borde: si hoja_9.webp no llegara, el texto en tinta seguiría sobre papel y no sobre
+   la ilustración. Con la hoja cargada no se ve: el barbado solo es transparente en sus 11 px exteriores (medido) */
+.k-hoja::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border:44px solid transparent;
+  border-image:url(assets/ui/hoja_9.webp) 110 fill / 44px stretch;background:linear-gradient(var(--k-papel),var(--k-papel)) center/calc(100% - 28px) calc(100% - 28px) no-repeat border-box;filter:var(--k-sombra-tarjeta)}
+.k-hoja::after{content:"";position:absolute;inset:var(--k-marco-in);box-sizing:border-box;pointer-events:none;
+  border:var(--k-marco-e) solid transparent;border-image:url(assets/ui/marco_ventana.svg) 120 / var(--k-marco-e) stretch}
+.k-antetitulo{margin:0;font-family:var(--f-cap);font-weight:700;font-size:12px;line-height:1.5;letter-spacing:.26em;text-transform:uppercase;color:var(--k-musgo-txt);text-wrap:balance}
+.k-filete{display:block;width:260px;max-width:70%;height:20px;background:var(--k-orn);
+  -webkit-mask:url(assets/ui/filete.svg) center/contain no-repeat;mask:url(assets/ui/filete.svg) center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){
+  .k-btn,.k-btn-ico,.k-btn--secundario::before{transition:none}
+}
+/* alto contraste del sistema: las máscaras y la imagen del lazo no se pintan; contorno del sistema */
+@media (forced-colors:active){
+  .k-btn:focus-visible,.k-btn-ico:focus-visible,#map .k-fila:focus-visible,#map .k-lamina-item:focus-visible{outline:3px solid CanvasText;outline-offset:4px}
+  .k-btn:focus-visible::after{display:none}
+}
+/* ================================================================ HUD del recorrido: placas de aguada de tinta noche (la misma
+   máscara del botón), aviso con tecla, brújula, ayuda de controles y fundido con filetes */
+.hud{position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;font-family:var(--f-cuerpo)}
+.plate{position:absolute;isolation:isolate;box-sizing:border-box;padding:12px 24px 14px;color:var(--k-hueso);filter:var(--k-sombra-placa)}
+.plate::before,#hint::before,#poi::before,#controls::before{content:"";position:absolute;inset:-4px -10px;z-index:-1;
+  background:url(assets/ui/veta_pincel.webp) center/100% 100% no-repeat,rgba(22,19,15,.93);
+  -webkit-mask:var(--k-lavado) center/100% 100% no-repeat;mask:var(--k-lavado) center/100% 100% no-repeat}
+.plate .eyebrow{font-family:var(--f-cap);font-weight:700;font-size:11px;letter-spacing:.24em;color:var(--k-plata);text-transform:uppercase}
+.plate .name{font-family:var(--f-cuerpo);font-style:italic;font-size:23px;line-height:1.15;color:var(--k-hueso);margin-top:3px}
+.plate .k-filete{width:140px;height:12px;margin:6px auto 0;background:var(--k-orn-plata);opacity:.9}
+#lvl{left:max(24px, env(safe-area-inset-left,0px));top:max(22px, env(safe-area-inset-top,0px));text-align:center;max-width:min(420px,40vw)}
+#prog{right:max(24px, env(safe-area-inset-right,0px));top:max(22px, env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px;padding:11px 26px}
+#prog .k-ico{display:none;width:20px;height:20px;color:var(--k-plata)}
+#prog .lancets{display:flex;gap:4px;align-items:flex-end}
+#prog .lancets svg{width:9px;height:18px;display:block}
+#prog .lancets svg path{stroke:var(--k-plata);stroke-width:1}
+#prog .lancets svg path{opacity:1}
+#prog .lancets svg path[fill="none"]{opacity:.8}
+#prog .count{font-family:var(--f-cap);font-weight:700;font-size:12px;letter-spacing:.1em;color:var(--k-hueso);font-variant-numeric:tabular-nums}
+.hud-botones{position:absolute;right:max(24px, env(safe-area-inset-right,0px));top:calc(max(22px, env(safe-area-inset-top,0px)) + 66px);display:flex;gap:12px;pointer-events:auto}
+.hud-botones .k-btn-ico{filter:var(--k-sombra-placa)}
+#compass{position:absolute;left:50%;top:max(18px, env(safe-area-inset-top,0px));transform:translateX(-50%);width:92px;height:92px;filter:var(--k-sombra-placa)}
+#compass .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(22,19,15,.9) 0 60%,rgba(22,19,15,.84) 61%)}
+#compass .ring::before{content:"";position:absolute;inset:0;background:var(--k-orn-plata);
+  -webkit-mask:url(assets/ui/aro.svg) center/100% 100% no-repeat;mask:url(assets/ui/aro.svg) center/100% 100% no-repeat}
+#compass .ring::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--k-plata);box-shadow:0 0 0 2px rgba(22,19,15,.9);z-index:2}
+#compass .pt{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-cap);font-size:12px;line-height:1;color:var(--k-plata);font-weight:700}
+#compass .pt.o{color:var(--k-hueso)}
+#compass .pt.o::after{content:"";position:absolute;left:50%;top:calc(100% + 3px);width:5px;height:5px;margin-left:-2.5px;transform:rotate(45deg);background:var(--musgo)}
+#compass .needle{position:absolute;left:50%;top:50%;width:8px;height:31px;margin-left:-4px;margin-top:-31px;transform-origin:50% 100%;z-index:1;
+  background:linear-gradient(90deg,var(--k-hueso) 0 50%,var(--plata) 50%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+#reticle{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(239,230,210,.9);box-shadow:0 0 0 1.5px rgba(22,19,15,.6)}
+#hint{position:absolute;left:50%;bottom:max(34px, env(safe-area-inset-bottom,0px));transform:translateX(-50%);isolation:isolate;display:flex;align-items:center;gap:14px;
+  padding:11px 26px;font-style:italic;font-size:17px;line-height:1.3;color:var(--k-hueso);width:max-content;max-width:min(760px, 88vw);box-sizing:border-box;opacity:0;transition:opacity .35s;filter:var(--k-sombra-placa)}
+#hint.on{opacity:1}
+#hint kbd{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;box-sizing:border-box;padding:0 7px;
+  font-family:var(--f-cap);font-weight:700;font-style:normal;font-size:11px;letter-spacing:.08em;line-height:1;
+  color:var(--k-tinta);background:linear-gradient(#f1e9d6,#e2d3b5);border:1px solid var(--k-tinta);border-radius:2px;box-shadow:0 2px 0 var(--k-tinta)}
+#hint kbd[hidden]{display:none}
+.touch #hint kbd{display:none} /* en pantalla táctil la lámina se abre con doble toque */
+#hint .cite{font-style:italic}
+#poi{position:absolute;left:50%;bottom:max(104px, env(safe-area-inset-bottom,0px));transform:translateX(-50%);isolation:isolate;box-sizing:border-box;width:max-content;max-width:min(640px, 86vw);
+  padding:10px 30px;text-align:center;font-style:italic;font-size:16px;line-height:1.35;color:var(--k-plata);opacity:0;transition:opacity .4s;pointer-events:none;filter:var(--k-sombra-placa)}
+#poi.on{opacity:1}
+#poi::after{content:"";display:block;width:110px;height:10px;margin:5px auto 0;background:var(--k-orn-plata);opacity:.8;
+  -webkit-mask:url(assets/ui/filete.svg) center/contain no-repeat;mask:url(assets/ui/filete.svg) center/contain no-repeat}
+/* ayuda de controles: placa de aguada de tinta noche (la del kit), con filete; se retira sola unos segundos después del primer paso
+   y vuelve con la tecla H o con el botón del teclado del HUD */
+#controls{position:absolute;left:max(28px, env(safe-area-inset-left,0px));bottom:max(30px, env(safe-area-inset-bottom,0px));isolation:isolate;display:grid;grid-template-columns:auto auto;gap:5px 14px;align-items:center;
+  box-sizing:border-box;padding:15px 30px 17px 26px;color:var(--k-hueso);font-family:var(--f-cuerpo);font-size:15.5px;line-height:1.2;filter:var(--k-sombra-placa);
+  transition:opacity .45s ease,transform .45s ease,visibility 0s}
+#controls::before{inset:-8px -14px -6px}
+#controls.oculto{opacity:0;transform:translateY(10px);visibility:hidden;transition:opacity .45s ease,transform .45s ease,visibility 0s .45s}
+#controls h2{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 4px;font-family:var(--f-cap);font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--k-plata)}
+#controls h2 .k-filete{width:120px;height:10px;margin:0;background:var(--k-orn-plata);opacity:.85}
+#controls .k-teclas{display:flex;gap:4px}
+#controls .k-tecla{min-width:26px;height:26px;padding:0 6px;font-size:12px}
+#controls .k-nota{grid-column:1/-1;margin:5px 0 0;font-style:italic;font-size:14.5px;color:var(--k-plata)}
+.touch #hudTeclas{display:none}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#fade.on{opacity:1;pointer-events:auto}
+#fade .txt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,84vw);text-align:center;font-family:var(--f-cuerpo);font-style:italic;font-size:24px;line-height:1.4;
+  color:var(--k-hueso);text-wrap:balance;opacity:0;transition:opacity 1.5s .6s}
+#fade .txt::before,#fade .txt::after{content:"";display:block;width:260px;max-width:60%;height:16px;margin:0 auto 18px;background:var(--k-orn-plata);
+  -webkit-mask:url(assets/ui/filete.svg) center/contain no-repeat;mask:url(assets/ui/filete.svg) center/contain no-repeat}
+#fade .txt::after{margin:18px auto 0}
+#fade.on .txt{opacity:1}
+/* teléfono y tableta estrecha: la placa de láminas pierde las lancetas y la brújula baja a la derecha */
+/* hasta 1000 px (tableta en vertical, teléfono apaisado): la brújula deja el centro y baja a la derecha, bajo la placa de láminas,
+   que pierde las lancetas; así no choca con las placas */
+@media (max-width:1000px){
+  #lvl{left:max(14px, env(safe-area-inset-left,0px));top:max(16px, env(safe-area-inset-top,0px));padding:9px 16px 11px;max-width:calc(100vw - 160px);box-sizing:border-box}
+  .plate .eyebrow{font-size:10px;letter-spacing:.18em}
+  .plate .name{font-size:17px}
+  .plate .k-filete{display:none}
+  #prog{right:max(14px, env(safe-area-inset-right,0px));top:max(16px, env(safe-area-inset-top,0px));padding:10px 16px;gap:8px}
+  #prog .k-ico{display:inline-block}
+  #prog .eyebrow{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #prog .lancets{display:none}
+  #compass{left:auto;right:max(12px, env(safe-area-inset-right,0px));top:calc(max(16px, env(safe-area-inset-top,0px)) + 54px);transform:scale(.76);transform-origin:100% 0}
+  .hud-botones{top:calc(max(16px, env(safe-area-inset-top,0px)) + 134px);flex-direction:column;right:max(20px, env(safe-area-inset-right,0px))}
+}
+/* teléfono en vertical: el aviso sube por encima del mando táctil */
+@media (max-width:760px){
+  #hint{font-size:16px;padding:10px 20px;bottom:max(160px, calc(env(safe-area-inset-bottom,0px) + 150px))}
+  #poi{bottom:max(220px, calc(env(safe-area-inset-bottom,0px) + 210px))}
+  #fade .txt{font-size:20px}
+}
+/* ventana estrecha con ratón (sin mando táctil): el aviso baja al pie y la placa «Controles» se apila encima, sin taparlo; la
+   descripción del lugar sube por encima de la placa mientras esta se vea */
+@media (max-width:760px){
+  body:not(.touch) #hint{bottom:max(22px, env(safe-area-inset-bottom,0px))}
+  body:not(.touch) #controls{left:max(16px, env(safe-area-inset-left,0px));bottom:calc(max(22px, env(safe-area-inset-bottom,0px)) + 84px);font-size:15px}
+  body:not(.touch) #poi{bottom:calc(max(22px, env(safe-area-inset-bottom,0px)) + 84px)}
+  body:not(.touch) .hud:has(#controls:not(.oculto)) #poi{bottom:calc(max(22px, env(safe-area-inset-bottom,0px)) + 84px + var(--ctr-alto,300px) + 16px)}
+}
+@media (prefers-reduced-motion:reduce){#hint,#poi,#fade,#fade .txt,#controls,#controls.oculto{transition:none}}
+/* ultrapanorámico y pantallas grandes: el HUD crece con la pantalla en vez de quedarse en 11 px */
+/* (con transform y no con zoom: en Chrome el zoom sobre el HUD apagaba las máscaras de aguada de las placas) */
+@media (min-width:1700px) and (min-height:1000px){.hud{--hz:1.12}}
+@media (min-width:2200px) and (min-height:900px){.hud{--hz:1.28}}
+@media (min-width:1700px) and (min-height:900px){
+  #lvl{transform:scale(var(--hz,1));transform-origin:0 0}
+  #prog{transform:scale(var(--hz,1));transform-origin:100% 0}
+  .hud-botones{top:calc(max(22px, env(safe-area-inset-top,0px)) + 66px * var(--hz,1));transform:scale(var(--hz,1));transform-origin:100% 0}
+  #compass{transform:translateX(-50%) scale(var(--hz,1));transform-origin:50% 0}
+  #hint{transform:translateX(-50%) scale(var(--hz,1));transform-origin:50% 100%}
+  #poi{bottom:calc(max(34px, env(safe-area-inset-bottom,0px)) + 70px * var(--hz,1));transform:translateX(-50%) scale(var(--hz,1));transform-origin:50% 100%}
+  #controls{transform:scale(var(--hz,1));transform-origin:0 100%}
+  #controls.oculto{transform:translateY(10px) scale(var(--hz,1))}
+}
+.touch #controls{display:none}
+#joy{position:fixed;left:max(20px, env(safe-area-inset-left,0px));bottom:max(20px, env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;display:none;touch-action:none;
+  background:radial-gradient(circle,rgba(22,19,15,.35),rgba(22,19,15,.62) 70%);filter:var(--k-sombra-placa)}
+#joy::before{content:"";position:absolute;inset:0;background:var(--k-orn-plata);opacity:.9;
+  -webkit-mask:url(assets/ui/aro.svg) center/100% 100% no-repeat;mask:url(assets/ui/aro.svg) center/100% 100% no-repeat}
+#joy .knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--k-hueso),var(--plata));box-shadow:0 2px 0 rgba(22,19,15,.55)}
+.touch #joy{display:block}
+/* ================================================================ Mapa de niveles (tecla M o botón del HUD; js/ui.js › openMap):
+   ventana de papel con marco gótico; niveles a la izquierda (el actual en aguada musgo), láminas a la derecha */
+#map{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:16px;
+  background:rgba(10,9,7,.74);-webkit-backdrop-filter:blur(4px) saturate(.7);backdrop-filter:blur(4px) saturate(.7)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#map{background:rgba(10,9,7,.9)}}
+#map.on{display:flex;animation:k-aparece .25s ease-out both}
+#map .k-ventana{position:relative;width:min(1140px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;animation:k-entra .4s cubic-bezier(.2,.7,.2,1) both}
+#map .k-hoja{flex:1;display:flex;min-height:0;min-width:0;padding:44px 0 36px}
+#map .k-ventana__cuerpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 88px;
+  --fa:0px;--fb:0px;-webkit-mask-image:linear-gradient(transparent,#000 var(--fa),#000 calc(100% - var(--fb)),transparent);mask-image:linear-gradient(transparent,#000 var(--fa),#000 calc(100% - var(--fb)),transparent);
+  display:grid;grid-template-columns:minmax(0,560px) minmax(0,330px);gap:44px;justify-content:center;
+  scrollbar-width:thin;scrollbar-color:var(--k-pista) transparent}
+/* pista de desplazamiento (js/ui.js marca .hay-arriba / .hay-abajo): el borde se funde y una cartela pide seguir */
+#map .k-ventana.hay-arriba .k-ventana__cuerpo{--fa:36px}
+#map .k-ventana.hay-abajo .k-ventana__cuerpo{--fb:56px}
+#map .k-mas{position:absolute;left:50%;bottom:calc(var(--k-marco-in) + 14px);z-index:2;display:flex;align-items:center;gap:8px;transform:translateX(-50%);
+  padding:5px 14px 6px;font-family:var(--f-cap);font-weight:700;font-size:12px;letter-spacing:.16em;color:var(--k-tinta);white-space:nowrap;
+  background:var(--k-papel);border-radius:14px;box-shadow:0 0 0 1px rgba(43,36,28,.35),0 3px 8px rgba(43,36,28,.25);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;pointer-events:none}
+#map .k-mas::after{content:"";width:9px;height:9px;margin-top:-5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+#map .k-ventana.hay-abajo .k-mas{opacity:1;visibility:visible;transition:opacity .25s}
+#map .k-ventana__cerrar{position:absolute;top:calc(var(--k-marco-in) + 22px);right:calc(var(--k-marco-in) + 68px);z-index:2}
+#map .k-ventana__titulo{margin:2px 0 4px;font-family:var(--f-gotica);font-weight:400;font-size:36px;line-height:1.05;color:var(--k-tinta)}
+#map .k-filete{width:240px;height:16px;margin:2px 0 0}
+#map p{margin:8px 0 0;font-size:16px;line-height:1.4;color:var(--k-tinta)}
+#map .k-nota{font-family:var(--f-cuerpo);font-style:italic;font-size:15.5px;color:var(--k-tinta-suave);margin-top:4px}
+#map .k-niveles,#map .k-laminas{list-style:none;margin:10px 0 0;padding:0}
+#map .k-fila{position:relative;isolation:isolate;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;box-sizing:border-box;
+  width:100%;min-height:44px;padding:0 16px;margin:0;border:0;border-bottom:1px solid var(--k-borde);background:transparent;
+  font-family:var(--f-cuerpo);font-size:17px;line-height:1.25;color:var(--k-tinta);text-align:left;cursor:pointer;transition:background-color .15s}
+#map .k-fila__num{font-family:var(--f-cap);font-weight:700;font-size:12px;letter-spacing:.1em;color:var(--k-musgo-txt)}
+#map .k-fila__cuenta{font-family:var(--f-cap);font-weight:700;font-size:11px;letter-spacing:.1em;color:var(--k-tinta-suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+#map .k-fila:hover{background:var(--k-papel-osc)}
+/* foco: el lazo a pluma, dentro de la fila (tinta sobre el papel; hueso sobre la aguada de la fila actual) */
+#map .k-fila:focus-visible{outline:none}
+#map .k-fila:focus-visible::after{content:"";position:absolute;inset:-5px -7px;pointer-events:none;box-sizing:border-box;border:30px solid transparent;
+  border-image:url(assets/ui/foco_tinta.svg) 30 / 30px stretch}
+#map .k-fila__nom{min-width:0}
+#map .k-fila__n2{font-style:italic}
+#map .k-fila[aria-current]{color:var(--k-hueso);border-bottom-color:transparent;background:none}
+#map .k-fila[aria-current]::before{content:"";position:absolute;inset:-3px -8px;z-index:-1;
+  background:url(assets/ui/veta_pincel.webp) center/100% 100% no-repeat,var(--k-accion);
+  -webkit-mask:var(--k-lavado) center/100% 100% no-repeat;mask:var(--k-lavado) center/100% 100% no-repeat}
+#map .k-fila[aria-current]:hover::before{background-color:var(--k-accion-hover)}
+#map .k-fila[aria-current] .k-fila__num,#map .k-fila[aria-current] .k-fila__cuenta{color:var(--k-hueso)}
+#map .k-fila[aria-current]:focus-visible::after{inset:-12px -16px} /* la fila actual: el lazo de tinta por fuera de la aguada, sobre el papel */
+#map .k-leyenda{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:16px;font-family:var(--f-cap);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--k-tinta-suave)}
+#map .k-laminas{margin-top:8px}
+#map .k-lamina-item{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:30px;padding:2px 4px;margin:0;border:0;background:none;
+  font-family:var(--f-cuerpo);font-size:16px;line-height:1.25;color:var(--k-tinta);text-align:left;cursor:pointer}
+#map .k-lamina-item b{flex:none;width:36px;text-align:right;font-family:var(--f-cap);font-weight:700;font-size:11px;letter-spacing:.1em;color:var(--k-musgo-txt)}
+#map .k-lamina-item svg{flex:none;width:9px;height:18px}
+#map .k-lamina-item svg path{stroke:var(--k-tinta);stroke-width:1}
+#map .k-lamina-item.is-nueva{color:var(--k-tinta-suave);font-style:italic}
+#map .k-lamina-item.is-nueva b{color:var(--k-tinta-suave)}
+#map .k-lamina-item.is-nueva svg path{stroke:var(--k-tinta-suave)}
+#map .k-lamina-item:hover span{text-decoration:underline;text-decoration-color:var(--musgo);text-underline-offset:.2em}
+#map .k-lamina-item{border-radius:6px}
+#map .k-lamina-item:focus-visible{outline:3px solid var(--k-foco);outline-offset:1px}
+@media (pointer:coarse){#map .k-lamina-item{min-height:44px}#map .k-leyenda{display:none}} /* en pantalla táctil no hay teclas M ni Esc: se cierra con la × */
+@media (max-width:900px){
+  #map{padding:10px}
+  #map .k-ventana{--k-marco-in:9px;--k-marco-e:60px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  #map .k-hoja{padding:58px 0 40px}
+  #map .k-ventana__cuerpo{grid-template-columns:minmax(0,1fr);padding:14px 30px;gap:26px}
+  #map .k-ventana__cerrar{right:calc(var(--k-marco-in) + 18px);top:calc(var(--k-marco-in) + 12px)}
+  #map .k-ventana__titulo{font-size:30px}
+  #map .k-fila{padding:0 10px;gap:8px;grid-template-columns:34px 1fr auto;font-size:16px}
+}
+/* tableta en vertical: los niveles a todo el ancho y las láminas en dos columnas (sin media ventana vacía) */
+@media (max-width:900px) and (min-width:600px) and (max-aspect-ratio:3/2){#map .k-laminas{columns:2;column-gap:28px}#map .k-laminas li{break-inside:avoid}}
+/* columna estrecha: nombre del nivel arriba y lugar en cursiva debajo, con aire dentro del brochazo */
+@media (max-width:599px){
+  #map .k-fila{padding:9px 10px;align-items:center}
+  #map .k-fila__sep{display:none}
+  #map .k-fila__n2{display:block;margin-top:2px;font-size:15px;line-height:1.25}
+  #map .k-fila[aria-current]::before{inset:-1px -6px}
+}
+@media (max-width:900px) and (min-width:640px) and (min-aspect-ratio:3/2){#map .k-ventana__cuerpo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+@media (max-height:760px) and (min-width:901px){#map .k-hoja{padding-top:32px;padding-bottom:24px}}
+@media (max-width:600px), (max-height:500px){#map .k-antetitulo__mas{display:none}} /* «· Exham Priory» se parte mal en columnas estrechas */
+/* pantallas grandes: la ventana del mapa crece con el HUD (1,12 y 1,28), con su texto y sus filas; el alto máximo se divide por
+   el mismo factor para que siga cabiendo */
+@media (min-width:1700px) and (min-height:1000px){#map{--mz:1.12}}
+@media (min-width:2200px) and (min-height:900px){#map{--mz:1.28}}
+@media (min-width:1700px) and (min-height:900px){
+  #map .k-ventana{zoom:var(--mz,1);max-height:calc((100vh - 32px) / var(--mz,1));max-height:calc((100dvh - 32px) / var(--mz,1))}
+}
+@keyframes k-aparece{from{opacity:0}}
+@keyframes k-entra{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){#map.on,#map .k-ventana{animation:none}#map .k-fila{transition:none}}
+/* ================================================================ Portada (assets/portada/ y tools/portada_plan/arte.md):
+   la ilustración viva en capas (cielo, valle, nieblas, priorato, aguada y grano) y, sin hoja ni cartela, el título, la fecha y el lugar
+   directos sobre ella. Horizontal: el bloque en el cielo libre a la izquierda, sin tapar el priorato restaurado. Vertical (ancho/alto
+   ≤ 4/5): el título en el claro entre nubes, el priorato y su precipicio en medio y la barra o el botón abajo, en la bruma. Tres
+   familias, servidas desde assets/fonts: UnifrakturCook para el título, Cardo cursiva para el texto y Cinzel para las versalitas. Sin ratas: en 1923 nadie las ve (personajes.md § 2.6). */
+#intro{position:fixed;inset:0;z-index:30;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:#2a211a;color:var(--k-tinta);
+  --pos:78% 50%;--caja:-3%;scrollbar-width:none;transition:opacity .65s ease}
+#intro::-webkit-scrollbar{display:none}
+#intro.fuera{opacity:0;pointer-events:none}
+#intro .p-arte{position:fixed;inset:0;overflow:hidden;pointer-events:none;--px:0;--py:0;
+  background:#2a211a url("data:image/webp;base64,UklGRmgBAABXRUJQVlA4IFwBAADQCACdASowABsAPq1EmkmmI6IhNVgMAMAViWcAx3LxJ98eKkb1v8SSYqIMLCYoW9vwcut26oCYLOKRl5Po8O72+Mn7/5iMbEgwunQp0J3MAP7kXuSAIyTJXnKT2HDav3rIf24CKtUGHwc7HXWMqaF/qfYwR8tCh7Nsu0/adpIe1XlNoi5YFNNtR5cOPiYgcMCNDB1Zru04cS8HcOeX+xTdFoFXTd39NDqJKATJPah3GnIfr4gTFYt9xBeYm5MO+/6R6zdeCRTb/L90CMKrvcUqTTO5xZOoybvZTdCpaJ8HXGu9X6PmQOPkhdrVDxH2EGbWaaPqwiefuiwOkwh04DJxzajFx4sraMm2H41Ms8f58Q0ZIJZHuRd+ETYDH8J9vYm4XAdR+0I4+X+xIrenaDltFd1emB/v0YI6/oRxNGjxmbmykm6fvBMC/rKGBqm+N+YnuSygWq6ZjRyfwAA=") var(--pos)/cover no-repeat}
+#intro .p-plana{position:absolute;inset:var(--caja);display:block}
+#intro .p-plana img,#intro .p-capa>img,#intro .p-deriva>img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--pos)}
+/* la plana no se ve hasta que está entera y decodificada (img.decode()): con la red lenta se pintaba por franjas sobre la miniatura;
+   ahora entra con un fundido, como las capas vivas */
+#intro .p-plana img{opacity:0;transition:opacity .7s ease}
+#intro .p-plana.n-lista img{opacity:1}
+#intro .p-capas{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+#intro .p-capas.viva{opacity:1}
+#intro .p-capa{position:absolute;inset:var(--caja);overflow:hidden;transform:translate3d(calc(var(--px) * var(--d) * 1px),calc(var(--py) * var(--d) * 1px),0)}
+#intro .p-capas.viva .p-capa{will-change:transform}
+#intro .p-deriva{position:absolute;inset:0}
+#intro .p-capas.viva .p-deriva{animation:p-deriva 70s ease-in-out infinite alternate}
+@keyframes p-deriva{from{transform:translateX(-1.4%) scale(1.05)}to{transform:translateX(1.4%) scale(1.05)}}
+#intro .p-niebla{position:absolute;left:0;top:var(--top,60%);height:var(--alto,30%);width:calc(100% + var(--tesela,2048px));opacity:var(--opac,.6);
+  background-repeat:repeat-x;background-size:auto 100%}
+#intro .p-capas.viva .p-niebla{animation:p-corre calc(var(--seg,120) * 1s) linear infinite}
+@keyframes p-corre{to{transform:translateX(calc(-1 * var(--tesela,2048px)))}}
+#intro .p-aguada{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+/* grano: tesela de 256 px (66 KB) mostrada a 512 px; con alfa medio de 10/255 no se nota la ampliación */
+#intro .p-grano{position:absolute;inset:0;background-size:512px 512px;background-repeat:repeat}
+/* ---------- portada sin hoja (28-nov). El título y el subtítulo van directos sobre la ilustración: en
+   horizontal, centrados en el cielo libre a la izquierda del priorato (que empieza siempre hacia el 50 % del ancho); en vertical,
+   en el claro entre nubes. Detrás, un velo de «aguada levantada»: un backdrop-filter que aclara el propio cielo dentro de una
+   mancha de bordes blandos (assets/portada/n_velo.webp como máscara), así conserva sus pinceladas y no se lee como una caja.
+   El título se escribe una sola vez, letra a letra (n_borde.webp: frente de tinta corto y fibroso), con un sangrado de aguada
+   sepia que se asienta; el subtítulo llega después. Luego, todo quieto. Mientras carga: barra y estado; al
+   terminar, la barra se recoge y en su sitio aparece «Entrar en el priorato» (sin iconos). */
+#intro{--f-cap:'Exham Versal','Cinzel','Cardo',serif;--f-cuerpo:'Exham Cursiva','Cardo','Georgia',serif;
+  --n-tinta:#2b241c;--n-tinta-2:#33291f;--n-w:min(46vw,820px);--n-tam:clamp(44px,min(7.5vw,15.5vh),156px);
+  --n-fecha:clamp(12px,1.02vw,20px);--n-lugar:clamp(15.5px,1.42vw,27px);
+  /* máscaras incrustadas (assets/portada/n_velo.webp, 7,8 KB, y n_borde.webp, 2,3 KB): la portada no depende de otras peticiones */
+  --n-velo:url("data:image/webp;base64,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");
+  --n-borde:url("data:image/webp;base64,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")}
+#intro .p-ui{position:relative;z-index:1;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:max(20px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(20px, env(safe-area-inset-bottom,0px)) 0}
+#intro .n-portada{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;
+  width:var(--n-w);margin:0 0 6vh max(16px, env(safe-area-inset-left,0px), calc(25vw - var(--n-w) / 2))}
+/* el velo: aclara y apaga el cielo bajo la tinta (no la tapa con una mancha plana); entra con la primera letra */
+#intro .n-velo{position:absolute;z-index:-1;pointer-events:none;background:rgba(232,224,206,.2);
+  -webkit-backdrop-filter:brightness(1.3) saturate(.62) contrast(.8);backdrop-filter:brightness(1.3) saturate(.62) contrast(.8);
+  -webkit-mask:var(--n-velo) center/100% 100% no-repeat;mask:var(--n-velo) center/100% 100% no-repeat;animation:n-velo 1.2s ease-out both}
+#intro .n-portada>.n-velo{inset:-16% -9% -20%}
+#intro .p-cab>.n-velo,#intro .p-cuerpo>.n-velo{display:none}
+#intro .p-cab{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.6vh,26px)}
+#intro h1{margin:0;font-family:var(--f-titulo);font-weight:700;font-size:var(--n-tam);line-height:1;letter-spacing:.006em;color:var(--n-tinta);
+  font-kerning:normal;text-rendering:optimizeLegibility}
+#intro .n-letras{display:inline-flex;flex-wrap:nowrap;justify-content:center;column-gap:.26em}
+#intro .n-pal{display:inline-block;white-space:nowrap}
+/* cada letra lleva su máscara fibrosa de revelado (300 %: tercio opaco, frente de tinta, tercio transparente) montada en dos capas
+   contrapuestas (.n-m con la máscara fija y .n-g con el glifo) que solo animan transform:translate3d en el compositor GPU:
+   el trazo fibroso avanza sobre la letra a 60 fps sin repintar en el hilo principal mientras llegan los GLB. Al acabar (#intro.n-escrito)
+   las capas se desmontan y el título queda como texto llano. */
+#intro .n-l{--d:calc(.05s + var(--i) * .13s);position:relative;display:inline-block;padding:.24em .18em;margin:-.24em -.18em}
+#intro .n-l::after{content:attr(data-l);position:absolute;inset:.24em .18em;pointer-events:none;z-index:-1;color:#6e5539;opacity:.16;filter:blur(.04em);transform:translate3d(.012em,.02em,0)}
+#intro.n-espera .n-l{opacity:0}
+#intro.n-escribe .n-l{isolation:isolate}
+#intro.n-escribe .n-s{visibility:hidden}
+#intro.n-escribe .n-m{position:absolute;top:0;bottom:0;left:0;width:300%;pointer-events:none;will-change:transform;
+  -webkit-mask:var(--n-borde) 0 0/100% 100% no-repeat;mask:var(--n-borde) 0 0/100% 100% no-repeat;
+  animation:n-tinta-m .62s cubic-bezier(.35,.15,.25,1) var(--d) both}
+#intro.n-escribe .n-g{position:absolute;inset:0;box-sizing:border-box;padding:.24em .18em;text-align:left;will-change:transform;
+  animation:n-tinta-g .62s cubic-bezier(.35,.15,.25,1) var(--d) both}
+#intro .k-subtitulo{margin:0;display:flex;flex-direction:column;align-items:center;gap:.5em;color:var(--n-tinta);text-wrap:balance}
+#intro .n-fecha{display:block;font-family:var(--f-cap);font-weight:700;font-size:var(--n-fecha);line-height:1.2;letter-spacing:.34em;text-transform:uppercase;margin-right:-.34em;color:var(--n-tinta-2)}
+#intro .n-lugar{display:block;font-family:var(--f-cuerpo);font-style:italic;font-size:var(--n-lugar);line-height:1.25;letter-spacing:.012em}
+/* ---------- acción: barra y estado mientras carga; el botón ocupa el mismo sitio (misma celda de la rejilla) al terminar */
+#intro .p-cuerpo{position:relative;display:grid;justify-items:center;width:100%;margin-top:clamp(26px,6vh,60px)}
+#intro .p-cuerpo>.k-carga-bloque,#intro .p-cuerpo>.k-botones{grid-area:1/1}
+#intro .k-carga-bloque{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;transition:opacity .28s ease,visibility 0s linear .28s}
+/* la barra: se desplaza la mitad de «separación + porcentaje» (27 px en escritorio, 26 px en teléfono/compacto) para que el centro
+   de la pista quede exactamente en el eje del título y el porcentaje cuelgue a la derecha */
+#intro .k-carga-fila{--fila-w:360px;--fila-off:27px;left:clamp(0px,(100% - var(--fila-w)) / 2,var(--fila-off))}
+#intro .k-estado{margin:0;min-height:2.6em;max-width:30em;font-family:var(--f-cuerpo);font-style:italic;font-size:15.5px;line-height:1.3;color:var(--n-tinta-2);text-align:center} /* dos líneas reservadas: «quedan unos 40 s» no mueve el bloque */
+#intro .k-carga__resta{display:block;font-size:14.5px;white-space:nowrap}
+#intro .k-carga__resta:empty{display:none}
+/* el botón: brochazo de aguada de tinta parda (la máscara del kit) con versalitas de hueso, sin icono. Invisible mientras carga
+   (sigue en el DOM con aria-disabled y aria-busy); al estar listo aparece al instante con un fundido limpio donde estaba la barra */
+#intro .k-botones{display:flex;justify-content:center;align-self:start;margin:0;visibility:hidden;opacity:0;transform:translate3d(0,6px,0);
+  transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s linear .45s}
+#intro .k-btn--principal{--c:#2e261d;min-height:54px;padding:14px 44px;font-size:16px;letter-spacing:.13em;color:var(--k-hueso)}
+#intro .k-btn--principal::before{inset:-2px -12px;background:url(assets/ui/veta_pincel.webp) center/100% 100% no-repeat,var(--c)}
+#intro .k-btn--principal::after{inset:-2px -12px;background:rgba(20,15,10,.32)}
+#intro .k-btn--principal:hover{--c:var(--musgo-osc)}
+/* foco de teclado: un lazo de tinta cerrado, sin coletazo de pluma (assets/ui/foco_lazo.svg, mismo corte 30 que el del kit), alrededor
+   del brochazo; la sombra del brochazo no se pinta mientras dura */
+#intro .k-btn--principal:focus-visible::after{inset:-16px -27px;background:none;transform:none;border-image-source:url(assets/ui/foco_lazo.svg)}
+#intro .k-btn--principal:active{--c:#1a1510}
+#intro.lista .k-carga-bloque{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+#intro.lista .k-botones{visibility:visible;opacity:1;transform:none;transition:opacity .45s ease .12s,transform .5s cubic-bezier(.2,.7,.2,1) .12s,visibility 0s}
+/* ---------- la escritura. #intro trae n-espera desde el marcado: hasta que la gótica está cargada no se ve nada más que la
+   ilustración (ni el título con la letra de reserva, ni el subtítulo, ni la barra), y el título ocupa una sola línea para que su
+   alto no cambie cuando llega la gótica. Luego, n-escribe: el título se escribe en el compositor, llega el subtítulo y, con él, la
+   barra y el estado (o el botón, si el priorato ya estaba listo). Sin movimiento, el script quita n-espera en cuanto está la gótica */
+/* la barra, el estado y el botón: se ocultan y entran por dentro (fila, estado y #enter), sin tocar la opacidad de .k-carga-bloque
+   ni de .k-botones, que llevan sus propias transiciones de «lista» (una transición manda sobre una animación) */
+#intro.n-espera .k-subtitulo>span,#intro.n-espera .k-carga-fila,#intro.n-espera .k-estado,#intro.n-espera #enter{opacity:0}
+#intro.n-escribe .k-carga-fila,#intro.n-escribe .k-estado,#intro.n-escribe #enter{animation:n-cuerpo .75s ease 2.05s both;will-change:opacity}
+#intro.n-escribe .n-l::after{animation:n-sangra 1.5s cubic-bezier(.2,.6,.3,1) var(--d) both;will-change:transform,opacity}
+#intro.n-escribe .n-fecha{animation:n-sub .85s cubic-bezier(.2,.6,.3,1) 1.85s both;will-change:transform,opacity}
+#intro.n-escribe .n-lugar{animation:n-sub .85s cubic-bezier(.2,.6,.3,1) 2.05s both;will-change:transform,opacity}
+@keyframes n-tinta-m{from{transform:translate3d(-61.3333%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes n-tinta-g{from{transform:translate3d(61.3333%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes n-sangra{0%{opacity:0;transform:translate3d(0,0,0) scale(.99)}28%{opacity:.4;transform:translate3d(.02em,.03em,0) scale(1.03)}
+  100%{opacity:.16;transform:translate3d(.012em,.02em,0) scale(1)}}
+@keyframes n-velo{from{opacity:0}to{opacity:1}}
+@keyframes n-cuerpo{from{opacity:0}}
+@keyframes n-sub{from{opacity:0;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media (prefers-reduced-motion:reduce){
+  #intro .n-l,#intro .n-m,#intro .n-g,#intro .n-l::after,#intro .n-velo,#intro .n-fecha,#intro .n-lugar,#intro .k-carga-fila,#intro .k-estado,#intro #enter{animation:none!important}
+  #intro .n-l{opacity:1!important}
+  #intro .k-carga-bloque,#intro .k-carga,#intro .k-carga__pct,#intro .k-botones,#intro .p-plana img{transition:none!important}
+  #intro .k-botones{transform:none}
+}
+/* pantallas grandes: el bloque inferior crece con el título (la barra, el componente Escritorio a escala) */
+@media (min-width:1500px) and (min-height:860px) and (min-aspect-ratio:4/5){
+  #intro .k-carga-fila{zoom:1.18}
+  #intro .k-estado{font-size:17px}
+  #intro .k-carga__resta{font-size:15.5px}
+  #intro .k-btn--principal{font-size:17.5px;min-height:58px;padding:15px 50px}
+}
+@media (min-width:1700px) and (min-height:1000px) and (min-aspect-ratio:4/5){
+  #intro .p-cuerpo{margin-top:clamp(40px,7vh,84px)}
+  #intro .k-carga-fila{zoom:1.4}
+  #intro .k-estado{font-size:19.5px;max-width:34em}
+  #intro .k-carga__resta{font-size:17.5px}
+  #intro .k-btn--principal{font-size:19.5px;min-height:64px;padding:17px 60px}
+}
+/* ultrapanorámico: la imagen se encuadra más alta */
+@media (min-aspect-ratio:2/1){#intro{--pos:78% 28%}}
+/* teléfono apaisado y ventanas bajas: todo más compacto para que el botón quede a la vista sin desplazar y la barra quede centrada */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+  #intro{--n-tam:clamp(40px,min(6.6vw,15vh),70px);--n-fecha:11.5px;--n-lugar:15px}
+  #intro .p-ui{padding-top:max(10px, env(safe-area-inset-top,0px));padding-bottom:max(10px, env(safe-area-inset-bottom,0px))}
+  #intro .n-portada{margin-bottom:2vh}
+  #intro .p-cab{gap:8px}
+  #intro .p-cuerpo{margin-top:18px}
+  #intro .k-carga-fila{width:300px;gap:10px;--fila-w:300px;--fila-off:26px}
+  #intro .k-estado{font-size:14.5px;line-height:1.25}
+  #intro .k-btn--principal{min-height:46px;padding:11px 34px;font-size:15px}
+}
+/* ---------- vertical: título en el claro entre nubes (el script lo centra: --cab-y), el priorato en medio y la acción abajo, en la bruma */
+@media (max-aspect-ratio:4/5){
+  #intro{--pos:100% 50%;--caja:-3% 0 -3% -6%;--n-tam:clamp(46px,14.6vw,88px);--n-fecha:12.5px;--n-lugar:17px}
+  #intro .p-arte{background-image:url("data:image/webp;base64,UklGRmYBAABXRUJQVlA4IFoBAAAQCACdASobADAAPrFGoEmnI6OhMBqqqOAWCWcAxN+qAnuYmnxXBqYsT365FcH4Kt7GFI4hRnbZhSUZoh3mLKLp7YPvwwTJr0EAAP4m5rIA7rjGffwTMDE2VgTKdirM7/9BYt/YDjATGuD/2S1VZoE9K8vAHAWAECExxeH9+KL+tranMW7z4NRpGBvMGu3/HQX3uRqy2LQ/ipJyjuzdlSLZMpDdRNV09G+0oKGhZP9Gzk8cnVXPM1ZX/kHGWYo8XNgzqI42W0PxpXTaqvDpZL9cIMd3lO1RILTWvByub9JaIvQ4zANBqX6Gm19V4jpTb8Y/6aks823lhG9nYfoZBJG0fSgPNhCERTrCjczaHqcIX5e36+9QAdcDziwBQkYYHtMkGfEjzsg+tR7TiUbL5pnvNqGf4xcYVH09/ouW6/NgoJWMWDSVa/Dve5CbxBUA3DuJhxaFUTqTAAAA")}
+  #intro .p-ui{align-items:stretch;
+    padding:max(12px, env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) max(14px, env(safe-area-inset-bottom,0px)) max(12px, env(safe-area-inset-left,0px))}
+  #intro .n-portada{flex:1;width:100%;max-width:640px;margin:0 auto;justify-content:space-between}
+  #intro .n-portada>.n-velo{display:none}
+  #intro .p-cab>.n-velo,#intro .p-cuerpo>.n-velo{display:block}
+  #intro .p-cab{margin-top:var(--cab-y,12vh);gap:12px;padding:4px 8px}
+  #intro .p-cab>.n-velo{inset:-26% -8% -30%}
+  #intro .p-cuerpo{margin-top:24px;margin-bottom:var(--cuerpo-y,max(11vh,10px));padding:14px 0 6px}
+  #intro .p-cuerpo>.n-velo{inset:-40% -2% -40%}
+  #intro .k-btn--principal{min-height:50px;font-size:15.5px;padding:13px 40px}
+}
+/* teléfono (≤ 520 px): variante Teléfono (300 px), con la pista centrada exactamente en el eje del título */
+@media (max-width:520px){
+  #intro .k-carga-fila{width:300px;gap:10px;--fila-w:300px;--fila-off:26px}
+}
+@media (max-aspect-ratio:4/5) and (max-width:560px){
+  #intro{--caja:-18% 0 -3% -18%}
+  #intro .n-fecha{letter-spacing:.28em;margin-right:-.28em}
+  #intro .k-estado{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  #intro{transition:none}#intro .p-capas{display:none}
+  .k-btn .k-ico,.k-btn--principal::after{transition:none}
+}
+</style>
+<div id="app"></div>
+<div id="grain"></div><div id="vignette"></div>
+<div class="hud" id="hud" inert>
+  <div class="plate" id="lvl"><div class="eyebrow" id="lvlEyebrow">Estación I · Exterior</div><div class="name" id="lvlName">El camino desde Anchester</div><span class="k-filete" aria-hidden="true"></span></div>
+  <div id="compass" aria-hidden="true"><div class="ring"></div><span class="pt" style="left:46px;top:15px">N</span><span class="pt" style="left:46px;top:78px">S</span><span class="pt" style="left:77px;top:46px">E</span><span class="pt o" style="left:15px;top:45px">O</span><div class="needle" id="needle"></div></div>
+  <div class="plate" id="prog"><i class="k-ico k-ico--lamina" aria-hidden="true"></i><span class="eyebrow">Láminas</span><span class="lancets" id="progLancets" aria-hidden="true"></span><span class="count" id="progCount">0 / 16</span></div>
+  <div class="hud-botones">
+    <button type="button" class="k-btn-ico k-btn-ico--noche" id="hudMapa" aria-label="Mapa del recorrido (M)" title="Mapa del recorrido (M)"><i class="k-ico k-ico--mapa" aria-hidden="true"></i></button>
+    <button type="button" class="k-btn-ico k-btn-ico--noche" id="hudSonido" aria-label="Silenciar el sonido (N)" aria-pressed="false" title="Silenciar el sonido (N)"><i class="k-ico k-ico--sonido" aria-hidden="true"></i></button>
+    <button type="button" class="k-btn-ico k-btn-ico--noche" id="hudTeclas" aria-label="Controles del teclado (H)" aria-controls="controls" aria-expanded="true" title="Controles del teclado (H)"><i class="k-ico k-ico--teclas" aria-hidden="true"></i></button>
+  </div>
+  <div id="reticle"></div>
+  <div id="poi"></div>
+  <div id="hint"><kbd>E</kbd><span class="cite" id="hintText"></span></div>
+  <div id="controls" role="group" aria-labelledby="controlsTit"><h2 id="controlsTit">Controles<span class="k-filete" aria-hidden="true"></span></h2>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">W</kbd><kbd class="k-tecla k-tecla--noche">A</kbd><kbd class="k-tecla k-tecla--noche">S</kbd><kbd class="k-tecla k-tecla--noche">D</kbd></span><span>caminar</span>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">Ratón</kbd></span><span>mirar</span>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">Mayús</kbd></span><span>correr</span>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">E</kbd></span><span>abrir la lámina cercana</span>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">M</kbd></span><span>mapa del recorrido</span>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">N</kbd></span><span>silenciar el sonido</span>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">Esc</kbd></span><span>soltar el cursor</span>
+    <span class="k-teclas"><kbd class="k-tecla k-tecla--noche">H</kbd></span><span>mostrar u ocultar esta ayuda</span>
+  </div>
+</div>
+<div id="joy"><div class="knob"></div></div>
+<div id="fade"><div class="txt" id="fadeTxt"></div></div>
+<div id="lamina"></div>
+<div id="map"></div>
+<div id="intro" class="n-espera">
+  <noscript><style>#intro .p-plana img{opacity:1!important}#intro .n-l{-webkit-mask:none!important;mask:none!important}#intro .k-subtitulo>span,#intro .k-carga-fila,#intro .k-estado{opacity:1!important}</style></noscript>
+  <div class="p-arte" id="pArte">
+    <picture class="p-plana">
+      <source media="(max-aspect-ratio: 4/5)" srcset="assets/portada/portada_9x16.webp" type="image/webp">
+      <img src="assets/portada/portada_16x9.webp" fetchpriority="high" decoding="async" alt="Ilustración a tinta y aguada: el priorato de Exham, restaurado, al borde del precipicio de caliza sobre un valle desolado, bajo un cielo de tormenta con grajos.">
+    </picture>
+    <div class="p-capas" id="pCapas" aria-hidden="true">
+      <div class="p-capa" style="--d:.25"><div class="p-deriva"><img data-c="cielo" alt=""></div></div>
+      <div class="p-capa" style="--d:.45"><img data-c="valle" alt=""></div>
+      <div class="p-capa" style="--d:.7"><div class="p-niebla" data-n="niebla_b"></div></div>
+      <div class="p-capa" style="--d:1"><img data-c="priorato" alt=""></div>
+      <div class="p-capa" style="--d:1.35"><div class="p-niebla" data-n="niebla_a"></div></div>
+      <img class="p-aguada" data-c="aguada" alt="">
+      <div class="p-grano"></div>
+    </div>
+  </div>
+  <main class="p-ui">
+    <section class="n-portada" aria-labelledby="introTit">
+      <span class="n-velo" aria-hidden="true"></span>
+      <header class="p-cab">
+        <span class="n-velo" aria-hidden="true"></span>
+        <h1 id="introTit"><span class="k-solo-lector">Exham Priory</span><span class="n-letras" aria-hidden="true"><span class="n-pal"><span class="n-l" data-l="E" style="--i:0">E</span><span class="n-l" data-l="x" style="--i:1">x</span><span class="n-l" data-l="h" style="--i:2">h</span><span class="n-l" data-l="a" style="--i:3">a</span><span class="n-l" data-l="m" style="--i:4">m</span></span> <span class="n-pal"><span class="n-l" data-l="P" style="--i:5">P</span><span class="n-l" data-l="r" style="--i:6">r</span><span class="n-l" data-l="i" style="--i:7">i</span><span class="n-l" data-l="o" style="--i:8">o</span><span class="n-l" data-l="r" style="--i:9">r</span><span class="n-l" data-l="y" style="--i:10">y</span></span></span></h1>
+        <p class="k-subtitulo"><span class="n-fecha">16&nbsp;de&nbsp;julio de&nbsp;1923</span> <span class="n-lugar">tres millas al oeste de Anchester</span></p>
+      </header>
+      <div class="p-cuerpo">
+        <span class="n-velo" aria-hidden="true"></span>
+        <div class="k-carga-bloque">
+          <div class="k-carga-fila">
+            <div class="k-carga" id="carga" role="progressbar" aria-label="Carga del priorato" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0">
+              <span class="k-carga__hilo" aria-hidden="true"></span>
+              <span class="k-carga__aguada" aria-hidden="true"></span>
+            </div>
+            <span class="k-carga__pct" id="cargaPct" aria-hidden="true">0 %</span>
+          </div>
+          <p class="k-estado"><span id="status" aria-live="polite">Preparando la caliza del precipicio…</span><span class="k-carga__resta" id="cargaResta" aria-hidden="true"></span></p>
+        </div>
+        <div class="k-botones btns">
+          <button type="button" id="enter" class="k-btn k-btn--principal" aria-disabled="true" aria-busy="true" aria-describedby="status" aria-label="Entrar en el priorato (cargando)"><span>Entrar en el priorato</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+/* Portada viva y botones del HUD. Script clásico: corre en cuanto se lee la página, antes de que main.js (módulo) termine de cargar el 3D.
+   - Capas de la ilustración (assets/portada/portada.json): se piden cuando el priorato ya está cargado (no compiten con los modelos
+     por el ancho de banda) y aparecen fundidas cuando están todas decodificadas. Con «reducir movimiento» o ahorro de datos se
+     queda la imagen plana, quieta.
+   - Barra de carga: avanza con los bytes de los modelos y de las texturas que llegan de verdad (no con los mensajes), contra el total
+     medido en assets/portada/carga.json (tools/portada_plan/src/medir_carga.py), y con su ritmo estima el tiempo que falta.
+   - Modelos: las respuestas .glb llegan a main.js cuando el título ya está escrito (la descarga sigue entretanto): analizarlas
+     bloqueaba el hilo principal 0,2–0,5 s y la escritura, que no la hace el compositor, daba tirones.
+   - Los mensajes de main.js se leen en la voz de 1923 («Levantando los muros de caliza…»), sin referencias técnicas.
+   - main.js llama a portada.listo() cuando el priorato está cargado y a portada.salir() al entrar. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const intro = $("intro"), arte = $("pArte"), capas = $("pCapas"), enter = $("enter");
+  const estado = $("status"), carga = $("carga"), pctEl = $("cargaPct"), restaEl = $("cargaResta"), hud = $("hud");
+  const BASE = "assets/portada/";
+  const QUIETO = matchMedia("(prefers-reduced-motion: reduce)"), VERT = matchMedia("(max-aspect-ratio: 4/5)"), RATON = matchMedia("(hover: hover) and (pointer: fine)");
+  // ahorro de datos o red lenta: la plana basta y el ancho de banda queda para los modelos del 3D
+  const AHORRO = !!(navigator.connection && (navigator.connection.saveData || /(^|-)(2g|3g)$/.test(navigator.connection.effectiveType || "")));
+  // tamaño de cada formato y zona del título en vertical (claro entre nubes, contraste de la tinta 6,3:1; portada.json › zonas_texto_pct)
+  // y la línea de las rocas y la hierba del pie (87 % de la imagen vertical): la barra, el estado y el botón quedan por encima, en la bruma
+  const TAM = { h: [2752, 1536], v: [1152, 2064] }, TITULO_V = [0.19, 0.33], PIE_V = 0.87;
+  let fuera = false, man = null, fmt = null, viva = false;
+  // ---------- la ilustración plana se enseña entera: hasta que img.decode() se resuelve queda la miniatura borrosa del fondo y luego
+  // entra con un fundido (con la red lenta se veía pintarse por franjas mientras se escribía el título). Si no llega, queda la miniatura
+  {
+    const pl = arte.querySelector(".p-plana"), im = pl.querySelector("img"), ver = () => pl.classList.add("n-lista");
+    if (im.complete && im.naturalWidth) { if (im.decode) im.decode().then(ver, ver); else ver(); }
+    else (im.decode ? im.decode() : Promise.reject()).then(ver, () => im.addEventListener("load", () => (im.decode ? im.decode().then(ver, ver) : ver()), { once: true }));
+  }
+  // ---------- estado de carga y puerta de los modelos: los GLB se descargan desde el primer instante, pero se entregan a main.js
+  // cuando el título termina de escribirse (~2 s), así el análisis de mallas no coincide con la escritura ni alarga la descarga en red
+  let p = 0, recibidos = 0, texturas = 0, total = 0, totalTex = 0, anunciados = 0, rafB = 0, listoYa = false, ultResta = 0;
+  let tPuerta = 0, hechoPuerta = 0, t1Act = 0;
+  let estim = null, desde = 0, mostrado = 0, tMostrado = 0, subeDesde = 0; const crudas = [];
+  let abrePuerta = null;
+  const puerta = new Promise((r) => {
+    abrePuerta = () => {
+      if (!tPuerta) { tPuerta = performance.now(); hechoPuerta = recibidos + texturas; }
+      r();
+    };
+  });
+  setTimeout(() => abrePuerta(), 5000);
+  // ---------- el título. #intro trae n-espera en el marcado: título, subtítulo y barra ocultos, así nunca se pinta con la letra de
+  // reserva ni en dos líneas. Cuando la gótica (precargada en <head>) y la máscara del borde están listas, monta las capas de
+  // compositor (.n-m/.n-g) y escribe el título una sola vez; al terminar desmonta las capas y deja texto llano. Con «reducir movimiento»,
+  // aparece ya escrito y abre la puerta al instante.
+  {
+    const borde = new Image(), mb = /url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(intro).getPropertyValue("--n-borde")); if (mb) borde.src = mb[1];
+    const letras = [...intro.querySelectorAll(".n-letras .n-l")];
+    const desarma = () => { for (const el of letras) if (el.firstElementChild) el.textContent = el.dataset.l || el.textContent; };
+    const arma = () => {
+      for (const el of letras) {
+        const ch = el.dataset.l || el.textContent;
+        el.innerHTML = `<span class="n-s">${ch}</span><span class="n-m"><span class="n-g">${ch}</span></span>`;
+      }
+    };
+    const escrito = () => { desarma(); intro.classList.remove("n-espera", "n-escribe"); intro.classList.add("n-escrito"); abrePuerta(); };
+    const escribe = () => {
+      if (intro.classList.contains("n-escribe") || intro.classList.contains("n-escrito")) return;
+      arma();
+      intro.classList.remove("n-espera"); void intro.offsetWidth; intro.classList.add("n-escribe");
+      // la última letra escrita abre la puerta de los modelos (y, por si no llegara su animationend, 2,4 s después de empezar)
+      const ultima = letras[letras.length - 1];
+      if (ultima) ultima.addEventListener("animationend", function g(e) { if (e.animationName === "n-tinta-m") { ultima.removeEventListener("animationend", g); abrePuerta(); } });
+      setTimeout(() => abrePuerta(), 2400);
+      const fin = setTimeout(escrito, 3800); // por si la pestaña estaba oculta y no llega animationend
+      intro.addEventListener("animationend", function f(e) { if (e.animationName === "n-sub" && e.target.classList.contains("n-lugar")) { clearTimeout(fin); intro.removeEventListener("animationend", f); escrito(); } });
+    };
+    const GOTICA = '700 1em "Exham Titulo"';
+    const gotica = () => !(document.fonts && document.fonts.check) || document.fonts.check(GOTICA);
+    const fuentes = document.fonts && document.fonts.load ? Promise.all([document.fonts.load(GOTICA), document.fonts.load('700 1em "Exham Versal"'), document.fonts.load('italic 1em "Exham Cursiva"')]) : Promise.resolve();
+    const listos = Promise.all([fuentes, borde.decode()]).then(() => true);
+    Promise.race([listos, new Promise((r) => setTimeout(() => r(false), 3000))])
+      .then((ok) => (!QUIETO.matches && (ok || gotica()) && borde.complete && borde.naturalWidth) ? requestAnimationFrame(escribe) : escrito(), escrito);
+  }
+  // ---------- barra de carga por bytes. Modelos: se observa (sin tocarla) cada respuesta GLB y una copia del cuerpo cuenta los bytes
+  // que llegan. Texturas: Resource Timing, al terminar cada una. El tiempo restante mide el ritmo activo tras abrir la puerta (sin
+  // penalizar los ~2 s de escritura) y es monótono: solo puede bajar o mantenerse, salvo un frenazo grande y sostenido (≥ 65 % y ≥ 12 s durante 7 s).
+  const pinta = () => { const n = Math.round(p * 100); carga.style.setProperty("--p", p.toFixed(3)); carga.setAttribute("aria-valuenow", n); carga.setAttribute("aria-valuetext", n + " %"); if (pctEl) pctEl.textContent = n + " %"; carga.classList.toggle("is-lista", p >= 1); };
+  const progreso = (v) => { v = Math.min(1, v); if (v > p) { p = v; pinta(); } };
+  const muestras = [];
+  const resta = (t) => {
+    const ahora = performance.now(); if (ahora - ultResta < 900) return; ultResta = ahora;
+    const hecho = recibidos + texturas;
+    if (!tPuerta || hecho <= hechoPuerta) return; // espera a que fluyan bytes reales tras abrir la puerta
+    if (!t1Act) { t1Act = ahora; muestras.length = 0; muestras.push([ahora, hecho]); return; }
+    const s = (ahora - t1Act) / 1000, hechoAct = hecho - hechoPuerta; let txt = "";
+    muestras.push([ahora, hecho]); while (muestras.length > 2 && ahora - muestras[1][0] > 8000) muestras.shift();
+    if (s >= 2.2 && hechoAct > 262144 && hecho < t) {
+      let rMed = hechoAct / s, ritmo = rMed; const [ta, ha] = muestras[0];
+      if (ahora - ta > 3000) {
+        const rRec = Math.max(0, (hecho - ha) / ((ahora - ta) / 1000));
+        ritmo = 0.65 * rMed + 0.35 * Math.min(rMed * 1.35, Math.max(rMed * 0.75, rRec));
+      }
+      const falta = Math.max(0, (t - hecho) / Math.max(1, ritmo));
+      crudas.push(falta); if (crudas.length > 3) crudas.shift();
+      const med = [...crudas].sort((x, y) => x - y)[crudas.length >> 1];
+      if (estim === null) { estim = med; desde = ahora; }
+      else estim = estim * 0.55 + med * 0.45;
+      // mostrar tras ~2,5 s de lecturas estables; solo baja o se mantiene, salvo cambio grande (≥ 65 % y ≥ 12 s) sostenido ≥ 7 s
+      if (ahora - desde >= 2500) {
+        const dtS = tMostrado ? (ahora - tMostrado) / 1000 : 0;
+        if (!mostrado) { mostrado = estim; subeDesde = 0; }
+        else if (estim <= mostrado) {
+          const cuenta = Math.max(0, mostrado - dtS);
+          mostrado = Math.min(mostrado, Math.max(estim, cuenta));
+          subeDesde = 0;
+        } else if (estim > mostrado * 1.65 && (estim - mostrado) >= 12) {
+          if (!subeDesde) subeDesde = ahora;
+          else if (ahora - subeDesde >= 7000) { mostrado = Math.min(estim, mostrado * 1.25); subeDesde = ahora; }
+        } else {
+          subeDesde = 0; // variación menor o transitoria: mantiene el valor sin subir
+        }
+        tMostrado = ahora;
+        const e = mostrado;
+        if (e >= 7) txt = e < 55 ? `quedan unos ${Math.max(10, Math.round(e / 5) * 5)} s` : e < 75 ? "queda cerca de un minuto"
+          : e < 100 ? "queda algo más de un minuto" : `quedan unos ${Math.round(e / 60)} min`;
+      }
+    }
+    if (restaEl && restaEl.textContent !== txt) restaEl.textContent = txt;
+  };
+  const porBytes = () => { rafB = 0; if (listoYa) return; const t = Math.max(total, anunciados) + totalTex; if (t > 0) { progreso(0.03 + 0.92 * Math.min(1, (recibidos + texturas) / t)); resta(t); } };
+  const RX_TEX = /\/assets\/(?!portada\/|ui\/)[^?#]*\.(png|jpe?g|webp)([?#]|$)/i;
+  try { performance.setResourceTimingBufferSize && performance.setResourceTimingBufferSize(800); } catch (e) {}
+  try {
+    new PerformanceObserver((l) => { if (listoYa) return; let n = 0; for (const e of l.getEntries()) if (RX_TEX.test(e.name)) n += e.encodedBodySize || e.transferSize || 0;
+      if (n) { texturas += n; if (!rafB) rafB = requestAnimationFrame(porBytes); } }).observe({ type: "resource", buffered: true });
+  } catch (e) {}
+  const fetch0 = window.fetch;
+  if (fetch0 && window.ReadableStream) {
+    window.fetch = function (entrada, op) {
+      const pr = fetch0.apply(this, arguments);
+      try {
+        const url = typeof entrada === "string" ? entrada : (entrada && entrada.url) || String(entrada);
+        const metodo = String((op && op.method) || (entrada && entrada.method) || "GET").toUpperCase();
+        const glb = metodo === "GET" && /\.glb([?#]|$)/i.test(url);
+        if (metodo === "GET" && /\.(glb|wasm)([?#]|$)/i.test(url)) pr.then((r) => {
+          if (listoYa || !r.ok || !r.body) return;
+          anunciados += +r.headers.get("Content-Length") || 0;
+          const lector = r.clone().body.getReader();
+          const lee = () => lector.read().then(({ done, value }) => { if (done || listoYa) return; recibidos += value.byteLength; if (!rafB) rafB = requestAnimationFrame(porBytes); return lee(); }).catch(() => {});
+          lee();
+        }).catch(() => {});
+        // main.js recibe la respuesta cuando el título está escrito; la copia de arriba sigue leyendo (y descargando) entretanto
+        if (glb) return pr.then((r) => puerta.then(() => r));
+      } catch (e) {}
+      return pr;
+    };
+  }
+  fetch0(BASE + "carga.json").then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.bytes) { total = j.bytes; totalTex = j.texturas_bytes || 0; porBytes(); } }).catch(() => {});
+  progreso(0.02);
+
+  // ---------- la voz de la carga: main.js escribe estados técnicos («modelo de Blender», nombres de zonas); aquí se leen en la ficción
+  // de 1923, en la línea de «Preparando la caliza del precipicio…». Las salidas no casan con otra regla distinta (no hay bucle).
+  const VOZ = [
+    [/Blender|^Cargando el priorato/i, "Levantando los muros de caliza…"],
+    [/^Pintando a gouache/i, "Tendiendo los tejados y las bóvedas…"],
+    [/^Pintando Exterior/i, "Plantando los huertos al borde del precipicio…"],
+    [/^Pintando la gran estancia/i, "Encendiendo la chimenea de la gran sala…"],
+    [/^Pintando El estudio/i, "Ordenando los legajos del estudio…"],
+    [/^Pintando Torre/i, "Amueblando la cámara de la torre oeste…"],
+    [/^Pintando la cripta/i, "Despejando la cripta romana…"],
+    [/^Pintando La gruta/i, "Abriendo el paso hacia la gruta…"],
+    [/^Pintando las ruinas/i, "Bajando a las ruinas bajo tierra…"],
+    [/^Pintando la caverna/i, "Asomándose a la caverna nocturna…"],
+    [/^Pintando /i, "Pintando las salas del priorato…"],
+  ];
+  const voz = () => {
+    const t = estado.textContent || "";
+    if (/^Listo/.test(t)) { // nunca nombra a la vista un botón antes de mostrarse; solo «Listo.» y aviso SR ya con .lista
+      const want = intro.classList.contains("lista") ? 'Listo.<span class="k-solo-lector"> Pulsa «Entrar en el priorato».</span>' : "Listo.";
+      if (estado.innerHTML !== want) estado.innerHTML = want;
+      return;
+    }
+    for (const [rx, v] of VOZ) if (rx.test(t)) { if (t !== v) estado.textContent = v; return; }
+  };
+  new MutationObserver(voz).observe(estado, { childList: true, characterData: true, subtree: true });
+  voz();
+
+  // ---------- encuadre: la caja real de la imagen (inset var(--caja)) y su object-position; en vertical, el título se centra en el claro
+  const posY = () => { const v = (getComputedStyle(arte.querySelector(".p-plana img")).objectPosition || "").split(" ")[1]; const n = parseFloat(v); return isNaN(n) ? 0.5 : n / 100; };
+  const caja = () => { const r = arte.querySelector(".p-plana").getBoundingClientRect(), f = VERT.matches ? "v" : "h", [iw, ih] = TAM[f], s = Math.max(r.width / iw, r.height / ih), dh = ih * s; return { f, dh, oy: (r.height - dh) * posY(), top: r.top }; };
+  const encuadre = () => {
+    const c = caja();
+    if (c.f === "v") { // el título, centrado en el claro entre nubes (y 19–33 % de la imagen)
+      const y0 = c.top + c.oy + TITULO_V[0] * c.dh, y1 = c.top + c.oy + TITULO_V[1] * c.dh, cab = intro.querySelector(".p-cab"), pad = parseFloat(getComputedStyle(intro.querySelector(".p-ui")).paddingTop) || 0;
+      intro.style.setProperty("--cab-y", Math.max(4, (y0 + y1) / 2 - cab.offsetHeight / 2 - pad).toFixed(0) + "px");
+      // la acción: su borde inferior (menos los 6 px de relleno de .p-cuerpo) 10 px por encima de las rocas del pie
+      const ui = intro.querySelector(".p-ui"), padB = parseFloat(getComputedStyle(ui).paddingBottom) || 0, roca = c.top + c.oy + PIE_V * c.dh;
+      intro.style.setProperty("--cuerpo-y", Math.max(10, intro.clientHeight - padB - roca + 4).toFixed(0) + "px");
+    }
+    if (!man || !viva) return;
+    const m = man.formatos[c.f];
+    capas.querySelectorAll(".p-niebla").forEach((n) => {
+      const k = m[n.dataset.n], alto = k.alto * c.dh, top = c.oy + k.top * c.dh, im = pre.cache[BASE + k.archivo], ratio = im && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 4;
+      n.style.setProperty("--top", top.toFixed(1) + "px"); n.style.setProperty("--alto", alto.toFixed(1) + "px"); n.style.setProperty("--opac", k.opac); n.style.setProperty("--seg", k.seg); n.style.setProperty("--tesela", (alto * ratio).toFixed(1) + "px");
+    });
+  };
+
+  // ---------- capas vivas
+  const pre = (u) => { if (pre.cache[u]) return pre.cache[u].decode().catch(() => {}); const im = new Image(); im.decoding = "async"; try { im.fetchPriority = "low"; } catch (e) {} im.src = u; pre.cache[u] = im; return im.decode().catch(() => {}); };
+  pre.cache = {};
+  async function montar() {
+    if (QUIETO.matches || AHORRO || fuera) return;
+    if (!man) man = await fetch0(BASE + "portada.json").then((r) => r.ok ? r.json() : null).catch(() => null);
+    if (!man) return;
+    const f = VERT.matches ? "v" : "h"; if (f === fmt) return encuadre();
+    fmt = f; viva = false; capas.classList.remove("viva");
+    const m = man.formatos[f], imgs = [...capas.querySelectorAll("img[data-c]")];
+    const urls = [...imgs.map((i) => BASE + m.capas[i.dataset.c]), BASE + m.niebla_a.archivo, BASE + m.niebla_b.archivo, BASE + man.grano.archivo];
+    await Promise.all(urls.map(pre));
+    if (fmt !== f || fuera) return;
+    imgs.forEach((i) => { i.src = BASE + m.capas[i.dataset.c]; });
+    capas.querySelectorAll(".p-niebla").forEach((n) => { n.style.backgroundImage = `url(${BASE + m[n.dataset.n].archivo})`; });
+    capas.querySelector(".p-grano").style.backgroundImage = `url(${BASE + man.grano.archivo})`;
+    await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+    if (fmt !== f || fuera) return;
+    viva = true; encuadre(); requestAnimationFrame(() => capas.classList.add("viva"));
+  }
+  // las capas (~1 MB en horizontal, ~0,6 MB en vertical) se piden cuando main.js avisa de que el priorato está listo: mientras tanto
+  // la imagen plana basta y todo el ancho de banda es para los modelos
+  const arrancar = () => { if (!listoYa || fuera) return; const plana = arte.querySelector(".p-plana img"); const ir = () => (window.requestIdleCallback || setTimeout)(montar, { timeout: 1500 }); plana.complete ? ir() : plana.addEventListener("load", ir, { once: true }); };
+  encuadre(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(encuadre);
+  let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (fuera) return; encuadre(); if (listoYa && fmt && (VERT.matches ? "v" : "h") !== fmt) montar(); }); });
+  QUIETO.addEventListener && QUIETO.addEventListener("change", () => { if (QUIETO.matches) { capas.classList.remove("viva"); viva = false; fmt = null; } else if (listoYa) montar(); });
+
+  // ---------- paralaje con el ratón (solo horizontal; en vertical las capas van pegadas al borde derecho)
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const paso = () => { x += (tx - x) * 0.06; y += (ty - y) * 0.06; arte.style.setProperty("--px", x.toFixed(2)); arte.style.setProperty("--py", y.toFixed(2)); raf = (!fuera && Math.abs(tx - x) + Math.abs(ty - y) > 0.02) ? requestAnimationFrame(paso) : 0; };
+  addEventListener("pointermove", (e) => { if (fuera || !viva || fmt !== "h" || QUIETO.matches || !RATON.matches || e.pointerType !== "mouse") return; tx = (e.clientX / innerWidth - 0.5) * -16; ty = (e.clientY / innerHeight - 0.5) * -9; if (!raf) raf = requestAnimationFrame(paso); }, { passive: true });
+
+  // ---------- placa de controles del recorrido: visible al entrar; se retira 6 s después del primer paso; H o el botón del teclado
+  // del HUD la muestran u ocultan
+  const ctr = $("controls"), btnTeclas = $("hudTeclas");
+  let ctrPaso = false, ctrT = 0;
+  const verControles = (si) => { ctr.classList.toggle("oculto", !si); btnTeclas.setAttribute("aria-expanded", String(si)); btnTeclas.setAttribute("aria-pressed", String(si)); };
+  const alternaControles = () => { ctrPaso = true; clearTimeout(ctrT); verControles(ctr.classList.contains("oculto")); };
+  btnTeclas.addEventListener("click", alternaControles);
+  // alto de la placa: en una ventana estrecha con ratón, la descripción del lugar se coloca por encima de ella (CSS --ctr-alto)
+  const midaCtr = () => { if (ctr.offsetHeight) hud.style.setProperty("--ctr-alto", ctr.offsetHeight + "px"); };
+  if (window.ResizeObserver) new ResizeObserver(midaCtr).observe(ctr); else addEventListener("resize", midaCtr);
+  const ocupado = () => { const ui = window.exham && window.exham.ui; return !!(ui && (ui.open || ui.mapOpen)); };
+
+  // ---------- teclado de la portada: Intro entra; M, E y N no hacen nada todavía (el mapa y las láminas viven detrás de la portada)
+  addEventListener("keydown", (e) => {
+    if (fuera) {
+      if (e.code === "KeyN") { e.stopImmediatePropagation(); if (!e.repeat) alternaSonido(); }
+      else if (e.code === "KeyH" && !e.repeat && !ocupado()) alternaControles();
+      else if (!ctrPaso && /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code) && !ocupado()) { ctrPaso = true; ctrT = setTimeout(() => verControles(false), 6000); }
+      return;
+    }
+    if (/^Key[MEN]$/.test(e.code)) { e.stopImmediatePropagation(); return; }
+    if (e.key === "Enter" && !e.repeat && !(e.target.closest && e.target.closest("button,a,input,textarea,select,[contenteditable]"))) {
+      e.preventDefault(); if (enter.getAttribute("aria-disabled") !== "true") enter.click(); else enter.focus();
+    }
+  }, true);
+
+  // ---------- main.js
+  const listo = () => {
+    listoYa = true; if (window.fetch !== fetch0) window.fetch = fetch0; // el recorrido ya no necesita la báscula
+    enter.removeAttribute("aria-disabled"); enter.removeAttribute("aria-busy"); enter.removeAttribute("aria-label");
+    const ic = enter.querySelector(".k-ico"), sp = enter.querySelector("span"); if (ic) ic.className = "k-ico k-ico--puerta"; if (sp) sp.textContent = "Entrar en el priorato";
+    progreso(1); if (restaEl) restaEl.textContent = ""; intro.classList.add("lista"); voz();
+    arrancar(); // ahora sí: las capas vivas de la ilustración
+  };
+  const salir = () => {
+    if (fuera) return; fuera = true;
+    hud.removeAttribute("inert"); if (document.activeElement && intro.contains(document.activeElement)) document.activeElement.blur();
+    intro.classList.add("fuera"); verControles(true);
+    setTimeout(() => { intro.style.display = "none"; capas.classList.remove("viva"); }, QUIETO.matches ? 0 : 680);
+  };
+  window.portada = { listo, salir, progreso };
+
+  // ---------- HUD: botón del mapa (envía la tecla M, que atiende main.js) y botón del sonido. El sonido (tecla N o botón) se
+  // silencia aquí, con js/sonido.js › silenciar(): es el mismo módulo que carga main.js, y su atajo N fallaba al escribir en el
+  // espacio de nombres del módulo (SON.__mudo), que es de solo lectura.
+  const tecla = (code, key) => { dispatchEvent(new KeyboardEvent("keydown", { code, key, bubbles: true })); dispatchEvent(new KeyboardEvent("keyup", { code, key, bubbles: true })); };
+  const son = $("hudSonido"); let mudo = false, SONIDO = null;
+  async function alternaSonido() {
+    if (!SONIDO) SONIDO = await import("./js/sonido.js").catch(() => ({}));
+    if (!SONIDO.silenciar) return;
+    mudo = !mudo; SONIDO.silenciar(mudo);
+    son.setAttribute("aria-pressed", String(mudo)); son.querySelector(".k-ico").className = "k-ico " + (mudo ? "k-ico--silencio" : "k-ico--sonido");
+    const ui = window.exham && window.exham.ui; if (ui) ui.hint(mudo ? "Sonido silenciado (N para volver a oír)" : "", mudo);
+  }
+  $("hudMapa").addEventListener("click", () => tecla("KeyM", "m"));
+  son.addEventListener("click", alternaSonido);
+  // el aviso solo enseña la tecla E cuando la indicación es abrir o releer una lámina
+  const hintTxt = $("hintText"), hintKbd = document.querySelector("#hint kbd");
+  const tecleaE = () => { hintKbd.hidden = !/^(Releer|Examinar|Abrir)/.test(hintTxt.textContent || ""); };
+  new MutationObserver(tecleaE).observe(hintTxt, { childList: true, characterData: true, subtree: true }); tecleaE();
+})();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/build/index.module.js"
+} }
+</script>
+<script type="module" src="js/main.js"></script>

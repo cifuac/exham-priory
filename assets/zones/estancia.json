@@ -1,0 +1,267 @@
+{
+ "title": "la gran estancia",
+ "file": "assets/zones/estancia.glb",
+ "replace": [
+  "^(alfombra$|aparador|artesonado_|balaustre|banco|boveda|bujia_hall|cadena_|cal_[NSEW]|candelabro|candelero|cofre|col_adosada|cocina_|corredor_|diag_[ab]_|escalera_ancha|estancia_suelo|fajon_|formero_|jarra|marco_[ES]|mensula_|mesa_(caballete|pie|tablero|travesano)|newel_|pasamanos|peltre_|pilar_central|plato_|puerta_estancia_E|puerta_sotano_hoja|relleno_esc|reloj_|sillon_cab_|ventana_[NS]_|vest_|zanca_)",
+  "^cepo_\\d+$",
+  "^chimenea_(campana|dintel|escudo|fondo|hogar|jamba|mensula|fuego)",
+  "^moril_",
+  "^tronco_\\d"
+ ],
+ "collide": true,
+ "dropBaseLightsIn": [
+  -18.5,
+  18.5,
+  -1.0,
+  7.4,
+  -14.5,
+  14.5
+ ],
+ "lights": [
+  {
+   "pos": [
+    -10.55,
+    1.0,
+    -4.0
+   ],
+   "color": "#ff8634",
+   "intensity": 6.4,
+   "dist": 17,
+   "flicker": 0.65
+  },
+  {
+   "pos": [
+    -9.3,
+    0.65,
+    -4.0
+   ],
+   "color": "#ff9a48",
+   "intensity": 2.6,
+   "dist": 9,
+   "flicker": 0.5
+  },
+  {
+   "pos": [
+    -8.4,
+    4.35,
+    -4.0
+   ],
+   "color": "#ffae62",
+   "intensity": 1.25,
+   "dist": 8.5,
+   "flicker": 0.2
+  },
+  {
+   "pos": [
+    -6.5,
+    5.0,
+    0.0
+   ],
+   "color": "#ffd9a0",
+   "intensity": 1.05,
+   "dist": 13,
+   "flicker": 0.12
+  },
+  {
+   "pos": [
+    6.5,
+    5.0,
+    0.0
+   ],
+   "color": "#ffd9a0",
+   "intensity": 1.05,
+   "dist": 13,
+   "flicker": 0.12
+  },
+  {
+   "pos": [
+    0.7,
+    1.25,
+    3.15
+   ],
+   "color": "#ffe2b0",
+   "intensity": 0.8,
+   "dist": 6
+  },
+  {
+   "pos": [
+    8.25,
+    1.2,
+    7.73
+   ],
+   "color": "#ffe2b0",
+   "intensity": 1.0,
+   "dist": 7
+  },
+  {
+   "type": "spot",
+   "pos": [
+    -10.75,
+    5.5,
+    -13.5
+   ],
+   "target": [
+    -10.0,
+    0,
+    -7.5
+   ],
+   "color": "#cdd8e0",
+   "intensity": 6,
+   "dist": 14,
+   "angle": 0.5,
+   "penumbra": 0.8,
+   "decay": 1.2
+  },
+  {
+   "pos": [
+    3.0,
+    4.6,
+    -9.0
+   ],
+   "color": "#ffd9a8",
+   "intensity": 1.8,
+   "dist": 11
+  },
+  {
+   "pos": [
+    10.9,
+    2.05,
+    -6.75
+   ],
+   "color": "#e8c9a0",
+   "intensity": 1.2,
+   "dist": 9.5,
+   "flicker": 0.0
+  },
+  {
+   "pos": [
+    15.7,
+    3.6,
+    0.0
+   ],
+   "color": "#ffd49a",
+   "intensity": 2.0,
+   "dist": 9,
+   "flicker": 0.1
+  },
+  {
+   "pos": [
+    -15.4,
+    0.6,
+    4.9
+   ],
+   "color": "#ff8a40",
+   "intensity": 1.2,
+   "dist": 6,
+   "flicker": 0.5
+  },
+  {
+   "pos": [
+    -15.25,
+    3.0,
+    7.5
+   ],
+   "color": "#ffd9a0",
+   "intensity": 0.9,
+   "dist": 8,
+   "flicker": 0.08
+  },
+  {
+   "pos": [
+    0.0,
+    2.0,
+    11.5
+   ],
+   "color": "#ffc080",
+   "intensity": 0.5,
+   "dist": 4,
+   "flicker": 0.3
+  },
+  {
+   "type": "spot",
+   "pos": [
+    -10.75,
+    5.9,
+    13.2
+   ],
+   "target": [
+    -11.95,
+    0,
+    7.2
+   ],
+   "color": "#ffa652",
+   "intensity": 42,
+   "dist": 16,
+   "angle": 0.3,
+   "penumbra": 0.55,
+   "decay": 1.2
+  },
+  {
+   "type": "spot",
+   "pos": [
+    -5.75,
+    5.9,
+    13.2
+   ],
+   "target": [
+    -6.95,
+    0,
+    7.2
+   ],
+   "color": "#ffa652",
+   "intensity": 42,
+   "dist": 16,
+   "angle": 0.3,
+   "penumbra": 0.55,
+   "decay": 1.2
+  },
+  {
+   "type": "spot",
+   "pos": [
+    5.75,
+    5.9,
+    13.2
+   ],
+   "target": [
+    4.55,
+    0,
+    7.2
+   ],
+   "color": "#ffa652",
+   "intensity": 42,
+   "dist": 16,
+   "angle": 0.3,
+   "penumbra": 0.55,
+   "decay": 1.2
+  },
+  {
+   "type": "spot",
+   "pos": [
+    10.75,
+    5.9,
+    13.2
+   ],
+   "target": [
+    9.55,
+    0,
+    7.2
+   ],
+   "color": "#ffa652",
+   "intensity": 42,
+   "dist": 16,
+   "angle": 0.3,
+   "penumbra": 0.55,
+   "decay": 1.2
+  },
+  {
+   "pos": [
+    17.0,
+    2.8,
+    0.0
+   ],
+   "color": "#e8dcc8",
+   "intensity": 0.9,
+   "dist": 7
+  }
+ ]
+}

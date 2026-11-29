@@ -1,0 +1,171 @@
+{
+ "title": "Torre oeste: la cámara",
+ "_doc": "Zona L3 (agente torre): cámara circular de la torre oeste, pequeña galería y escalinata de caracol. Script: blender/zones/torre.py (+ torre_cama.py: cama de cuatro postes procedural según la lámina 04_torre, con colcha de tonos apagados). Muros de sillería con hiladas desiguales y deformación suave a mano; suelo de losas en anillos con juntas onduladas. hideProps: la cama Meshy antigua de props.json (id cama_dosel) queda sustituida por la de esta zona. Sustituye además seis segmentos del tambor (puerta -18..18° y ventana 81..99°; las cajas planas tambor_1/38 asomaban en el fondo de la galería) y los rellenos/vidrio/tracería antiguos de la ventana norte. Revisión 27-nov: tableros del pie de cama rectangulares con talla (antes medallones ovales), fondo de la galería cerrado hasta el muro sur (rendija oscura), apliques algo más contenidos y más rebote en la cúpula. El tejado norte, sus hiladas y las cornisas los rehace la zona exterior.",
+ "file": "assets/zones/torre.glb",
+ "replace": [
+  "^camara_",
+  "^aplique_",
+  "^bujia_\\d",
+  "^baul",
+  "^alfombra_torre$",
+  "^mesa_noche$",
+  "^palmatoria$",
+  "^vela_palmatoria$",
+  "^calentador_",
+  "^cepo_circular$",
+  "^puerta_gotica_",
+  "^tapiz_(oeste|sur|noroeste|caido)",
+  "^cama_",
+  "^baldaquin_",
+  "^dosel",
+  "^negrito_",
+  "^escalinata_piedra_",
+  "^galeria_t_",
+  "^hueco_(E|N|W)_",
+  "^hueco_techo$",
+  "^torre_oeste_tambor_(0|1|9|10|38|39)$",
+  "^torre_oeste_relleno_",
+  "^ventana_norte_vidrio$",
+  "^traceria_(v|h|h2)$"
+ ],
+ "hideProps": [
+  "cama_dosel"
+ ],
+ "lights": [
+  {
+   "pos": [
+    -15.276,
+    18.15,
+    -14.512
+   ],
+   "color": "#ffcf8f",
+   "intensity": 2.1,
+   "dist": 6.0,
+   "flicker": 0.05
+  },
+  {
+   "pos": [
+    -21.653,
+    18.15,
+    -17.088
+   ],
+   "color": "#ffcf8f",
+   "intensity": 2.1,
+   "dist": 6.0,
+   "flicker": 0.05
+  },
+  {
+   "pos": [
+    -25.088,
+    18.15,
+    -13.653
+   ],
+   "color": "#ffcf8f",
+   "intensity": 2.1,
+   "dist": 6.0,
+   "flicker": 0.05
+  },
+  {
+   "pos": [
+    -24.487,
+    18.15,
+    -9.086
+   ],
+   "color": "#ffcf8f",
+   "intensity": 2.1,
+   "dist": 6.0,
+   "flicker": 0.05
+  },
+  {
+   "pos": [
+    -20.0,
+    18.15,
+    -6.65
+   ],
+   "color": "#ffcf8f",
+   "intensity": 2.1,
+   "dist": 6.0,
+   "flicker": 0.05
+  },
+  {
+   "pos": [
+    -15.565,
+    18.15,
+    -9.008
+   ],
+   "color": "#ffcf8f",
+   "intensity": 2.1,
+   "dist": 6.0,
+   "flicker": 0.05
+  },
+  {
+   "pos": [
+    -20.0,
+    17.3,
+    -16.4
+   ],
+   "color": "#a8b9cc",
+   "intensity": 1.0,
+   "dist": 6.5,
+   "flicker": 0,
+   "_doc": "alba por la ventana norte (D7)"
+  },
+  {
+   "pos": [
+    -20.0,
+    24.0,
+    -12.0
+   ],
+   "color": "#e8cfa2",
+   "intensity": 2.0,
+   "dist": 9,
+   "flicker": 0,
+   "_doc": "rebote tenue en la cúpula (la tablazón se lee en la lámina)"
+  },
+  {
+   "pos": [
+    -11.7,
+    17.7,
+    -11.65
+   ],
+   "color": "#ffd9a0",
+   "intensity": 1.2,
+   "dist": 6,
+   "flicker": 0.05,
+   "_doc": "galería: aplique del muro este y paso de la puerta"
+  },
+  {
+   "pos": [
+    -12.278,
+    10.85,
+    -8.04
+   ],
+   "color": "#ffd9a0",
+   "intensity": 1.0,
+   "dist": 6.5,
+   "flicker": 0.05,
+   "_doc": "aplique del caracol a 200° (bajo la vuelta de arriba)"
+  },
+  {
+   "pos": [
+    -10.022,
+    17.5,
+    -8.86
+   ],
+   "color": "#ffd9a0",
+   "intensity": 0.9,
+   "dist": 6.5,
+   "flicker": 0.05,
+   "_doc": "aplique del caracol a 20°, sobre el último tramo y el rellano"
+  }
+ ],
+ "dropBaseLightsIn": [
+  -26.6,
+  -9.0,
+  7.0,
+  29.5,
+  -19.6,
+  -5.9
+ ],
+ "collide": true
+}

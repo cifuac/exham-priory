@@ -1,0 +1,521 @@
+{
+"frames": {
+"antorchas_0001": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0002": {
+"duration": 83,
+"frame": {
+"x": 240,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0003": {
+"duration": 83,
+"frame": {
+"x": 480,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0004": {
+"duration": 83,
+"frame": {
+"x": 720,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0005": {
+"duration": 83,
+"frame": {
+"x": 960,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0006": {
+"duration": 83,
+"frame": {
+"x": 1200,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0007": {
+"duration": 83,
+"frame": {
+"x": 1440,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0008": {
+"duration": 83,
+"frame": {
+"x": 1680,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0009": {
+"duration": 83,
+"frame": {
+"x": 1920,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0010": {
+"duration": 83,
+"frame": {
+"x": 2160,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0011": {
+"duration": 83,
+"frame": {
+"x": 2400,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0012": {
+"duration": 83,
+"frame": {
+"x": 2640,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0013": {
+"duration": 83,
+"frame": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0014": {
+"duration": 83,
+"frame": {
+"x": 240,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0015": {
+"duration": 83,
+"frame": {
+"x": 480,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0016": {
+"duration": 83,
+"frame": {
+"x": 720,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0017": {
+"duration": 83,
+"frame": {
+"x": 960,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0018": {
+"duration": 83,
+"frame": {
+"x": 1200,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0019": {
+"duration": 83,
+"frame": {
+"x": 1440,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0020": {
+"duration": 83,
+"frame": {
+"x": 1680,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0021": {
+"duration": 83,
+"frame": {
+"x": 1920,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0022": {
+"duration": 83,
+"frame": {
+"x": 2160,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0023": {
+"duration": 83,
+"frame": {
+"x": 2400,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+},
+"antorchas_0024": {
+"duration": 83,
+"frame": {
+"x": 2640,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"rotated": false,
+"sourceSize": {
+"w": 240,
+"h": 160
+},
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 240,
+"h": 160
+},
+"trimmed": false
+}
+},
+"meta": {
+"app": "AniCraft 0.2.1 + EffectCraft 0.25.1 (empaquetado: anim_demo/src/c12_base.py)",
+"image": "antorchas.webp",
+"format": "RGBA8888",
+"scale": "1",
+"size": {
+"w": 2880,
+"h": 160
+},
+"frameRate": 12,
+"fotogramas": 24,
+"celdas": 12
+}
+}
