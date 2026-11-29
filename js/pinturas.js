@@ -179,7 +179,7 @@ function telones() {
   const gg = group("gruta", ["L6", "L7"]);
   estalactitasBoca(gg);
   rocasBoca(gg);
-  velosBoca();
+  // velosBoca();   // (29-nov) quitados: desde la gruta se leían como una sombra negra plana que se comía el suelo y la boca
   // caverna nocturna: la sima, el puente de roca y el agua negra al fondo (muro sur z ≈ 204.9, detrás del agua)
   const gc = group("caverna", ["L6", "L7"]);
   // (28-nov) más oscuro y con algo de niebla: sin ella, a 70 m, el fondo pintado brillaba más que la propia caverna

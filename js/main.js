@@ -89,6 +89,7 @@ function paintedNormal(name) { const v = PMAT[name]; if (!v || !v.normal) return
 const FONDO_COPLANAR = {
   exterior: { ext_sillar: 1, hierba: 1 }, estudio: { est_mamposteria: 2, est_tarima: 1 }, torre: { mortero: 2, caliza: 1 },
   cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1, caliza: 1, tela: 1 },
+  caverna_hanwell: { tierra: 2, piedra_gruta_osc: 1 }, // (29-nov) en la boca (z 131,7–133,6) el suelo de tierra de la caverna coincide con el de huesos de la gruta: mancha negra
 };
 function fondoCoplanar(m, zona, nombre, capa) {
   // los derrames (el forro de los vanos de ventanas y puertas) van siempre delante del muro que atraviesan: van en su propia malla
