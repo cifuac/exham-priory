@@ -200,10 +200,10 @@
    "archivo": "assets/laminas/capas/02_estancia/vela.webp",
    "mapa": "assets/laminas/capas/02_estancia/vela.json",
    "rect": [
-    0.742,
-    0.3919,
-    0.7827,
-    0.6107
+    0.7445,
+    0.3906,
+    0.7852,
+    0.6094
    ],
    "fps": 12,
    "mezcla": "normal",
