@@ -376,7 +376,7 @@ canvas{display:block}
 #map .k-lamina-item:hover span{text-decoration:underline;text-decoration-color:var(--musgo);text-underline-offset:.2em}
 #map .k-lamina-item{border-radius:6px}
 #map .k-lamina-item:focus-visible{outline:3px solid var(--k-foco);outline-offset:1px}
-@media (pointer:coarse){#map .k-lamina-item{min-height:44px}#map .k-leyenda{display:none}} /* en pantalla táctil no hay teclas M ni Esc: se cierra con la × */
+@media (pointer:coarse){#map .k-lamina-item{min-height:44px}#map .k-leyenda>:not(.k-mapa-reinicio){display:none}#map .k-mapa-reinicio{margin-left:0;text-align:left;min-height:44px}} /* en pantalla táctil no hay teclas M ni Esc: se cierra con la × */
 @media (max-width:900px){
   #map{padding:10px}
   #map .k-ventana{--k-marco-in:9px;--k-marco-e:60px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
@@ -602,6 +602,7 @@ canvas{display:block}
 .k-pantalla-portada:hover,.k-pantalla-portada:focus-visible{opacity:1;background:rgba(236,229,213,.85)}
 .k-pantalla-portada .k-ico{width:20px;height:20px}
 body.jugando .k-pantalla-portada{display:none}
+#map .k-leyenda{flex-wrap:wrap}#map .k-mapa-reinicio{margin-left:auto;font-size:12px;white-space:normal;text-align:right;line-height:1.4;max-width:100%}
 .k-pantalla-btn[hidden]{display:none!important}
 </style>
 <div id="app"></div>

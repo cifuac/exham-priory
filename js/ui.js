@@ -85,7 +85,7 @@ export class UI {
           <h2 class="k-ventana__titulo" id="mapaTit">Del borde del precipicio al abismo</h2>
           <p>El recorrido desciende. Cada estación abre sus láminas al acercarse a los lugares que el cuento describe; desde aquí puedes volver a cualquier estación. El oeste, el precipicio y el valle, queda siempre marcado en la brújula.</p>
           <ul class="k-niveles" aria-label="Estaciones del recorrido">${lv}</ul>
-          <div class="k-leyenda"><kbd class="k-tecla">M</kbd> o <kbd class="k-tecla">Esc</kbd> <span>para volver al recorrido</span></div>
+          <div class="k-leyenda"><kbd class="k-tecla">M</kbd> o <kbd class="k-tecla">Esc</kbd> <span>para volver al recorrido</span><button type="button" class="k-btn-texto k-mapa-reinicio" id="mapaReinicio">Empezar de nuevo</button></div>
         </div>
         <div>
           <p class="k-antetitulo" id="mapaLam">Láminas · ${this.visited.size} de ${LAMINAS.length}</p>
@@ -103,6 +103,15 @@ export class UI {
     m.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { this.closeMap(); this.app.teleport(b.dataset.lv); });
     m.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { this.closeMap(); this.openLamina(LAMINAS.find(l => l.id === b.dataset.l)); });
     m.querySelector(".k-ventana__cerrar").onclick = () => this.closeMap();
+    // (29-nov) empezar de nuevo: primer clic pide confirmación; el segundo borra el progreso y recarga (portada, altar en su sitio, todo de cero)
+    const rb = m.querySelector("#mapaReinicio"); let armado = 0;
+    rb.onclick = () => {
+      if (!armado) { rb.textContent = `¿Borrar el progreso (${this.visited.size} / ${LAMINAS.length}) y volver a la portada? Pulsa otra vez`; rb.classList.add("aviso");
+        armado = setTimeout(() => { armado = 0; rb.textContent = "Empezar de nuevo"; rb.classList.remove("aviso"); }, 5000); return; }
+      clearTimeout(armado);
+      try { for (const k of Object.keys(localStorage)) if (k.startsWith("exham.")) localStorage.removeItem(k); } catch (e) {}
+      this.visited.clear(); location.reload();
+    };
     m.onclick = (e) => { if (e.target === m) this.closeMap(); }; // clic en el velo, fuera de la hoja
     // el foco no sale de la ventana mientras está abierta
     m.onkeydown = (e) => { if (e.key !== "Tab") return; const f = [...m.querySelectorAll("button")], i = f.indexOf(document.activeElement);
