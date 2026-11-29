@@ -83,6 +83,17 @@ const PMAT = (PAINTED && PAINTED.materials) || {};
 for (const [k, v] of Object.entries(PMAT)) { MAT_TEX[k] = [k, v.scale || 3]; if (v.tint) TINT[k] = v.tint; else delete TINT[k]; }
 function paintedTex(name) { const v = PMAT[name]; if (!v) return null; const key = "p_" + name; if (!TEX[key]) { const t = texLoader.load("assets/textures/painted/" + v.file); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; TEX[key] = t; } return TEX[key]; }
 function paintedNormal(name) { const v = PMAT[name]; if (!v || !v.normal) return null; const key = "pn_" + name; if (!TEX[key]) { const t = texLoader.load("assets/textures/painted/" + v.normal); t.wrapS = t.wrapT = THREE.RepeatWrapping; TEX[key] = t; } return TEX[key]; }
+// (29-nov) titileo de caras coplanares (tools/qa/coplanares.py): donde dos materiales distintos ocupan el mismo plano, el de «fondo»
+// (mortero, tierra, núcleo del muro, sillar base de la fachada…) se aparta un poco en profundidad y la pieza de delante gana siempre.
+// Nivel > 0 lo empuja hacia atrás (más nivel, más atrás); < 0 lo adelanta (los marcos de roble sobre muros y paneles).
+const FONDO_COPLANAR = {
+  exterior: { ext_sillar: 1, hierba: 1 }, estudio: { est_mamposteria: 2, est_tarima: 1 }, torre: { mortero: 2, caliza: 1 },
+  cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1 },
+};
+function fondoCoplanar(m, zona, nombre) {
+  const k = FONDO_COPLANAR[zona] && FONDO_COPLANAR[zona][nombre]; if (!k) return;
+  m.polygonOffset = true; m.polygonOffsetFactor = k; m.polygonOffsetUnits = 2 * k;
+}
 function toonMaterial(name, baseColor) {
   const m0 = toonMaterialBase(name, baseColor); if (LOOK.patchMaterial) { try { LOOK.patchMaterial(m0, name); } catch (e) { console.warn(e); } } return m0;
 }
@@ -219,7 +230,7 @@ for (const z of ZONES) {
       const hasColor = !!geo.attributes.color; const t = MAT_TEX[mname]; boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3, mname.startsWith("tapiz"), new THREE.Box3().setFromBufferAttribute(geo.attributes.position));
       const key = mname + (hasColor ? "|vc" : ""); (merged[key] ||= { name: mname, color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc: hasColor, geoms: [] }).geoms.push(geo);
     });
-    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); if (!mg) continue; const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
+    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); if (!mg) continue; const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; fondoCoplanar(m, z.id, gr.name); const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
     world.add(grp); z._grp = grp;
     // (2.ª pasada) el perchero del rincón SE (estancia.py: poste en (17,05; 2,05), brazos y sombrero hasta 0,24 m del poste a 1,66 m): un
     // cilindro invisible de 0,26 m (de 0,6 a 1,8 m) no deja meterse bajo los brazos (allí el jugador se agachaba a 1,51–1,58 m y se quedaba así)
