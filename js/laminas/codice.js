@@ -180,7 +180,13 @@ export class Codice {
     this.st = { l: null, pag: 0, nPag: 1, abierta: false, disp: "doble", modo: "lamina" };
     this.capas = null; this.paso = 0; this.giro = null; this.gen = 0; this.tRes = 0; this.zoom = null;
     this.L = null; // el cuaderno, mientras está abierto o abriéndose: { v, sp, estado, anims, ac }
-    addEventListener("resize", () => { clearTimeout(this.tRes); this.tRes = setTimeout(() => this.alCambiarTamano(), 140); });
+    // al cambiar el tamaño de la ventana: el pliego se recoloca en el mismo fotograma (es barato); el cuaderno, que se vuelve a
+    // montar, en cuanto la ventana se queda quieta un instante
+    let rafRes = 0;
+    addEventListener("resize", () => {
+      if (this.st.abierta && !this.L && !rafRes) rafRes = requestAnimationFrame(() => { rafRes = 0; if (this.st.abierta && !this.L) this.disponer(); });
+      clearTimeout(this.tRes); this.tRes = setTimeout(() => this.alCambiarTamano(), this.L ? 70 : 120);
+    });
     if (document.fonts) document.fonts.addEventListener("loadingdone", () => { if (this.st.abierta) { clearTimeout(this.tRes); this.tRes = setTimeout(() => this.alCambiarTamano(), 80); } });
     // los recursos fijos (~1 MB) se calientan de uno en uno cuando el 3D ya ha cargado y el navegador está ocioso
     const calentar = async () => {
