@@ -245,6 +245,8 @@
 #lamina .cabezada{opacity:0;overflow:visible;transform:translateZ(.35px)}
 /* la cinta (SVG que dibuja codice.js, cintaHtml) */
 #lamina .cinta,#lamina .cinta-cola{overflow:visible}
+/* 29-nov: el usuario pidió quitar el marcapáginas: la cinta, su cola y su grupo no se pintan */
+#lamina .cinta,#lamina .cinta-cola,#lamina .g-cinta{display:none!important}
 #lamina .cinta{transform:translateZ(.5px)}
 #lamina .g-cinta{position:absolute;left:0;top:0;width:0;height:0}
 #lamina .g-cinta>.cinta{position:absolute;transform:none}
