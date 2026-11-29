@@ -84,16 +84,6 @@
    "dist": 6
   },
   {
-   "pos": [
-    8.25,
-    1.2,
-    7.73
-   ],
-   "color": "#ffe2b0",
-   "intensity": 1.0,
-   "dist": 7
-  },
-  {
    "type": "spot",
    "pos": [
     -10.75,
