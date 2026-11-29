@@ -229,6 +229,14 @@ for (const z of ZONES) {
       // material por nombre (paleta compartida): agrupar y fusionar, UV por proyección de caja
       for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "color"].includes(k)) geo.deleteAttribute(k);
       if (!geo.attributes.normal) geo.computeVertexNormals();
+      // (29-nov) boca de la caverna: la tierra y las losas de roca de caverna_hanwell asomaban por encima del suelo de huesos de la gruta
+      // al norte de la boca (z < 136) como un «relieve negro». Ahí se hunden 0,3 m (solo lo que se dibuja: la colisión no cambia).
+      if (z.id === "caverna_hanwell" && /^(tierra|piedra_gruta|piedra_gruta_osc)$/.test(mname)) {
+        const pa = geo.attributes.position;
+        for (let i = 0; i < pa.count; i++) { const zz = pa.getZ(i), yy = pa.getY(i);
+          if (zz < 136 && yy < -40.6 && pa.getX(i) > 12 && pa.getX(i) < 52) pa.setY(i, yy - 0.3 * Math.min(1, (136 - zz) / 1.6)); }
+        pa.needsUpdate = true; geo.computeBoundingBox(); geo.computeBoundingSphere();
+      }
       const hasColor = !!geo.attributes.color; const t = MAT_TEX[mname]; boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3, mname.startsWith("tapiz"), new THREE.Box3().setFromBufferAttribute(geo.attributes.position));
       const capa = /derrame/i.test(o.name) ? "derrame" : ""; const key = mname + (hasColor ? "|vc" : "") + (capa ? "|" + capa : ""); (merged[key] ||= { name: mname, capa, color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc: hasColor, geoms: [] }).geoms.push(geo);
     });

@@ -451,8 +451,8 @@ export class Codice {
     const gen = this.gen;
     videoEnMemoria(l.video).then((url) => {
       if (gen !== this.gen || !ev.isConnected) return;
-      ev.src = url;
-      if (this.st.modo === "explica" && this.exQuiere && !this.L) ev.play().catch(() => {});
+      ev.src = url; if (!ev.getAttribute("poster")) ev.currentTime = 0;
+      if (this.st.modo === "explica" && this.exQuiere && !this.L) ev.play().catch(() => { ev.style.opacity = "1"; });
       if (this.pintaEx) this.pintaEx();
     });
     return ev;
@@ -467,6 +467,12 @@ export class Codice {
     if (m === "explica") {
       if (this.capas) this.capas.parar();
       this.exQuiere = !quieto();
+      // (29-nov) la primera vez, sin el póster (un fotograma de mitad del vídeo: se veía esa escena y luego el vídeo empezaba
+      // desde el principio) y el vídeo oculto hasta que su primer fotograma ya se está reproduciendo; debajo queda el papel
+      if (this.exQuiere && !ev.getAttribute("src")) {
+        ev.removeAttribute("poster"); ev.style.opacity = "0"; ev.style.transition = "opacity .25s";
+        ev.addEventListener("playing", () => { ev.style.opacity = "1"; }, { once: true });
+      }
       this.cargarExplicacion();
       if (ev.ended) ev.currentTime = 0;
       if (this.exQuiere && ev.getAttribute("src")) ev.play().catch(() => {});
