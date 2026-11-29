@@ -443,7 +443,7 @@ async function buildBonesV2(ctx) {
           // (29-nov) en la gruta y la sima la escena va con mucha luz de ambiente y exposición automática (look.js, L6): el hueso, el
           // material más claro, salía casi blanco y parecía brillar aun sin luz propia. Ahí todo el hueso baja de tono y el cráneo más.
           const hondo = rname === "gruta" || rname === "sima";
-          const sk = (TYPES[t].startsWith("craneo") ? (hondo ? 0.56 : 0.86) : 1) * (hondo ? 0.72 : 1); // cráneos algo menos claros: sin el brillo de «palomitas»
+          const sk = (TYPES[t].startsWith("craneo") ? (hondo ? 0.5 : 0.86) : 1) * (hondo ? 0.62 : 1); // cráneos algo menos claros: sin el brillo de «palomitas»
           cols[k * 3] = tc[0] * sh * sk; cols[k * 3 + 1] = tc[1] * sh * sk; cols[k * 3 + 2] = tc[2] * sh * sk;
         });
         typeTotal[t] += list.length;

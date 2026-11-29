@@ -338,7 +338,7 @@
    "replace": [
     "^esq_2_"
    ],
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esqueleto_celda_5",
@@ -355,7 +355,7 @@
    "replace": [
     "^esq_5_"
    ],
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esqueleto_celda_8",
@@ -372,7 +372,7 @@
    "replace": [
     "^esq_8_"
    ],
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esqueleto_escalera",
@@ -402,7 +402,7 @@
    "height": 1.6,
    "axis": "max",
    "collide": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esqueleto_gruta_2",
@@ -416,7 +416,7 @@
    "height": 1.6,
    "axis": "max",
    "collide": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "farol_1",
@@ -525,7 +525,7 @@
    "height": 0.86,
    "collide": false,
    "tint": "#d9cfb6",
-   "gain": 1.35,
+   "gain": 0.95,
    "ao": false
   },
   {
@@ -540,7 +540,7 @@
    "height": 0.82,
    "collide": false,
    "tint": "#d4c9ae",
-   "gain": 1.35,
+   "gain": 0.95,
    "ao": false
   },
   {
@@ -556,7 +556,7 @@
    "collide": false,
    "tint": "#d9cfb6",
    "nota": "celda del primer plano izq. (lámina 08): apoyado en el tabique, visible tras la reja",
-   "gain": 1.35,
+   "gain": 0.95,
    "ao": false
   },
   {
@@ -572,7 +572,7 @@
    "collide": false,
    "tint": "#c9bea2",
    "nota": "desplomado contra el fondo de la celda central dcha. (visible por la reja entreabierta)",
-   "gain": 1.35,
+   "gain": 0.95,
    "ao": false
   },
   {
@@ -683,7 +683,7 @@
    "rotY": 200,
    "height": 3.0,
    "collide": true,
-   "tint": "#b3aa92"
+   "tint": "#8c846f"
   },
   {
    "id": "estalagmitas_gruta_2",
@@ -696,7 +696,7 @@
    "rotY": 310,
    "height": 2.4,
    "collide": true,
-   "tint": "#b3aa92"
+   "tint": "#8c846f"
   },
   {
    "id": "esq_gruta_a",
@@ -713,7 +713,7 @@
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
    "ao": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esq_gruta_b",
@@ -730,7 +730,7 @@
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
    "ao": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esq_gruta_c",
@@ -747,7 +747,7 @@
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
    "ao": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esq_gruta_d",
@@ -764,7 +764,7 @@
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
    "ao": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esq_gruta_e",
@@ -781,7 +781,7 @@
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
    "ao": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esq_sima_a",
@@ -798,7 +798,7 @@
    "tint": "#efe4cc",
    "nota": "esqueleto completo Meshy (27 nov): figuras legibles entre el mar de huesos, como en las láminas 06/07/10",
    "ao": false,
-   "gain": 0.78
+   "gain": 0.66
   },
   {
    "id": "esq_cripta_a",
@@ -829,7 +829,7 @@
    "collide": false,
    "tint": "#f3e9d2",
    "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
-   "gain": 1.35,
+   "gain": 0.85,
    "ao": false
   },
   {
@@ -845,7 +845,7 @@
    "collide": false,
    "tint": "#f3e9d2",
    "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
-   "gain": 1.35,
+   "gain": 0.85,
    "ao": false
   },
   {
@@ -861,7 +861,7 @@
    "collide": false,
    "tint": "#f3e9d2",
    "nota": "esqueleto sentado contra un monolito del crómlech, mirando al camino (27 nov)",
-   "gain": 1.35,
+   "gain": 0.85,
    "ao": false
   }
  ]
