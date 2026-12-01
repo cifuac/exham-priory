@@ -893,12 +893,25 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyN" && SON.silenciar) { SON.__mudo = !SON.__mudo; SON.silenciar(SON.__mudo); ui.hint(SON.__mudo ? "Sonido silenciado (N para volver a oír)" : "", SON.__mudo); if (!SON.__mudo) ui.hint("", false); }
   if (e.code === "KeyM") { if (ui.open) return; ui.mapOpen ? ui.closeMap() : (controls.unlock(), ui.openMap(player.level)); }
   if (e.code === "KeyE" && !ui.open && !ui.mapOpen) interact();
+  if (e.code === "KeyP" && e.shiftKey && running) { const P = player.pos; ui.hint(`Posición: x ${P.x.toFixed(1)} · y ${(P.y - player.eye).toFixed(1)} · z ${P.z.toFixed(1)} (${player.level})`, true); setTimeout(() => ui.hint("", false), 8000); }
 });
 
+// (30-nov) zona caminable del exterior: los campos cercados por los muros de piedra seca (exterior.py, build_fields: x = 190 con dos
+// cancelas cerradas, z = −150 y z = 200). Al oeste manda el borde del precipicio.
+function dentroDelMundo(x, z) { return x < 188.6 && z > -148.6 && z < 198.6; }
+let _avisoLimite = 0;
+function avisoLimite() {
+  const t = performance.now(); if (t - _avisoLimite < 7000) return; _avisoLimite = t;
+  ui.hint("Los muros de piedra seca cierran los campos del priorato; más allá solo hay páramo hasta Anchester. Vuelve hacia el oeste.", true);
+  setTimeout(() => { if (performance.now() - _avisoLimite >= 4900) ui.hint("", false); }, 5000);
+}
 // nivel según posición
 function levelAt(p) {
   if (p.x > 250) return "L8";
   if (p.y < -30) return p.z > 126 ? "L7" : "L6";
+  // (30-nov) en la superficie, fuera de la planta del priorato, siempre es el exterior: antes, en una loma de más de 6 m se contaba
+  // como el segundo piso (y a más de 14 como la torre), y por debajo de −4 como la cripta, que apagaba el exterior: pantalla negra
+  if (p.y > -8 && !(p.x > -36 && p.x < 26 && p.z > -26 && p.z < 26)) return "L0";
   if (p.y < -13 && p.x < -17.5) return "L5";
   if (p.y < -4) return "L4";
   if (p.y > 14) return "L3";
@@ -1036,6 +1049,14 @@ function tick() {
       const hole = (x, z) => { const dx = x - px0, dz = z - pz0, d = Math.hypot(dx, dz); if (d < 1e-6) return false; const k = ahead / d;
         return groundAt(x + dx * k, fy + 0.9, z + dz * k, 0.9 + lim) === null || (out && groundAt(x, fy + 0.9, z, 1.5) === null); };
       if (hole(player.pos.x, player.pos.z)) { const nx = player.pos.x, nz = player.pos.z; player.pos.z = pz0; if (hole(nx, pz0)) { player.pos.x = px0; player.pos.z = nz; if (hole(px0, nz)) player.pos.z = pz0; } }
+    }
+    // (30-nov) límite del mundo exterior: más allá de los huertos, muros de piedra seca y árboles solo hay meseta sin detalle (lomas de
+    // hasta 69 m) y, hacia x ≈ 300, la celda de Hanwell. Se resbala a lo largo del borde, como en el precipicio, y un aviso lo explica.
+    if (player.level === "L0" && !dentroDelMundo(player.pos.x, player.pos.z)) {
+      const nx = player.pos.x, nz = player.pos.z;
+      if (dentroDelMundo(nx, pz0)) player.pos.z = pz0; else if (dentroDelMundo(px0, nz)) player.pos.x = px0; else { player.pos.x = px0; player.pos.z = pz0; }
+      if (!dentroDelMundo(player.pos.x, player.pos.z)) { const dx = 70 - player.pos.x, dz = 0 - player.pos.z, d = Math.hypot(dx, dz) || 1; player.pos.x += dx / d * 0.6; player.pos.z += dz / d * 0.6; }
+      avisoLimite();
     }
     // suelo
     // peldaño medido desde el suelo en que se apoya (player.gnd), no desde los pies suavizados: subiendo deprisa los pies van hasta 0,3 m por
