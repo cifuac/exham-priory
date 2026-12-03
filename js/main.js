@@ -15,6 +15,7 @@ const PINT = await import("./pinturas.js").catch(e => { if (!/Failed to fetch|40
 const SON = await import("./sonido.js").catch(e => { if (!/Failed to fetch|404|Importing a module script failed/i.test(String(e))) console.warn("sonido.js", e); return {}; }); // ambiente sonoro (SoundCraft); replacesAudio = true sustituye al sintetizado
 const CRIAT = await import("./criaturas.js").catch(e => { if (!/Failed to fetch|404|Importing a module script failed/i.test(String(e))) console.warn("criaturas.js", e); return {}; });
 const GRAJ = await import("./grajos.js").catch(e => { console.warn("grajos.js", e); return {}; }); // (29-nov) la bandada de grajos en vuelo
+const VEGE = await import("./vegetacion.js").catch(e => { console.warn("vegetacion.js", e); return {}; }); // (3-dic) árboles, setos y matas de Meshy con colisión
 // Texturas pintadas (manifiesto) y zonas detalladas (GLB por zona que sustituyen piezas del GLB base)
 const PAINTED = await fetch("assets/textures/painted/manifest.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
 // zones.json = { "zones": ["exterior", ...] }; cada zona vive en assets/zones/<id>.json (la escribe su propio agente)
@@ -929,6 +930,7 @@ if (LOOK.init) { try { await LOOK.init(LOOK_CTX); } catch (e) { console.warn("lo
 if (PINT.init) { try { await PINT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, loadGLB, texLoader }); } catch (e) { console.warn("pinturas.init", e); } }
 if (CRIAT.init) { try { await CRIAT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, loadGLB, texLoader, cat, ui }); } catch (e) { console.warn("criaturas.init", e); } }
 if (GRAJ.init) { try { await GRAJ.init({ ...LOOK_CTX }); } catch (e) { console.warn("grajos.init", e); } }
+if (VEGE.init) { try { status("Plantando setos y árboles…"); await VEGE.init({ ...LOOK_CTX, LOOK, loadGLB }); } catch (e) { console.warn("vegetacion.init", e); } }
 
 // altar (interacción E en L07)
 let altarMoved = false, altarAnim = 0;
@@ -1121,6 +1123,7 @@ function tick() {
   if (PINT.update) { try { PINT.update(dt, t, player.level); } catch (e) { if (!tick._pw) { console.warn("pinturas.update", e); tick._pw = 1; } } }
   if (CRIAT.update) { try { CRIAT.update(dt, t, player.level); } catch (e) { if (!tick._cw) { console.warn("criaturas.update", e); tick._cw = 1; } } }
   if (GRAJ.update) { try { GRAJ.update(dt, t); } catch (e) { if (!tick._gw) { console.warn("grajos.update", e); tick._gw = 1; } } }
+  if (VEGE.update) { try { VEGE.update(dt, t); } catch (e) { if (!tick._vw) { console.warn("vegetacion.update", e); tick._vw = 1; } } }
   if (LOOK.update) { try { LOOK.update(dt, t, player.level); } catch (e) { if (!tick._lw) { console.warn("look.update", e); tick._lw = 1; } } }
   if (LOOK.render) { try { LOOK.render(t); } catch (e) { if (!tick._lr) { console.warn("look.render", e); tick._lr = 1; } paint.render(t); } } else paint.render(t);
 }
