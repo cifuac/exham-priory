@@ -151,6 +151,10 @@ export function patchMaterial(m, name) {
     if (prev) prev.call(this, s, r);
     s.uniforms.lkNoise = { value: NOISE }; s.uniforms.lkMot = MOT; s.uniforms.lkAmt = { value: amt };
     if (isLeadedGlass) s.uniforms.lkGlassAA = GLASS_AA;
+    // (3-dic) normales nulas (vértices colapsados de las piezas Meshy, huesos de las rampas): normalize(0) da NaN, el NaN pasaba
+    // al halo de paint.js y salían manchas blancas que «brillaban» junto a los esqueletos de la gruta y en los claros del suelo
+    s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n if (!(dot(objectNormal, objectNormal) > 1e-12)) objectNormal = vec3(0.0, 1.0, 0.0);");
+    s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n if (any(isnan(normal)) || !(dot(normal, normal) > 0.25)) normal = vec3(0.0, 0.0, 1.0);");
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLkW;")
       .replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 lkp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n lkp = instanceMatrix * lkp;\n#endif\n vLkW = (modelMatrix * lkp).xyz; }");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>

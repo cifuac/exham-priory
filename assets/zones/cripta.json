@@ -23,7 +23,8 @@
   "^liquen_altar_",
   "^altar_central_fuego$",
   "^insc_(atys|getae|magna_mater)$",
-  "^cimiento_oeste_[567]$"
+  "^cimiento_oeste_[567]$",
+  "^(rellano_sotano|caja_rellano_pared_[ab])$"
  ],
  "lights": [
   {
@@ -168,6 +169,17 @@
    "intensity": 1.2,
    "dist": 10,
    "flicker": 0
+  },
+  {
+   "pos": [
+    0.7,
+    -3.5,
+    17.0
+   ],
+   "color": "#ff9a48",
+   "intensity": 5.0,
+   "dist": 5.5,
+   "flicker": 0.45
   }
  ],
  "dropBaseLightsIn": [

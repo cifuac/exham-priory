@@ -7,7 +7,8 @@
   "^chimenea_(campana|dintel|escudo|fondo|hogar|jamba|mensula|fuego)",
   "^moril_",
   "^tronco_\\d",
-  "^(bajada_sotano_1_|caja_bajada_1_techo$)"
+  "^(bajada_sotano_1_|caja_bajada_1_techo$)",
+  "^(caja_rellano_techo|caja_bajada_1_pared_b)$"
  ],
  "collide": true,
  "dropBaseLightsIn": [
@@ -257,12 +258,34 @@
   {
    "pos": [
     0.95,
-    2.3,
+    2.05,
     13.5
    ],
    "color": "#ffa050",
    "intensity": 7.0,
    "dist": 6.5,
+   "flicker": 0.45
+  },
+  {
+   "pos": [
+    0.95,
+    -0.6,
+    17.0
+   ],
+   "color": "#ff9a48",
+   "intensity": 5.0,
+   "dist": 5.5,
+   "flicker": 0.45
+  },
+  {
+   "pos": [
+    -1.72,
+    -0.78,
+    17.45
+   ],
+   "color": "#ff9440",
+   "intensity": 5.0,
+   "dist": 3.6,
    "flicker": 0.45
   }
  ]

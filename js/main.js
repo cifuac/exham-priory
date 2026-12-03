@@ -102,7 +102,7 @@ const FONDO_COPLANAR = {
 // que queda dentro de los seis planos a la vez
 const cajaRecorte = (x0, x1, y0, y1, z0, z1) => [[-1, 0, 0, x0], [1, 0, 0, -x1], [0, -1, 0, y0], [0, 1, 0, -y1], [0, 0, -1, z0], [0, 0, 1, -z1]]
   .map(([a, b, c, k]) => new THREE.Plane(new THREE.Vector3(a, b, c), k));
-const RECORTE = { exterior: cajaRecorte(-1.27, 1.27, -3.2, -0.02, 12.12, 14.56) };
+const RECORTE = { exterior: cajaRecorte(-2.0, 1.47, -4.0, 2.8, 12.12, 19.25) };   // la bajada al sótano atraviesa la caseta del exterior y la tierra
 function fondoCoplanar(m, zona, nombre, capa) {
   // los derrames (el forro de los vanos de ventanas y puertas) van siempre delante del muro que atraviesan: van en su propia malla
   const k = capa === "derrame" ? -1 : FONDO_COPLANAR[zona] && FONDO_COPLANAR[zona][nombre]; if (!k) return;
@@ -233,6 +233,20 @@ status("Pintando a gouache…");
 }
 // ---------- piezas héroe (Meshy) ----------
 const propLoader = new GLTFLoader();
+// (3-dic) esqueletos Meshy: su textura es anaranjada y oscura (mediana 0,5, rojo/azul 1,8) y entre los huesos color hueso de la
+// gruta se leían como bultos negros (los sentados del crómlech, como cajas). "hueso": [r, g, b, realce] en props.json la pasa a
+// luminancia × realce × tono hueso; una textura por archivo
+const HUESO_TX = new Map();
+function texHueso(tx, key, T) {
+  if (HUESO_TX.has(key)) return HUESO_TX.get(key);
+  const im = tx.image, w = im.width, h = im.height, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const L = Math.min(1, (0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) / 255 * T[3]);
+    a[i] = 255 * Math.min(1, L * T[0]); a[i + 1] = 255 * Math.min(1, L * T[1]); a[i + 2] = 255 * Math.min(1, L * T[2]); a[i + 3] = 255; }
+  g.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.flipY = tx.flipY; t.wrapS = tx.wrapS; t.wrapT = tx.wrapT; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  HUESO_TX.set(key, t); return t;
+}
 for (const p of PROPS) {
   try {
     const g = await loadGLB(p.file); const root = g.scene;
@@ -245,7 +259,7 @@ for (const p of PROPS) {
     holder.position.set(p.pos[0], p.pos[1], p.pos[2]); holder.rotation.y = (p.rotY || 0) * Math.PI / 180; if (p.stretch) holder.scale.set(p.stretch[0], p.stretch[1], p.stretch[2]);
     const base = p.file.split("/").pop().replace(/\.(glb|wasm)$/, ""); let ao = null;
     if (p.ao !== false) { try { const r = await fetch(`assets/props/ao/${base}_ao.png`, { method: "HEAD" }); if (r.ok) { ao = texLoader.load(`assets/props/ao/${base}_ao.png`); ao.channel = 0; ao.flipY = false; } } catch (e) {} } // "ao": false en props.json = sin mapa AO (evita el 404)
-    root.traverse(o => { if (o.isMesh) { const m = o.material; const tm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, map: m && m.map ? m.map : null }); if (tm.map) tm.map.colorSpace = THREE.SRGBColorSpace; if (!tm.map && m && m.color) tm.color.copy(m.color); if (p.tint) tm.color.multiply(new THREE.Color(p.tint)); if (p.gain) tm.color.multiplyScalar(p.gain); if (p.glow && tm.map) { tm.emissive = new THREE.Color(p.tint || "#ffffff").multiplyScalar(p.glow); tm.emissiveMap = tm.map; } if (ao) { tm.aoMap = ao; tm.aoMapIntensity = 0.9; } if (LOOK.patchMaterial) { try { LOOK.patchMaterial(tm, "prop_" + p.id); } catch (e) {} } o.material = tm; } });
+    root.traverse(o => { if (o.isMesh) { const m = o.material; const tm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, map: m && m.map ? (p.hueso ? texHueso(m.map, p.file + "|" + p.hueso.join(), p.hueso) : m.map) : null }); if (tm.map) tm.map.colorSpace = THREE.SRGBColorSpace; if (!tm.map && m && m.color) tm.color.copy(m.color); if (p.tint) tm.color.multiply(new THREE.Color(p.tint)); if (p.gain) tm.color.multiplyScalar(p.gain); if (p.glow && tm.map) { tm.emissive = new THREE.Color(p.tint || "#ffffff").multiplyScalar(p.glow); tm.emissiveMap = tm.map; } if (ao) { tm.aoMap = ao; tm.aoMapIntensity = 0.9; } if (LOOK.patchMaterial) { try { LOOK.patchMaterial(tm, "prop_" + p.id); } catch (e) {} } o.material = tm; } });
     scene.add(holder); holder.updateMatrixWorld(true);
     if (p.collide !== false) { const geoms = []; root.traverse(o => { if (o.isMesh) { const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry; const gg = new THREE.BufferGeometry(); gg.setAttribute("position", src.attributes.position.clone()); gg.applyMatrix4(o.matrixWorld); geoms.push(gg); } }); const mg = mergeGeometries(geoms, false); if (mg) { mg.computeBoundsTree(); const cm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + p.id; scene.add(cm); colliders.push(cm); if (p.dyn) dyn[p.dyn] = holder; } }
     else if (p.dyn) dyn[p.dyn] = holder;
@@ -272,6 +286,7 @@ for (const z of ZONES) {
         src.map.colorSpace = THREE.SRGBColorSpace; src.map.anisotropy = 8;
         mat = new THREE.MeshToonMaterial({ color: src.color ? src.color.clone() : 0xffffff, gradientMap: grad, map: src.map, normalMap: src.normalMap || null, aoMap: src.aoMap || null, transparent: !!src.transparent, alphaTest: src.alphaTest || (src.transparent ? 0.4 : 0), side: src.side });
         if (src.emissiveMap || (src.emissive && src.emissive.getHex() > 0)) { mat.emissive = src.emissive ? src.emissive.clone() : new THREE.Color(1, 1, 1); mat.emissiveMap = src.emissiveMap || null; mat.emissiveIntensity = src.emissiveIntensity || 1; }
+        if (RECORTE[z.id]) { mat.clippingPlanes = RECORTE[z.id]; mat.clipIntersection = true; }   // también los de textura propia (forro_sillar: la cara de la caseta tapaba la bajada)
         if (LOOK.patchMaterial) { try { LOOK.patchMaterial(mat, mname); } catch (e) {} }
         const mesh = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), mat); mesh.name = o.name; grp.add(mesh); if (DYNAMIC.test(o.name)) dyn[o.name] = mesh; return;
       }
@@ -288,6 +303,11 @@ for (const z of ZONES) {
           if (zz < 136 && yy < -40.6 && pa.getX(i) > 12 && pa.getX(i) < 52) pa.setY(i, yy - 0.3 * Math.min(1, (136 - zz) / 1.6)); }
         pa.needsUpdate = true; geo.computeBoundingBox(); geo.computeBoundingSphere();
       }
+      // (3-dic) megalitos del crómlech de la gruta (piedra_gruta_osc, 0,27): entre los huesos claros se leían como cajas negras;
+      // piedra de pizarra media (×1,8 en su color de vértice), sin tocar túneles ni casco, que sí deben hundirse en la tiniebla
+      if (z.id === "gruta" && o.name === "megalitos_g" && geo.attributes.color) { const ca = geo.attributes.color;   // mismo tipo que el resto (si no, no se fusiona)
+        for (let i = 0; i < ca.count; i++) ca.setXYZ(i, Math.min(1, ca.getX(i) * 1.8), Math.min(1, ca.getY(i) * 1.8), Math.min(1, ca.getZ(i) * 1.8));
+        ca.needsUpdate = true; }
       const hasColor = !!geo.attributes.color; const t = MAT_TEX[mname]; boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3, mname.startsWith("tapiz"), new THREE.Box3().setFromBufferAttribute(geo.attributes.position));
       const capa = /derrame/i.test(o.name) ? "derrame" : ""; const key = mname + (hasColor ? "|vc" : "") + (capa ? "|" + capa : ""); (merged[key] ||= { name: mname, capa, color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc: hasColor, geoms: [] }).geoms.push(geo);
     });
@@ -922,7 +942,7 @@ function teleport(lv) { const s = SPAWNS[lv]; if (!s) return; if (/^L[5-7]$/.tes
 // hace de paso: al empujarla se funde a negro y se aparece al pie de la escalera, dentro de la cripta, junto a la puerta este; desde esa
 // puerta, andando hacia el este, se vuelve al vestíbulo. (tools/qa/qa_lib.js añade estos pasos a la rejilla del recorrido)
 const PORTALES = [
-  { id: "sotano_baja", de: "L1", caja: [-0.9, 0.9, 12.95, 13.4, -0.6, 0.6], dir: [0, 1], a: "L4", pos: [-9.4, -12.06 + EYE_STAND, 17.0], yaw: Math.PI / 2, texto: "Bajas a oscuras por la escalera de piedra del sótano…" },
+  { id: "sotano_baja", de: "L1", caja: [-0.9, 0.9, 13.85, 14.3, -1.0, 0.3], dir: [0, 1], a: "L4", pos: [-9.4, -12.06 + EYE_STAND, 16.575], yaw: Math.PI / 2, texto: "Bajas a oscuras por la escalera de piedra del sótano…" },
   { id: "sotano_sube", de: "L4", caja: [-9.05, -6.0, 15.95, 18.05, -12.4, -9.0], dir: [1, 0], a: "L1", pos: [0, EYE_STAND, 10.2], yaw: 0, texto: "Subes por la escalera del sótano hasta el vestíbulo…" }];
 let portalT = -9;
 function placeAt(pos, yaw) { player.pos.set(pos[0], pos[1], pos[2]); player.fallSpeed = 0; player.eye = EYE_STAND; player.gnd = undefined; player._fPrev = undefined; player.vyF = 0; player.kEsc = 1; camY = player.pos.y; camera.rotation.set(0, yaw, 0, "YXZ"); camera.position.copy(player.pos); }

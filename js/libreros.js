@@ -45,14 +45,19 @@ export async function init(C) {
   }
 }
 
-// el modelo B vino teñido de azul marino (fuera de la paleta): se pasa la textura a la rampa sepia de las láminas (tinta parda → hueso) conservando su luminancia
+// el modelo B vino con la madera azul marino casi negra (luminancia 0,12, plana) y los lomos en tostado (0,30). Primero se aclaró todo ×2,5
+// con un tinte común y los lomos y remates quedaban color hueso, casi blancos («sin color, blanco y brillando»). Ahora solo la madera
+// (azul ≥ rojo) pasa a la caoba de A: luminancia ×2 (mediana 0,24, la de la madera de A) y su tinte r 1,43 · g 0,86 · b 0,60;
+// los lomos quedan como vienen
 function sepia(THREE, tx) {
   const im = tx.image, w = im.width, h = im.height, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const g = cv.getContext("2d"); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h), a = d.data;
-  const A = [30, 20, 13], B = [158, 128, 92];
+  const T = [1.43, 0.86, 0.6];
   for (let i = 0; i < a.length; i += 4) {
-    const l = Math.min(1, (0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) / 255 * 1.1);
-    a[i] = A[0] + (B[0] - A[0]) * l; a[i + 1] = A[1] + (B[1] - A[1]) * l; a[i + 2] = A[2] + (B[2] - A[2]) * l;
+    const r = a[i] / 255, gg = a[i + 1] / 255, b = a[i + 2] / 255, l = 0.299 * r + 0.587 * gg + 0.114 * b;
+    const m = Math.min(1, Math.max(0, (b - r + 0.02) / 0.04)), L = l * 2.0;   // m = 1 madera azul, 0 lomo tostado
+    a[i] = 255 * Math.min(1, m * L * T[0] + (1 - m) * r); a[i + 1] = 255 * Math.min(1, m * L * T[1] + (1 - m) * gg);
+    a[i + 2] = 255 * Math.min(1, m * L * T[2] + (1 - m) * b); a[i + 3] = 255;
   }
   g.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.flipY = tx.flipY; t.wrapS = tx.wrapS; t.wrapT = tx.wrapT; t.colorSpace = THREE.SRGBColorSpace;
@@ -72,9 +77,14 @@ function enderezarNormales(THREE, g) {
     f.subVectors(c, b).cross(a.sub(b));   // = (c−b)×(a−b): normal de la cara según su sentido (sin normalizar: pesa el área)
     for (const i of [i0, i1, i2]) { acc[3 * i] += f.x; acc[3 * i + 1] += f.y; acc[3 * i + 2] += f.z; }
   }
-  let k = 0;
+  let k = 0, z = 0;
   for (let i = 0; i < P.count; i++) {
+    // Meshy deja algunas normales de largo 0: normalize(0) da NaN en el sombreador y paint.js lo extiende al difuminar (mancha blanca)
+    if (Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) < 1e-4) {
+      f.set(acc[3 * i], acc[3 * i + 1], acc[3 * i + 2]); if (f.lengthSq() < 1e-20) f.set(0, 1, 0);
+      f.normalize(); N.setXYZ(i, f.x, f.y, f.z); z++; continue;
+    }
     if (N.getX(i) * acc[3 * i] + N.getY(i) * acc[3 * i + 1] + N.getZ(i) * acc[3 * i + 2] < 0) { N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); k++; }
   }
-  N.needsUpdate = true; if (k) console.log("libreros: normales enderezadas", k, "de", P.count);
+  N.needsUpdate = true; if (k || z) console.log("libreros: normales enderezadas", k, "nulas", z, "de", P.count);
 }
