@@ -88,7 +88,8 @@ function paintedNormal(name) { const v = PMAT[name]; if (!v || !v.normal) return
 // (mortero, tierra, núcleo del muro, sillar base de la fachada…) se aparta un poco en profundidad y la pieza de delante gana siempre.
 // Nivel > 0 lo empuja hacia atrás (más nivel, más atrás); < 0 lo adelanta (los marcos de roble sobre muros y paneles).
 const FONDO_COPLANAR = {
-  exterior: { ext_sillar: 1, hierba: 1, ext_labra: -1 }, // (3-dic) la labra del portal (jambas, basas) delante del zócalo y del enlosado estudio: { est_mamposteria: 2, est_tarima: 1 }, torre: { mortero: 2, caliza: 1 },
+  exterior: { ext_sillar: 1, hierba: 1, ext_labra: -1 }, // (3-dic) la labra del portal (jambas, basas) delante del zócalo y del enlosado estudio: { est_mamposteria: 2, est_tarima: 1 }, torre: { mortero: 2, caliza: 1, labra_torre: -1 }, // (3-dic, noche) las dovelas de puerta y ventana, delante del sillar
+ 
   cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1, caliza: 1, tela: 1, papel: -1, peltre: -1, alfombra_estancia: -1 },
   caverna_hanwell: { tierra: 2, piedra_gruta_osc: 1 }, // (29-nov) en la boca (z 131,7–133,6) el suelo de tierra de la caverna coincide con el de huesos de la gruta: mancha negra
 };
@@ -714,6 +715,7 @@ const keys = {}; addEventListener("keydown", e => { keys[e.code] = true; }); add
 const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
 const DOWN = new THREE.Vector3(0, -1, 0);
 function groundAt(x, y, z, maxDown = 3.2) { ray.set(new THREE.Vector3(x, y, z), DOWN); ray.far = maxDown; const h = ray.intersectObjects(colliders, false); return h.length ? h[0].point.y : null; }
+const _vO = new THREE.Vector3(), _vD = new THREE.Vector3();
 function blocked(from, dir, dist) { ray.set(from, dir); ray.far = dist; return ray.intersectObjects(colliders, false).length > 0; }
 // rodilla (final, QA a pie): en interiores un peldaño no es un muro. En el caracol de la torre (peldaños en abanico de 0,21 m, huella de
 // 0,13–0,3 m) el rayo de rodilla veía dos o tres peldaños por delante (0,62 m) y bloqueaba subiendo por el lado del machón. Si lo que toca
@@ -945,16 +947,28 @@ function volverAlCamino() {
   if (!running || ui.open || ui.mapOpen) return;
   ui.fade("Vuelves al comienzo de esta estación.", 1100).then(() => { teleport(player.level); ui.unfade(); });
 }
-const atasco = { t: 0, x: 0, z: 0, aviso: -1e9 };
-function vigilarAtasco(dt, pulsa) {
-  if (!pulsa || ui.open || ui.mapOpen) { atasco.t = 0; return; }
-  if (atasco.t === 0) { atasco.x = player.pos.x; atasco.z = player.pos.z; }
-  atasco.t += dt;
-  if (Math.hypot(player.pos.x - atasco.x, player.pos.z - atasco.z) > 1.2) { atasco.t = 0; return; }
-  if (atasco.t > 3.5 && performance.now() - atasco.aviso > 20000) {
-    atasco.aviso = performance.now();
-    ui.hint("¿Atascado? Pulsa R para volver al comienzo de esta estación (o elige otra en el mapa, M).", true); setTimeout(() => ui.hint("", false), 9000);
+// (3-dic, noche) rescate automático: si el jugador lleva 2,5 s empujando sin alejarse 1,2 m Y ha probado direcciones casi opuestas (empujar
+// una pared en una sola dirección no cuenta), está en un rincón sin salida: el juego lo devuelve solo al último punto por el que pasó andando
+// a más de 2,5 m (migas cada metro). La tecla R queda como recurso manual; el aviso solo sale si no hay miga a la que volver.
+const atasco = { t: 0, x: 0, z: 0, oct: 0, aviso: -1e9 }, migas = [];
+function vigilarAtasco(dt, mv) {
+  if (ui.open || ui.mapOpen || window.__capFreeze) { atasco.t = 0; atasco.oct = 0; return; }
+  const p = player.pos, ult = migas[migas.length - 1];
+  if (player.onGround && (!ult || ult.lv !== player.level || Math.hypot(p.x - ult.x, p.z - ult.z) > 1)) { migas.push({ x: p.x, y: p.y - player.eye, z: p.z, lv: player.level }); if (migas.length > 40) migas.shift(); }
+  if (atasco.t === 0) { atasco.x = p.x; atasco.z = p.z; atasco.oct = 0; }
+  if (Math.hypot(p.x - atasco.x, p.z - atasco.z) > 1.2) { atasco.t = 0; return; }
+  if (!mv || mv.lengthSq() === 0) return;
+  atasco.t += dt; atasco.oct |= 1 << ((Math.round(Math.atan2(mv.z, mv.x) / (Math.PI / 4)) + 8) % 8);
+  let opuestas = false; for (let i = 0; i < 8; i++) if (atasco.oct & (1 << i) && atasco.oct & ((1 << ((i + 3) % 8)) | (1 << ((i + 4) % 8)) | (1 << ((i + 5) % 8)))) opuestas = true;
+  if (atasco.t < 2.5 || !opuestas) return;
+  atasco.t = 0;
+  let k = migas.length - 1; while (k >= 0 && (migas[k].lv !== player.level || Math.hypot(p.x - migas[k].x, p.z - migas[k].z) < 2.5)) k--;
+  if (k < 0) {
+    if (performance.now() - atasco.aviso > 20000) { atasco.aviso = performance.now(); ui.hint("¿Atascado? Pulsa R para volver al comienzo de esta estación (o elige otra en el mapa, M).", true); setTimeout(() => ui.hint("", false), 9000); }
+    return;
   }
+  const c = migas[k]; migas.length = k + 1;
+  ui.fade("", 350).then(() => { player.pos.set(c.x, c.y + player.eye, c.z); player.fallSpeed = 0; player.gnd = undefined; player._fPrev = undefined; camY = player.pos.y; ui.unfade(); ui.hint("Por ahí no había salida: vuelves unos pasos atrás.", true); setTimeout(() => ui.hint("", false), 4000); });
 }
 function dentroDelMundo(x, z) { return x < 188.6 && z > -148.6 && z < 198.6; }
 let _avisoLimite = 0;
@@ -1108,6 +1122,26 @@ function tick() {
       const hole = (x, z) => { const dx = x - px0, dz = z - pz0, d = Math.hypot(dx, dz); if (d < 1e-6) return false; const k = ahead / d;
         return groundAt(x + dx * k, fy + 0.9, z + dz * k, 0.9 + lim) === null || (out && groundAt(x, fy + 0.9, z, 1.5) === null); };
       if (hole(player.pos.x, player.pos.z)) { const nx = player.pos.x, nz = player.pos.z; player.pos.z = pz0; if (hole(nx, pz0)) { player.pos.x = px0; player.pos.z = nz; if (hole(px0, nz)) player.pos.z = pz0; } }
+      // (3-dic, noche) fuera no se baja por donde no se podría volver a subir: el paso se deshace si baja más de 0,53 m (se suben 0,55) o si,
+      // ya abajo, la rodilla o el pecho mirando hacia atrás chocan con algo que no estaba a esa altura junto al punto de partida (el canto de un
+      // escalón, una ladera empinada, el hueco entre dos bloques de la cresta). Una pared que ya estaba detrás no cuenta. Así no quedan
+      // rincones sin salida y no hace falta la tecla R. (QA: tools/qa/qa_lib.js hace lo mismo en la rejilla)
+      if (out && player.onGround && player.gnd !== undefined && Math.abs(player.gnd - fy) < 0.6) {
+        const g0 = player.gnd, alturas = [0.55, Math.min(1.4, player.eye - 0.3)];
+        const sinVuelta = (x, z) => {
+          const dx = px0 - x, dz = pz0 - z, d = Math.hypot(dx, dz); if (d < 1e-6) return false;
+          const g = groundAt(x, g0 + 0.9, z, 1.5); if (g === null || g > g0 - 0.01) return false;
+          if (g0 - g > 0.53) return true;
+          _vD.set(dx / d, 0, dz / d);
+          for (const hh of alturas) {
+            _vO.set(x, g + hh, z); ray.set(_vO, _vD); ray.far = 0.45; const h = ray.intersectObjects(colliders, false)[0]; if (!h) continue;
+            _vO.set(px0, g0 + hh, pz0); ray.set(_vO, _vD); ray.far = Math.max(0.05, h.distance - d + 0.05);
+            if (!ray.intersectObjects(colliders, false).length) return true;
+          }
+          return false;
+        };
+        if (sinVuelta(player.pos.x, player.pos.z)) { const nx = player.pos.x, nz = player.pos.z; player.pos.z = pz0; if (sinVuelta(nx, pz0)) { player.pos.x = px0; player.pos.z = nz; if (sinVuelta(px0, nz)) player.pos.z = pz0; } }
+      }
     }
     // (30-nov) límite del mundo exterior: más allá de los huertos, muros de piedra seca y árboles solo hay meseta sin detalle (lomas de
     // hasta 69 m) y, hacia x ≈ 300, la celda de Hanwell. Se resbala a lo largo del borde, como en el precipicio, y un aviso lo explica.
@@ -1117,7 +1151,7 @@ function tick() {
       if (!dentroDelMundo(player.pos.x, player.pos.z)) { const dx = 70 - player.pos.x, dz = 0 - player.pos.z, d = Math.hypot(dx, dz) || 1; player.pos.x += dx / d * 0.6; player.pos.z += dz / d * 0.6; }
       avisoLimite();
     }
-    vigilarAtasco(dt, move.lengthSq() > 0);
+    vigilarAtasco(dt, move);
     // suelo
     // peldaño medido desde el suelo en que se apoya (player.gnd), no desde los pies suavizados: subiendo deprisa los pies van hasta 0,3 m por
     // detrás; en interiores, como mucho 0,42 m (un banco, el asiento de una ventana o un sofá ya no se suben andando: la cámara subía 0,5–0,63 m)
