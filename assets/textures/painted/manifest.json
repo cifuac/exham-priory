@@ -497,6 +497,13 @@
    "scale": 2.0,
    "anti": "low",
    "tint": "#8f7a64"
+  },
+  "follaje": {
+   "file": "g_follaje.jpg",
+   "normal": "g_follaje_n.png",
+   "normalScale": 0.7,
+   "scale": 1.4,
+   "anti": "hex"
   }
  },
  "_nota": "Texturas pintadas por nombre de material de Blender (main.js quita el sufijo .00N). file/normal relativas a esta carpeta; scale = metros por repetición (proyección de caja en mundo); tint multiplica; anti = anti-repetición en js/look.js (\"low\": manchas grandes descorrelacionadas; \"hex\": muestreo estocástico hexagonal; antiScale = celdas por tesela). g_*.jpg: pintadas por Gemini (assets/gemini_ag), cosidas con _fuente/coser.py (corte de costura mínima) o tomadas de gemini_ag/listas; normales g_*_n.png (OpenGL, +Y arriba). Inventario de materiales: INVENTARIO.md. risco_caliza/_sombra: no son nombres de GLB; look.js (swapRock) las pone en las mallas zone_exterior_caliza(_sombra), que son el macizo del acantilado."

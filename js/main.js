@@ -270,8 +270,8 @@ for (const z of ZONES) {
 }
 // zonas visibles desde cada nivel (las demás no se dibujan; siguen colisionando)
 const ZONA_VIS = {
-  L0: ["exterior", "estancia", "estudio", "torre"], L1: ["estancia", "exterior", "estudio", "torre", "cripta"], L2: ["estudio", "estancia", "exterior", "torre"],
-  L3: ["torre", "estudio", "estancia", "exterior"], L4: ["cripta", "estancia", "gruta"], L5: ["cripta", "gruta"], L6: ["gruta", "ruinas", "cripta", "caverna_hanwell"],
+  L0: ["exterior", "exterior_veg", "estancia", "estudio", "torre"], L1: ["estancia", "exterior", "exterior_veg", "estudio", "torre", "cripta"], L2: ["estudio", "estancia", "exterior", "exterior_veg", "torre"],
+  L3: ["torre", "estudio", "estancia", "exterior", "exterior_veg"], L4: ["cripta", "estancia", "gruta"], L5: ["cripta", "gruta"], L6: ["gruta", "ruinas", "cripta", "caverna_hanwell"],
   L7: ["caverna_hanwell", "gruta", "ruinas"], L8: ["caverna_hanwell"] };
 function zonasPara(lv) { const vis = ZONA_VIS[lv]; for (const z of ZONES) if (z._grp) z._grp.visible = !vis || vis.includes(z.id); }
 // materiales emisivos: llamas y fisuras
