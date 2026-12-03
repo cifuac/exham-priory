@@ -88,8 +88,11 @@ function paintedNormal(name) { const v = PMAT[name]; if (!v || !v.normal) return
 // (mortero, tierra, núcleo del muro, sillar base de la fachada…) se aparta un poco en profundidad y la pieza de delante gana siempre.
 // Nivel > 0 lo empuja hacia atrás (más nivel, más atrás); < 0 lo adelanta (los marcos de roble sobre muros y paneles).
 const FONDO_COPLANAR = {
-  exterior: { ext_sillar: 1, hierba: 1, ext_labra: -1 }, // (3-dic) la labra del portal (jambas, basas) delante del zócalo y del enlosado estudio: { est_mamposteria: 2, est_tarima: 1 }, torre: { mortero: 2, caliza: 1, labra_torre: -1 }, // (3-dic, noche) las dovelas de puerta y ventana, delante del sillar
- 
+  exterior: { ext_sillar: 1, hierba: 1, ext_labra: -1 }, // (3-dic) la labra del portal (jambas, basas) delante del zócalo y del enlosado
+  // (3-dic, noche) estudio y torre habían quedado DENTRO del comentario de la línea anterior (edición del 3-dic): sus fondos dejaron de
+  // retroceder y volvió a titilar el arco del caracol (sillar contra mortero). Cada zona va en su propia línea.
+  estudio: { est_mamposteria: 2, est_tarima: 1 },
+  torre: { mortero: 2, caliza: 1, labra_torre: -1 }, // labra_torre: las dovelas de puerta y ventana, delante del sillar
   cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1, caliza: 1, tela: 1, papel: -1, peltre: -1, alfombra_estancia: -1 },
   caverna_hanwell: { tierra: 2, piedra_gruta_osc: 1 }, // (29-nov) en la boca (z 131,7–133,6) el suelo de tierra de la caverna coincide con el de huesos de la gruta: mancha negra
 };
