@@ -87,8 +87,8 @@ function paintedNormal(name) { const v = PMAT[name]; if (!v || !v.normal) return
 // (mortero, tierra, núcleo del muro, sillar base de la fachada…) se aparta un poco en profundidad y la pieza de delante gana siempre.
 // Nivel > 0 lo empuja hacia atrás (más nivel, más atrás); < 0 lo adelanta (los marcos de roble sobre muros y paneles).
 const FONDO_COPLANAR = {
-  exterior: { ext_sillar: 1, hierba: 1 }, estudio: { est_mamposteria: 2, est_tarima: 1 }, torre: { mortero: 2, caliza: 1 },
-  cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1, caliza: 1, tela: 1 },
+  exterior: { ext_sillar: 1, hierba: 1, ext_labra: -1 }, // (3-dic) la labra del portal (jambas, basas) delante del zócalo y del enlosado estudio: { est_mamposteria: 2, est_tarima: 1 }, torre: { mortero: 2, caliza: 1 },
+  cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1, caliza: 1, tela: 1, papel: -1, peltre: -1, alfombra_estancia: -1 },
   caverna_hanwell: { tierra: 2, piedra_gruta_osc: 1 }, // (29-nov) en la boca (z 131,7–133,6) el suelo de tierra de la caverna coincide con el de huesos de la gruta: mancha negra
 };
 function fondoCoplanar(m, zona, nombre, capa) {
@@ -173,7 +173,9 @@ status("Pintando a gouache…");
   });
   for (const [name, gr] of Object.entries(groups)) {
     const merged = mergeGeometries(gr.geoms, false); if (!merged) continue;
-    const mesh = new THREE.Mesh(merged, toonMaterial(name, gr.color)); mesh.name = "merged_" + name; world.add(mesh);
+    // (3-dic) lo que queda del modelo base (escaleras del sótano, hojas de la puerta) va un poco detrás: donde coincide con una zona detallada gana la zona
+    const mbase = toonMaterial(name, gr.color); mbase.polygonOffset = true; mbase.polygonOffsetFactor = 1; mbase.polygonOffsetUnits = 2;
+    const mesh = new THREE.Mesh(merged, mbase); mesh.name = "merged_" + name; world.add(mesh);
     
   }
   const colGeom = mergeGeometries(colGeoms.map(g => { const ni = g.index ? g.toNonIndexed() : g; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position); return c; }), false);
