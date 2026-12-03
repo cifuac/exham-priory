@@ -328,7 +328,7 @@ async function buildBonesV2(ctx) {
     return g;
   }));
   const radius = TYPES.map((t, i) => geos[i][0].boundingSphere?.radius || 0.25);
-  let rampa = null, rampaCol = null;
+  let rampa = null, rampaCol = null, montCol = null; const montEll = [];
   try { rampa = buildRampas(THREE, groundAt, geos, TYPES, plan.regions.gruta, scene); } catch (e) { console.warn("criaturas: rampas", e); }
   if (rampa && rampa.items.length) { const R = plan.regions.gruta; R.nPlan = R.n; R.data = R.data.concat(rampa.items); R.n += rampa.items.length / R.stride; }
 
@@ -429,7 +429,7 @@ async function buildBonesV2(ctx) {
             const vps = H2_MIRADORES[rname];
             if (vps && rnd() < 0.8) { let bd = 1e9, bx = 0, bz = 0;
               for (const v of vps) { const dd = (v[0] - pos.x) ** 2 + (v[1] - pos.z) ** 2; if (dd < bd) { bd = dd; bx = v[0]; bz = v[1]; } }
-              if (bd < 28 * 28) { yaw = Math.atan2(bx - pos.x, bz - pos.z) + (rnd() - 0.5) * 1.1; pitch = 0.35 + rnd() * 0.45; } }
+              if (bd < 28 * 28) { yaw = Math.atan2(bx - pos.x, bz - pos.z) + (rnd() - 0.5) * 1.1; pitch = 0.75 + rnd() * 0.4; } } // (v55: antes 0,35–0,8: de lado, desde casi cualquier otro sitio se veía la nuca, un huevo liso; más tumbados, las cuencas se ven también de lado y de espaldas)
             for (const cr of (R.cores || [])) { const ex = (pos.x - cr[0]) / (cr[3] * 1.25), ez = (pos.z - cr[2]) / (cr[4] * 1.25);
               if (ex * ex + ez * ez < 1) { yaw = Math.atan2(pos.x - cr[0], pos.z - cr[2]) + (rnd() - 0.5) * 0.9; pitch = 0.15 + rnd() * 0.45; break; } }
             eul.set(-pitch, yaw, (rnd() - 0.5) * 0.6, "YXZ"); quat.setFromEuler(eul); pos.y += 0.02 * s;
@@ -504,6 +504,35 @@ async function buildBonesV2(ctx) {
       const core = new THREE.Mesh(g, coreMat);
       core.name = `huesos2_${rname}_nucleos`;
       group.add(core);
+      // (v55) los montones se atravesaban (no tenían colisión) y, desde dentro, el domo pardo no se ve (cara frontal) y los huesos parecían
+      // flotar. Cada montón de la gruta lleva un muro invisible vertical en el borde de su núcleo (dd = 1: la falda queda fuera y se pisa),
+      // de 2 m sobre el suelo como poco, para que los rayos de empuje (0,55 / 1,2 / ojo) siempre lo vean; con un domo inclinado el cuerpo
+      // trepaba por él. Los pozos de cráneos (núcleo bajo el suelo) no llevan muro: se baja a ellos y se sale por sus rampas.
+      if (rname === "gruta" && groundAt) {
+        const W = [], WI = [], SEGW = 28, nP = R.nPlan ?? n;
+        // altura real del montón: la de sus huesos (en los montones sobre roca el domo es bajo y los huesos suben bastante más)
+        const pile = R.cores.map(() => []);
+        for (let i = 0; i < nP; i++) { const o = i * st, x = d[o + 1] / enc[0], z = d[o + 3] / enc[2];
+          R.cores.forEach(([cx, , cz, rx, rz, , yaw], ci) => { if (Math.abs(x - cx) > rx || Math.abs(z - cz) > rx) return; const c = Math.cos(yaw), s = Math.sin(yaw), u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c;
+            if ((u / rx) ** 2 + (v / rz) ** 2 < 0.72) pile[ci].push(d[o + 2] / enc[1] + dy); }); }
+        R.cores.forEach(([cx, y0, cz, rx, rz, h, yaw], ci) => {
+          const c = Math.cos(yaw), s = Math.sin(yaw), rim = [];
+          for (let j = 0; j < 8; j++) { const a = (j / 8) * Math.PI * 2, u = Math.cos(a) * rx * 1.05, v = Math.sin(a) * rz * 1.05, gy = groundAt(cx + u * c + v * s, y0 + dy + 2.5, cz - u * s + v * c, 5); if (gy !== null) rim.push(gy); }
+          if (!rim.length) return;
+          rim.sort((a, b) => a - b); pile[ci].sort((a, b) => a - b);
+          const fl = rim[Math.floor(rim.length * 0.25)], pt = pile[ci].length ? pile[ci][Math.floor(pile[ci].length * 0.85)] : -1e9, top = Math.max(y0 + dy + h * 0.93, pt);
+          if (top < fl + 0.22) return; // pozo de cráneos: el montón no asoma del suelo
+          const yb = fl - 0.3, yt = Math.max(top + 0.3, fl + 2.0), b = W.length / 3;
+          for (let j = 0; j < SEGW; j++) { const a = (j / SEGW) * Math.PI * 2, u = Math.cos(a) * rx, v = Math.sin(a) * rz, x = cx + u * c + v * s, z = cz - u * s + v * c; W.push(x, yb, z, x, yt, z); }
+          W.push(cx, yt, cz);
+          for (let j = 0; j < SEGW; j++) { const a0 = b + 2 * j, a1 = b + 2 * ((j + 1) % SEGW); WI.push(a0, a1, a0 + 1, a1, a1 + 1, a0 + 1, a0 + 1, a1 + 1, b + 2 * SEGW); }
+          montEll.push([cx, cz, c, s, rx + 0.3, rz + 0.3, fl - 0.6, yt]);
+        });
+        if (WI.length) {
+          const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(W, 3)); wg.setIndex(WI); wg.computeVertexNormals(); wg.computeBoundingSphere();
+          montCol = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })); montCol.name = "col_montones_huesos";
+        }
+      }
     }
     if (rname === "gruta" && rampa) {
       const rm = new THREE.Mesh(rampa.geo, coreMat); rm.name = "huesos2_rampas"; group.add(rm);
@@ -629,9 +658,22 @@ async function buildBonesV2(ctx) {
 
   return {
     regions,
-    debug: { regions: regions.map((r) => ({ name: r.name, n: r.n, chunks: r.chunks.length })), hidden, stats, glow, _regions: regions, _plan: plan, rampaCol: () => rampaCol },
+    debug: { regions: regions.map((r) => ({ name: r.name, n: r.n, chunks: r.chunks.length })), hidden, stats, glow, _regions: regions, _plan: plan, rampaCol: () => rampaCol, montCol: () => montCol },
     update(lv) {
       if (rampaCol && !rampaCol.userData.on && typeof window !== "undefined" && window.exham && window.exham.colliders) { window.exham.colliders.push(rampaCol); rampaCol.userData.on = true; }
+      if (montCol && !montCol.userData.on && typeof window !== "undefined" && window.exham && window.exham.colliders) { window.exham.colliders.push(montCol); montCol.userData.on = true; }
+      // los muros de los montones son una sola cara: con un fotograma lento (paso > 0,3 m) el cuerpo podía saltarla y quedar dentro. Aquí se
+      // garantiza sin rayos: si el centro del jugador cae dentro de la elipse del montón ensanchada con su radio, vuelve al borde.
+      if ((lv === "L6" || lv === "L7") && montEll.length && typeof window !== "undefined" && window.exham && window.exham.player) {
+        const PL = window.exham.player, p = PL.pos, feet = p.y - (PL.eye || 1.7);
+        for (const [cx, cz, c, s, ax, az, ylo, yhi] of montEll) {
+          if (feet < ylo || feet > yhi || Math.abs(p.x - cx) > ax + 0.5 || Math.abs(p.z - cz) > ax + 0.5) continue;
+          const u = (p.x - cx) * c - (p.z - cz) * s, v = (p.x - cx) * s + (p.z - cz) * c, dd = Math.hypot(u / ax, v / az);
+          if (dd >= 1) continue;
+          const k = dd > 1e-3 ? 1.001 / dd : 0, uu = dd > 1e-3 ? u * k : ax * 1.001, vv = v * k;
+          p.x = cx + uu * c + vv * s; p.z = cz - uu * s + vv * c;
+        }
+      }
       for (const rg of regions) {
         const vis = rg.levels.has(lv);
         rg.group.visible = vis;
