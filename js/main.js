@@ -935,7 +935,6 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyN" && SON.silenciar) { SON.__mudo = !SON.__mudo; SON.silenciar(SON.__mudo); ui.hint(SON.__mudo ? "Sonido silenciado (N para volver a oír)" : "", SON.__mudo); if (!SON.__mudo) ui.hint("", false); }
   if (e.code === "KeyM") { if (ui.open) return; ui.mapOpen ? ui.closeMap() : (controls.unlock(), ui.openMap(player.level)); }
   if (e.code === "KeyE" && !ui.open && !ui.mapOpen) interact();
-  if (e.code === "KeyR" && !e.repeat) volverAlCamino();
   if (e.code === "KeyP" && e.shiftKey && running) { const P = player.pos; ui.hint(`Posición: x ${P.x.toFixed(1)} · y ${(P.y - player.eye).toFixed(1)} · z ${P.z.toFixed(1)} (${player.level})`, true); setTimeout(() => ui.hint("", false), 8000); }
 });
 
@@ -943,13 +942,10 @@ addEventListener("keydown", (e) => {
 // cancelas cerradas, z = −150 y z = 200). Al oeste manda el borde del precipicio.
 // (3-dic, noche) si el jugador se queda atascado (en una repisa, entre rocas…), R lo devuelve al comienzo de la estación; si empuja
 // 3,5 s sin moverse más de 1,2 m, un aviso se lo recuerda (y el mapa, M, también lleva a cualquier estación).
-function volverAlCamino() {
-  if (!running || ui.open || ui.mapOpen) return;
-  ui.fade("Vuelves al comienzo de esta estación.", 1100).then(() => { teleport(player.level); ui.unfade(); });
-}
 // (3-dic, noche) rescate automático: si el jugador lleva 2,5 s empujando sin alejarse 1,2 m Y ha probado direcciones casi opuestas (empujar
 // una pared en una sola dirección no cuenta), está en un rincón sin salida: el juego lo devuelve solo al último punto por el que pasó andando
-// a más de 2,5 m (migas cada metro). La tecla R queda como recurso manual; el aviso solo sale si no hay miga a la que volver.
+// a más de 2,5 m (migas cada metro); si no hay miga (recién llegado a la estación), al comienzo de la estación. Sin tecla: el usuario
+// pidió quitar la R cuando dejó de hacer falta.
 const atasco = { t: 0, x: 0, z: 0, oct: 0, aviso: -1e9 }, migas = [];
 function vigilarAtasco(dt, mv) {
   if (ui.open || ui.mapOpen || window.__capFreeze) { atasco.t = 0; atasco.oct = 0; return; }
@@ -964,7 +960,7 @@ function vigilarAtasco(dt, mv) {
   atasco.t = 0;
   let k = migas.length - 1; while (k >= 0 && (migas[k].lv !== player.level || Math.hypot(p.x - migas[k].x, p.z - migas[k].z) < 2.5)) k--;
   if (k < 0) {
-    if (performance.now() - atasco.aviso > 20000) { atasco.aviso = performance.now(); ui.hint("¿Atascado? Pulsa R para volver al comienzo de esta estación (o elige otra en el mapa, M).", true); setTimeout(() => ui.hint("", false), 9000); }
+    ui.fade("Por ahí no había salida: vuelves al comienzo de esta estación.", 900).then(() => { teleport(player.level); ui.unfade(); });
     return;
   }
   const c = migas[k]; migas.length = k + 1;
