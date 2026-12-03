@@ -117,18 +117,55 @@ function outlineFor(geom, thickness = 0.028) {
 // UV por proyección de caja en coordenadas de mundo (textura continua entre bloques)
 const _p = new THREE.Vector3(), _n = new THREE.Vector3();
 function boxMapUV(geom, matrixWorld, scale, planar = false, bbox = null) {
-  const pos = geom.attributes.position, nor = geom.attributes.normal; const nm = new THREE.Matrix3().getNormalMatrix(matrixWorld);
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    if (planar && bbox) { // tapices: la cara mayor mapea 0..1
-      _p.fromBufferAttribute(pos, i); const sz = bbox.getSize(new THREE.Vector3());
+  const pos = geom.attributes.position, n = pos.count;
+  if (planar && bbox) { // tapices: la cara mayor mapea 0..1
+    const uv = new Float32Array(n * 2), sz = bbox.getSize(new THREE.Vector3());
+    for (let i = 0; i < n; i++) {
+      _p.fromBufferAttribute(pos, i);
       if (sz.y < 0.05) { uv[2 * i] = (_p.x - bbox.min.x) / Math.max(1e-4, sz.x); uv[2 * i + 1] = (_p.z - bbox.min.z) / Math.max(1e-4, sz.z); continue; } // alfombra horizontal
       const horiz = sz.x > sz.z ? "x" : "z";
-      uv[2 * i] = (_p[horiz] - bbox.min[horiz]) / Math.max(1e-4, sz[horiz]); uv[2 * i + 1] = (_p.y - bbox.min.y) / sz.y; continue;
+      uv[2 * i] = (_p[horiz] - bbox.min[horiz]) / Math.max(1e-4, sz[horiz]); uv[2 * i + 1] = (_p.y - bbox.min.y) / sz.y;
     }
-    _p.fromBufferAttribute(pos, i).applyMatrix4(matrixWorld); _n.fromBufferAttribute(nor, i).applyMatrix3(nm);
-    const ax = Math.abs(_n.x), ay = Math.abs(_n.y), az = Math.abs(_n.z);
-    let u, v; if (ay >= ax && ay >= az) { u = _p.x; v = _p.z; } else if (ax >= az) { u = _p.z; v = _p.y; } else { u = _p.x; v = _p.y; }
+    geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return;
+  }
+  // (3-dic) el eje de proyección se elige por TRIÁNGULO (normal de la cara), no por vértice: con el eje por vértice, un triángulo cuyos
+  // vértices elegían ejes distintos estiraba la textura en vetas (la cresta del borde del acantilado parecía madera junto a la roca).
+  // Los vértices compartidos por triángulos de ejes distintos se duplican (solo esos).
+  const W = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { _p.fromBufferAttribute(pos, i).applyMatrix4(matrixWorld); W[3 * i] = _p.x; W[3 * i + 1] = _p.y; W[3 * i + 2] = _p.z; }
+  const idx = geom.index ? geom.index.array : null, nt = idx ? idx.length / 3 : Math.floor(n / 3);
+  const eje = new Int8Array(n).fill(-1), dup = new Map(), extra = [], ni = idx ? Array.from(idx) : null;
+  for (let t = 0; t < nt; t++) {
+    const i0 = idx ? idx[3 * t] : 3 * t, i1 = idx ? idx[3 * t + 1] : 3 * t + 1, i2 = idx ? idx[3 * t + 2] : 3 * t + 2;
+    const ux = W[3 * i1] - W[3 * i0], uy = W[3 * i1 + 1] - W[3 * i0 + 1], uz = W[3 * i1 + 2] - W[3 * i0 + 2];
+    const vx = W[3 * i2] - W[3 * i0], vy = W[3 * i2 + 1] - W[3 * i0 + 1], vz = W[3 * i2 + 2] - W[3 * i0 + 2];
+    const ax = Math.abs(uy * vz - uz * vy), ay = Math.abs(uz * vx - ux * vz), az = Math.abs(ux * vy - uy * vx);
+    const e = (ay >= ax && ay >= az) ? 1 : (ax >= az ? 0 : 2);
+    for (let k = 0; k < 3; k++) {
+      const v = idx ? idx[3 * t + k] : 3 * t + k;
+      if (eje[v] === -1 || eje[v] === e) { eje[v] = e; continue; }
+      if (!idx) continue;   // sin índice cada triángulo ya tiene sus vértices
+      const key = v * 3 + e; let nv = dup.get(key);
+      if (nv === undefined) { nv = n + extra.length; extra.push([v, e]); dup.set(key, nv); }
+      ni[3 * t + k] = nv;
+    }
+  }
+  // copiar los vértices duplicados en todos los atributos (y pasar a Float32 los que no lo sean, p. ej. el color normalizado: si no,
+  // mergeGeometries no fusiona geometrías con tipos distintos)
+  if (extra.length || Object.values(geom.attributes).some(at => at.isInterleavedBufferAttribute || !(at.array instanceof Float32Array) || at.normalized)) {
+    for (const [name, at] of Object.entries(geom.attributes)) {
+      const it = at.itemSize, arr = new Float32Array((n + extra.length) * it), get = ["getX", "getY", "getZ", "getW"];
+      for (let i = 0; i < n; i++) for (let c = 0; c < it; c++) arr[i * it + c] = at[get[c]](i);
+      extra.forEach(([v], j) => { for (let c = 0; c < it; c++) arr[(n + j) * it + c] = at[get[c]](v); });
+      geom.setAttribute(name, new THREE.BufferAttribute(arr, it));
+    }
+    if (idx) geom.setIndex(new THREE.BufferAttribute((n + extra.length) > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), 1));
+  }
+  const tot = n + extra.length, uv = new Float32Array(tot * 2);
+  for (let i = 0; i < tot; i++) {
+    const o = i < n ? i : extra[i - n][0], e = i < n ? (eje[i] < 0 ? 1 : eje[i]) : extra[i - n][1];
+    const x = W[3 * o], y = W[3 * o + 1], z = W[3 * o + 2];
+    const u = e === 1 ? x : (e === 0 ? z : x), v = e === 1 ? z : y;
     uv[2 * i] = u / scale; uv[2 * i + 1] = v / scale;
   }
   geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
@@ -896,11 +933,29 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyN" && SON.silenciar) { SON.__mudo = !SON.__mudo; SON.silenciar(SON.__mudo); ui.hint(SON.__mudo ? "Sonido silenciado (N para volver a oír)" : "", SON.__mudo); if (!SON.__mudo) ui.hint("", false); }
   if (e.code === "KeyM") { if (ui.open) return; ui.mapOpen ? ui.closeMap() : (controls.unlock(), ui.openMap(player.level)); }
   if (e.code === "KeyE" && !ui.open && !ui.mapOpen) interact();
+  if (e.code === "KeyR" && !e.repeat) volverAlCamino();
   if (e.code === "KeyP" && e.shiftKey && running) { const P = player.pos; ui.hint(`Posición: x ${P.x.toFixed(1)} · y ${(P.y - player.eye).toFixed(1)} · z ${P.z.toFixed(1)} (${player.level})`, true); setTimeout(() => ui.hint("", false), 8000); }
 });
 
 // (30-nov) zona caminable del exterior: los campos cercados por los muros de piedra seca (exterior.py, build_fields: x = 190 con dos
 // cancelas cerradas, z = −150 y z = 200). Al oeste manda el borde del precipicio.
+// (3-dic, noche) si el jugador se queda atascado (en una repisa, entre rocas…), R lo devuelve al comienzo de la estación; si empuja
+// 3,5 s sin moverse más de 1,2 m, un aviso se lo recuerda (y el mapa, M, también lleva a cualquier estación).
+function volverAlCamino() {
+  if (!running || ui.open || ui.mapOpen) return;
+  ui.fade("Vuelves al comienzo de esta estación.", 1100).then(() => { teleport(player.level); ui.unfade(); });
+}
+const atasco = { t: 0, x: 0, z: 0, aviso: -1e9 };
+function vigilarAtasco(dt, pulsa) {
+  if (!pulsa || ui.open || ui.mapOpen) { atasco.t = 0; return; }
+  if (atasco.t === 0) { atasco.x = player.pos.x; atasco.z = player.pos.z; }
+  atasco.t += dt;
+  if (Math.hypot(player.pos.x - atasco.x, player.pos.z - atasco.z) > 1.2) { atasco.t = 0; return; }
+  if (atasco.t > 3.5 && performance.now() - atasco.aviso > 20000) {
+    atasco.aviso = performance.now();
+    ui.hint("¿Atascado? Pulsa R para volver al comienzo de esta estación (o elige otra en el mapa, M).", true); setTimeout(() => ui.hint("", false), 9000);
+  }
+}
 function dentroDelMundo(x, z) { return x < 188.6 && z > -148.6 && z < 198.6; }
 let _avisoLimite = 0;
 function avisoLimite() {
@@ -1062,6 +1117,7 @@ function tick() {
       if (!dentroDelMundo(player.pos.x, player.pos.z)) { const dx = 70 - player.pos.x, dz = 0 - player.pos.z, d = Math.hypot(dx, dz) || 1; player.pos.x += dx / d * 0.6; player.pos.z += dz / d * 0.6; }
       avisoLimite();
     }
+    vigilarAtasco(dt, move.lengthSq() > 0);
     // suelo
     // peldaño medido desde el suelo en que se apoya (player.gnd), no desde los pies suavizados: subiendo deprisa los pies van hasta 0,3 m por
     // detrás; en interiores, como mucho 0,42 m (un banco, el asiento de una ventana o un sofá ya no se suben andando: la cámara subía 0,5–0,63 m)
