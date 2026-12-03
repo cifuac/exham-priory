@@ -6,7 +6,8 @@
   "^cepo_\\d+$",
   "^chimenea_(campana|dintel|escudo|fondo|hogar|jamba|mensula|fuego)",
   "^moril_",
-  "^tronco_\\d"
+  "^tronco_\\d",
+  "^(bajada_sotano_1_|caja_bajada_1_techo$)"
  ],
  "collide": true,
  "dropBaseLightsIn": [
@@ -252,6 +253,17 @@
    "color": "#e8dcc8",
    "intensity": 0.9,
    "dist": 7
+  },
+  {
+   "pos": [
+    0.95,
+    2.3,
+    13.5
+   ],
+   "color": "#ffa050",
+   "intensity": 7.0,
+   "dist": 6.5,
+   "flicker": 0.45
   }
  ]
 }

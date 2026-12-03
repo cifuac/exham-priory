@@ -15,6 +15,7 @@ const PINT = await import("./pinturas.js").catch(e => { if (!/Failed to fetch|40
 const SON = await import("./sonido.js").catch(e => { if (!/Failed to fetch|404|Importing a module script failed/i.test(String(e))) console.warn("sonido.js", e); return {}; }); // ambiente sonoro (SoundCraft); replacesAudio = true sustituye al sintetizado
 const CRIAT = await import("./criaturas.js").catch(e => { if (!/Failed to fetch|404|Importing a module script failed/i.test(String(e))) console.warn("criaturas.js", e); return {}; });
 const GRAJ = await import("./grajos.js").catch(e => { console.warn("grajos.js", e); return {}; }); // (29-nov) la bandada de grajos en vuelo
+const LIBR = await import("./libreros.js").catch(e => { console.warn("libreros.js", e); return {}; }); // (3-dic) libreros de Meshy del estudio
 const VEGE = await import("./vegetacion.js").catch(e => { console.warn("vegetacion.js", e); return {}; }); // (3-dic) árboles, setos y matas de Meshy con colisión
 // Texturas pintadas (manifiesto) y zonas detalladas (GLB por zona que sustituyen piezas del GLB base)
 const PAINTED = await fetch("assets/textures/painted/manifest.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -42,7 +43,7 @@ const app = document.getElementById("app");
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
-renderer.shadowMap.enabled = false;
+renderer.shadowMap.enabled = false; renderer.localClippingEnabled = true;
 app.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.08, 900);
@@ -96,6 +97,12 @@ const FONDO_COPLANAR = {
   cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1, caliza: 1, tela: 1, papel: -1, peltre: -1, alfombra_estancia: -1 },
   caverna_hanwell: { tierra: 2, piedra_gruta_osc: 1 }, // (29-nov) en la boca (z 131,7–133,6) el suelo de tierra de la caverna coincide con el de huesos de la gruta: mancha negra
 };
+// (3-dic) el terreno del exterior pasa a y = -0,55 bajo la estancia y tapaba los peldaños del sótano (estancia.py: caja de la escalera
+// x ±1,27, z 12,12–14,4): se recorta solo dentro de esa caja (queda bajo la casa, desde fuera no se ve). clipIntersection: se descarta lo
+// que queda dentro de los seis planos a la vez
+const cajaRecorte = (x0, x1, y0, y1, z0, z1) => [[-1, 0, 0, x0], [1, 0, 0, -x1], [0, -1, 0, y0], [0, 1, 0, -y1], [0, 0, -1, z0], [0, 0, 1, -z1]]
+  .map(([a, b, c, k]) => new THREE.Plane(new THREE.Vector3(a, b, c), k));
+const RECORTE = { exterior: cajaRecorte(-1.27, 1.27, -3.2, -0.02, 12.12, 14.56) };
 function fondoCoplanar(m, zona, nombre, capa) {
   // los derrames (el forro de los vanos de ventanas y puertas) van siempre delante del muro que atraviesan: van en su propia malla
   const k = capa === "derrame" ? -1 : FONDO_COPLANAR[zona] && FONDO_COPLANAR[zona][nombre]; if (!k) return;
@@ -284,7 +291,7 @@ for (const z of ZONES) {
       const hasColor = !!geo.attributes.color; const t = MAT_TEX[mname]; boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3, mname.startsWith("tapiz"), new THREE.Box3().setFromBufferAttribute(geo.attributes.position));
       const capa = /derrame/i.test(o.name) ? "derrame" : ""; const key = mname + (hasColor ? "|vc" : "") + (capa ? "|" + capa : ""); (merged[key] ||= { name: mname, capa, color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc: hasColor, geoms: [] }).geoms.push(geo);
     });
-    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); if (!mg) continue; const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; fondoCoplanar(m, z.id, gr.name, gr.capa); const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
+    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); if (!mg) continue; const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; fondoCoplanar(m, z.id, gr.name, gr.capa); if (RECORTE[z.id]) { m.clippingPlanes = RECORTE[z.id]; m.clipIntersection = true; } const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
     world.add(grp); z._grp = grp;
     // (2.ª pasada) el perchero del rincón SE (estancia.py: poste en (17,05; 2,05), brazos y sombrero hasta 0,24 m del poste a 1,66 m): un
     // cilindro invisible de 0,26 m (de 0,6 a 1,8 m) no deja meterse bajo los brazos (allí el jugador se agachaba a 1,51–1,58 m y se quedaba así)
@@ -915,7 +922,7 @@ function teleport(lv) { const s = SPAWNS[lv]; if (!s) return; if (/^L[5-7]$/.tes
 // hace de paso: al empujarla se funde a negro y se aparece al pie de la escalera, dentro de la cripta, junto a la puerta este; desde esa
 // puerta, andando hacia el este, se vuelve al vestíbulo. (tools/qa/qa_lib.js añade estos pasos a la rejilla del recorrido)
 const PORTALES = [
-  { id: "sotano_baja", de: "L1", caja: [-1.0, 1.0, 11.2, 12.0, -0.6, 0.6], dir: [0, 1], a: "L4", pos: [-9.4, -12.06 + EYE_STAND, 17.0], yaw: Math.PI / 2, texto: "Abres la puerta del sótano y bajas a oscuras por la escalera de piedra…" },
+  { id: "sotano_baja", de: "L1", caja: [-0.9, 0.9, 12.95, 13.4, -0.6, 0.6], dir: [0, 1], a: "L4", pos: [-9.4, -12.06 + EYE_STAND, 17.0], yaw: Math.PI / 2, texto: "Bajas a oscuras por la escalera de piedra del sótano…" },
   { id: "sotano_sube", de: "L4", caja: [-9.05, -6.0, 15.95, 18.05, -12.4, -9.0], dir: [1, 0], a: "L1", pos: [0, EYE_STAND, 10.2], yaw: 0, texto: "Subes por la escalera del sótano hasta el vestíbulo…" }];
 let portalT = -9;
 function placeAt(pos, yaw) { player.pos.set(pos[0], pos[1], pos[2]); player.fallSpeed = 0; player.eye = EYE_STAND; player.gnd = undefined; player._fPrev = undefined; player.vyF = 0; player.kEsc = 1; camY = player.pos.y; camera.rotation.set(0, yaw, 0, "YXZ"); camera.position.copy(player.pos); }
@@ -998,6 +1005,7 @@ if (LOOK.init) { try { await LOOK.init(LOOK_CTX); } catch (e) { console.warn("lo
 if (PINT.init) { try { await PINT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, loadGLB, texLoader }); } catch (e) { console.warn("pinturas.init", e); } }
 if (CRIAT.init) { try { await CRIAT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, loadGLB, texLoader, cat, ui }); } catch (e) { console.warn("criaturas.init", e); } }
 if (GRAJ.init) { try { await GRAJ.init({ ...LOOK_CTX }); } catch (e) { console.warn("grajos.init", e); } }
+if (LIBR.init) { try { await LIBR.init({ ...LOOK_CTX, LOOK, loadGLB }); } catch (e) { console.warn("libreros.init", e); } }
 if (VEGE.init) { try { status("Plantando setos y árboles…"); await VEGE.init({ ...LOOK_CTX, LOOK, loadGLB }); } catch (e) { console.warn("vegetacion.init", e); } }
 
 // altar (interacción E en L07)

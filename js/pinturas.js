@@ -96,18 +96,9 @@ function estudio() {
   const t = tex("estanteria_tira.jpg", { repeat: true });
   const m = mat("estanteria", t);
   const PX_ROW = 208, PX_W = 1122;   // filas de la tira original (px) y ancho útil
-  const B = [
-    // [eje del plano, coord. del plano, normal, centro horiz., ancho, y0, y1, yb0, paso, desfase u]
-    // (29-nov) la librería del muro sur se quitó (estudio_mob.py): sin su tira de lomos
-    ["x", -6.665, [-1, 0, 0], 2.38, 1.90, 7.62, 10.15, 8.03, 0.40, 0.21], // antesala, librería doble (izq.)
-    ["x", -6.665, [-1, 0, 0], 4.32, 1.90, 7.62, 10.15, 8.03, 0.40, 0.55], // antesala, librería doble (dcha.)
-    ["x", -6.66, [-1, 0, 0], -4.61, 1.08, 7.62, 10.15, 8.03, 0.40, 0.33],
-    ["x", -6.66, [-1, 0, 0], -3.48, 1.10, 7.62, 10.15, 8.03, 0.40, 0.71],
-    ["z", -5.218, [0, 0, 1], -16.47, 0.40, 7.62, 10.08, 8.01, 0.388, 0.62], // rincón noroeste: muro norte
-    ["z", -5.218, [0, 0, 1], -15.85, 0.76, 7.62, 10.08, 8.01, 0.388, 0.12],
-    ["x", -16.669, [1, 0, 0], -4.70, 0.86, 7.62, 10.08, 8.01, 0.388, 0.40], // rincón noroeste: muro oeste
-    ["x", -16.669, [1, 0, 0], -3.79, 0.88, 7.62, 10.08, 8.01, 0.388, 0.02],
-  ];
+  // (3-dic) sin tiras: las librerías del estudio son ahora modelos de Meshy con su textura (js/libreros.js) y las de la antesala se
+  // quitaron a pedido del usuario; las tiras pintadas se veían como imágenes recortadas
+  const B = [];
   for (const [ax, p, n, c, w, y0, y1, yb0, paso, du] of B) {
     const h = y1 - y0, geo = new THREE.PlaneGeometry(w, h, 1, 1); const uv = geo.attributes.uv, pos = geo.attributes.position;
     const uPerM = (PX_ROW / paso) / PX_W;
