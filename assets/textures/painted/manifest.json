@@ -545,6 +545,33 @@
    "scale": 3.0,
    "anti": "hex",
    "prompt": "Gemini (v57): seamless tileable top-down photograph of an earthen burial mound in a damp cave: dark moss and pale lichen over compacted earth, bare soil patches, small stones"
+  },
+  "suelo_caverna": {
+   "file": "g_suelo_gruta.jpg",
+   "normal": "g_suelo_gruta_n.png",
+   "normalScale": 0.6,
+   "scale": 4.0,
+   "anti": "hex",
+   "tint": "#c4bfb3",
+   "prompt": "v58: la tierra de cueva de Gemini de la gruta (g_suelo_gruta.jpg), más fría y oscura, para el suelo pisable de la caverna nocturna"
+  },
+  "piedra_caverna": {
+   "file": "g_roca_caverna.jpg",
+   "normal": "g_roca_caverna_n.png",
+   "normalScale": 0.8,
+   "scale": 5.0,
+   "anti": "hex",
+   "tint": "#b3b0a6",
+   "prompt": "v58: Gemini, pared de roca caliza de caverna húmeda con estratos, grietas y coladas de calcita (fuente blender/criaturas/gemini_roca_caverna.png); des-iluminada, desaturada al 55 % y hecha sin costuras"
+  },
+  "piedra_caverna_osc": {
+   "file": "g_roca_caverna.jpg",
+   "normal": "g_roca_caverna_n.png",
+   "normalScale": 0.8,
+   "scale": 5.0,
+   "anti": "hex",
+   "tint": "#77746c",
+   "prompt": "v58: la misma roca de caverna, más oscura (puentes naturales, escollos y rocas en sombra)"
   }
  },
  "_nota": "Texturas pintadas por nombre de material de Blender (main.js quita el sufijo .00N). file/normal relativas a esta carpeta; scale = metros por repetición (proyección de caja en mundo); tint multiplica; anti = anti-repetición en js/look.js (\"low\": manchas grandes descorrelacionadas; \"hex\": muestreo estocástico hexagonal; antiScale = celdas por tesela). g_*.jpg: pintadas por Gemini (assets/gemini_ag), cosidas con _fuente/coser.py (corte de costura mínima) o tomadas de gemini_ag/listas; normales g_*_n.png (OpenGL, +Y arriba). Inventario de materiales: INVENTARIO.md. risco_caliza/_sombra: no son nombres de GLB; look.js (swapRock) las pone en las mallas zone_exterior_caliza(_sombra), que son el macizo del acantilado."

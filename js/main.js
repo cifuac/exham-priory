@@ -17,6 +17,7 @@ const CRIAT = await import("./criaturas.js").catch(e => { if (!/Failed to fetch|
 const GRAJ = await import("./grajos.js").catch(e => { console.warn("grajos.js", e); return {}; }); // (29-nov) la bandada de grajos en vuelo
 const LIBR = await import("./libreros.js").catch(e => { console.warn("libreros.js", e); return {}; }); // (3-dic) libreros de Meshy del estudio
 const VEGE = await import("./vegetacion.js").catch(e => { console.warn("vegetacion.js", e); return {}; }); // (3-dic) árboles, setos y matas de Meshy con colisión
+const AGUA = await import("./agua.js").catch(e => { console.warn("agua.js", e); return {}; }); // (v58) agua negra de la caverna con reflejo real
 // Texturas pintadas (manifiesto) y zonas detalladas (GLB por zona que sustituyen piezas del GLB base)
 const PAINTED = await fetch("assets/textures/painted/manifest.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
 // zones.json = { "zones": ["exterior", ...] }; cada zona vive en assets/zones/<id>.json (la escribe su propio agente)
@@ -88,6 +89,7 @@ function paintedNormal(name) { const v = PMAT[name]; if (!v || !v.normal) return
 // (29-nov) titileo de caras coplanares (tools/qa/coplanares.py): donde dos materiales distintos ocupan el mismo plano, el de «fondo»
 // (mortero, tierra, núcleo del muro, sillar base de la fachada…) se aparta un poco en profundidad y la pieza de delante gana siempre.
 // Nivel > 0 lo empuja hacia atrás (más nivel, más atrás); < 0 lo adelanta (los marcos de roble sobre muros y paneles).
+const CAVERNA_MAT = { piedra_gruta: "piedra_caverna", piedra_gruta_osc: "piedra_caverna_osc", tierra: "suelo_caverna" };
 const FONDO_COPLANAR = {
   exterior: { ext_sillar: 1, hierba: 1, ext_labra: -1 }, // (3-dic) la labra del portal (jambas, basas) delante del zócalo y del enlosado
   // (3-dic, noche) estudio y torre habían quedado DENTRO del comentario de la línea anterior (edición del 3-dic): sus fondos dejaron de
@@ -95,7 +97,7 @@ const FONDO_COPLANAR = {
   estudio: { est_mamposteria: 2, est_tarima: 1 },
   torre: { mortero: 2, caliza: 1, labra_torre: -1 }, // labra_torre: las dovelas de puerta y ventana, delante del sillar
   cripta: { tierra: 1 }, ruinas: { tierra: 1, cal: 1, piedra_vieja: 1 }, gruta: { piedra_vieja: 1 }, estancia: { roble_marcos: -1, caliza: 1, tela: 1, papel: -1, peltre: -1, alfombra_estancia: -1 },
-  caverna_hanwell: { tierra: 2, piedra_gruta_osc: 1 }, // (29-nov) en la boca (z 131,7–133,6) el suelo de tierra de la caverna coincide con el de huesos de la gruta: mancha negra
+  caverna_hanwell: { tierra: 2, piedra_gruta_osc: 1, suelo_caverna: 2, piedra_caverna_osc: 1 }, // (29-nov) en la boca (z 131,7–133,6) el suelo de tierra de la caverna coincide con el de huesos de la gruta: mancha negra
 };
 // (3-dic) el terreno del exterior pasa a y = -0,55 bajo la estancia y tapaba los peldaños del sótano (estancia.py: caja de la escalera
 // x ±1,27, z 12,12–14,4): se recorta solo dentro de esa caja (queda bajo la casa, desde fuera no se ve). clipIntersection: se descarta lo
@@ -274,12 +276,19 @@ for (const z of ZONES) {
     const grp = new THREE.Group(); grp.name = "zone_" + z.id; const colG = [], camG = []; const merged = {};
     g.scene.traverse(o => {
       if (!o.isMesh) return;
-      const src = o.material || {}; const mname = (src.name || "default").replace(/\.\d+$/, "");
+      const src = o.material || {}; let mname = (src.name || "default").replace(/\.\d+$/, "");
+      // (v58) la caverna nocturna tiene roca y suelo propios (texturas realistas del manifiesto); la gruta conserva los suyos
+      if (z.id === "caverna_hanwell" && CAVERNA_MAT[mname] && PMAT[CAVERNA_MAT[mname]]) { mname = CAVERNA_MAT[mname];
+ }
       if (/telara/i.test(o.name) || /telara/i.test(mname)) return; // sin telarañas (el usuario las quitó: se leían como rejillas rotas)
       const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+      // (v58) el barro de la caverna («tierra») traía un color por vértice de 0,11: con la tierra fotográfica salía en manchas negras; queda solo algo más húmedo
+      if (z.id === "caverna_hanwell" && mname === "suelo_caverna" && geo.attributes.color) { const cc = geo.attributes.color; for (let i = 0; i < cc.count; i++) cc.setXYZ(i, 0.55 + 0.45 * cc.getX(i), 0.55 + 0.45 * cc.getY(i), 0.55 + 0.45 * cc.getZ(i)); cc.needsUpdate = true; }
       const nocol = /nocol|vidrio|hiedra|musgo_|telaran|haz_|luz_|decal/i.test(o.name) || /vidrio|haz|decal/.test(mname);
       if (!nocol && z.collide !== false) { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); colG.push(c); }
       else if (z.collide !== false && /nocol/i.test(o.name) && !/haz|luz_|decal|vidrio|llama|fuego|brasa|telara|agua|abismo|velo|mortero|hollin|ceniza|carbon|manchas|bovedas|arcos|fondo_ventana|grajos/i.test(o.name + "|" + mname)) { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); camG.push(c); } // solo aparta la cámara (libros, flecos, papeles…)
+      // (v58) agua negra de la caverna: espejo plano con oleaje espeso (js/agua.js) en vez del plano con vetas estiradas
+      if (z.id === "caverna_hanwell" && /^agua_negra/.test(o.name) && AGUA.crearAguaNegra) { try { grp.add(AGUA.crearAguaNegra(geo, renderer)); return; } catch (e) { console.warn("agua", e); } }
       let mat;
       if (DYNAMIC.test(o.name)) { mat = src.map ? null : toonMaterial(mname, src.color ? src.color.clone() : new THREE.Color(0x888888)); }
       if (src.map && !PMAT[mname]) { // material propio con textura UV (pintada para esta zona)
@@ -297,7 +306,7 @@ for (const z of ZONES) {
       if (!geo.attributes.normal) geo.computeVertexNormals();
       // (29-nov) boca de la caverna: la tierra y las losas de roca de caverna_hanwell asomaban por encima del suelo de huesos de la gruta
       // al norte de la boca (z < 136) como un «relieve negro». Ahí se hunden 0,3 m (solo lo que se dibuja: la colisión no cambia).
-      if (z.id === "caverna_hanwell" && /^(tierra|piedra_gruta|piedra_gruta_osc)$/.test(mname)) {
+      if (z.id === "caverna_hanwell" && /^(tierra|piedra_gruta|piedra_gruta_osc|suelo_caverna|piedra_caverna|piedra_caverna_osc)$/.test(mname)) {
         const pa = geo.attributes.position;
         for (let i = 0; i < pa.count; i++) { const zz = pa.getZ(i), yy = pa.getY(i);
           if (zz < 136 && yy < -40.6 && pa.getX(i) > 12 && pa.getX(i) < 52) pa.setY(i, yy - 0.3 * Math.min(1, (136 - zz) / 1.6)); }
@@ -308,6 +317,28 @@ for (const z of ZONES) {
       if (z.id === "gruta" && o.name === "megalitos_g" && geo.attributes.color) { const ca = geo.attributes.color;   // mismo tipo que el resto (si no, no se fusiona)
         for (let i = 0; i < ca.count; i++) ca.setXYZ(i, Math.min(1, ca.getX(i) * 1.8), Math.min(1, ca.getY(i) * 1.8), Math.min(1, ca.getZ(i) * 1.8));
         ca.needsUpdate = true; }
+      // (v58) caverna: en el casco, las caras que miran hacia arriba (el suelo que se pisa) dejan la roca de vetas horizontales (de cerca
+      // parecía madera) y llevan la tierra de cueva fotográfica (suelo_caverna, la de la gruta más fría y oscura); paredes y techo, roca
+      if (z.id === "caverna_hanwell" && /^caverna_casco/.test(o.name) && PMAT.suelo_caverna && /^(piedra_gruta|piedra_caverna)$/.test(mname)) {
+        const ng = geo.index ? geo.toNonIndexed() : geo, pa = ng.attributes.position, na = ng.attributes.normal, up = [], rest = [];
+        for (let i = 0; i + 2 < pa.count; i += 3) (na.getY(i) + na.getY(i + 1) + na.getY(i + 2) > 3 * 0.6 ? up : rest).push(i);
+        const pick = (ids) => { const g2 = new THREE.BufferGeometry();
+          for (const [k, a] of Object.entries(ng.attributes)) { const n = a.itemSize, a2 = new THREE.BufferAttribute(new (a.array.constructor)(ids.length * 3 * n), n, a.normalized); let j = 0;
+            for (const i of ids) for (let v = 0; v < 3; v++, j++) { a2.setX(j, a.getX(i + v)); if (n > 1) a2.setY(j, a.getY(i + v)); if (n > 2) a2.setZ(j, a.getZ(i + v)); if (n > 3) a2.setW(j, a.getW(i + v)); }
+            g2.setAttribute(k, a2); }
+          return g2; };
+        // el suelo pierde el color por vértice del casco (lo ensombrecía hasta el negro y la trama de sombra lo cubría de redes) y lleva
+        // normales suavizadas entre sus triángulos (las aristas de cada faceta salían como líneas de tinta, una malla de alambre)
+        const suave = (g2) => { g2.deleteAttribute("color"); const p2 = g2.attributes.position, n2 = g2.attributes.normal, acc = new Map(), kk = (i) => Math.round(p2.getX(i) * 20) + "," + Math.round(p2.getY(i) * 20) + "," + Math.round(p2.getZ(i) * 20);
+          const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+          for (let i = 0; i < p2.count; i += 3) { A.fromBufferAttribute(p2, i); B.fromBufferAttribute(p2, i + 1); C.fromBufferAttribute(p2, i + 2); const f = B.sub(A).cross(C.sub(A)); if (f.y < 0) f.negate();
+            for (let v = 0; v < 3; v++) { const k = kk(i + v), e = acc.get(k); if (e) e.add(f); else acc.set(k, f.clone()); } }
+          for (let i = 0; i < p2.count; i++) { const e = acc.get(kk(i)).clone().normalize(); n2.setXYZ(i, e.x, e.y, e.z); } n2.needsUpdate = true; return g2; };
+        for (const [ids, nm] of [[rest, mname], [up, "suelo_caverna"]]) { if (!ids.length) continue; const g2 = nm === "suelo_caverna" ? suave(pick(ids)) : pick(ids), t2 = MAT_TEX[nm], vc = !!g2.attributes.color;
+          boxMapUV(g2, new THREE.Matrix4(), t2 ? (t2[1] || 3) : 3, false, new THREE.Box3().setFromBufferAttribute(g2.attributes.position));
+          (merged[nm + (vc ? "|vc" : "") + "|casco"] ||= { name: nm, capa: "", color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc, geoms: [] }).geoms.push(g2); }
+        return;
+      }
       const hasColor = !!geo.attributes.color; const t = MAT_TEX[mname]; boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3, mname.startsWith("tapiz"), new THREE.Box3().setFromBufferAttribute(geo.attributes.position));
       const capa = /derrame/i.test(o.name) ? "derrame" : ""; const key = mname + (hasColor ? "|vc" : "") + (capa ? "|" + capa : ""); (merged[key] ||= { name: mname, capa, color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc: hasColor, geoms: [] }).geoms.push(geo);
     });
