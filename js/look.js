@@ -226,7 +226,7 @@ ${isLeadedGlass ? `{ if (lkGlassAA > 0.5) {
 // grade: colores de sombra / oscuro / medio / claro / luz (sRGB) medidos por percentiles de luminancia en la lámina
 const C = (h) => new THREE.Color(h);
 const BASE = { exp: [0.2, 2.8], expBias: 1.1, black: 0.0, white: 1.0, gamma: 1.0, contrast: 1.25, gradeAmt: 0.85, localSat: 0.5, sat: 1.0, wb: 1.0,
-  amb: 0.05, sun: [0, "#ffffff"], lightMul: 3.0, zoneMul: 1.5, lantern: 0, ao: [1.0, 1.35], hatch: [0.32, 0.6], ink: 0.92, wash: [0.3, 0.75], glow: 0.9, vign: 0.6, vtop: 0.22, lineFar: 220, sky: null, beams: 0 };
+  amb: 0.05, sun: [0, "#ffffff"], lightMul: 3.0, zoneMul: 1.5, lantern: 0, ao: [1.0, 1.35], hatch: [0.32, 0.6], ink: 0.92, wash: [0.3, 0.75], glow: 0.9, vign: 0.6, vtop: 0.22, lineFar: 220, sky: null, beams: 0, crease: 0.85, water: null };
 const PRESETS = {
   L0: { ill: "01_exterior", grade: ["#302b21", "#49463b", "#66604f", "#857c65", "#a6997e"], key: 0.38, contrast: 1.15, exp: [0.45, 2.4], localSat: 0.42, wb: 0.45,
         fog: ["#8f8a72", 0.0032], lineFar: 480, hemi: [1.25, "#c4bea6", "#5a563c"], amb: 0.12, sun: [1.15, "#ffdcaa"], lightMul: 1.0, ao: [0.85, 1.0], hatch: [0.32, 0.5], wash: [0.3, 0.8], glow: 0.6, vign: 0.5, vtop: 0.0, sky: ["#2f2f2c", "#62604f", "#b89c66"] },
@@ -248,7 +248,8 @@ const PRESETS = {
   // fundían en un pardo uniforme, y el puente, con más niebla que el telón del fondo, salía MÁS claro que lo de detrás). Ahora el fondo
   // es una bruma gris verdosa y el puente se recorta oscuro contra ella, como en la lámina 10.
   L7: { ill: "10_caverna", grade: ["#14130d", "#1b1a14", "#2d2d28", "#4e4d45", "#918977"], key: 0.2, contrast: 1.3, exp: [0.2, 5.0], gamma: 1.0, sat: 0.85, localSat: 0.45,
-        fog: ["#23241a", 0.022], hemi: [0.09, "#7c7e78", "#141310"], amb: 0.03, lightMul: 2.4, lantern: 2.8, ao: [1.0, 1.35], hatch: [0.3, 0.6], ink: 0.95, glow: 1.1, vign: 0.85 },
+        fog: ["#23241a", 0.022], hemi: [0.09, "#7c7e78", "#141310"], amb: 0.03, lightMul: 2.4, lantern: 2.8, ao: [1.0, 1.35], hatch: [0.3, 0.6], ink: 0.95, glow: 1.1, vign: 0.85,
+        crease: 0.4, water: [-43.45, 7.0, 47.0, 152.0, 204.5] }, // (v59) pliegues a 0,4: las facetas del suelo y de la roca ya no se entintan en red; el mar negro sin rayado
   L8: { ill: "11_hanwell", grade: ["#2e2b21", "#4f4c41", "#797669", "#aea99a", "#cecabc"], key: 0.46, contrast: 1.2, localSat: 0.35, sat: 0.75,
         fog: ["#c9c5b6", 0.02], hemi: [0.45, "#e6e4dc", "#6a6458"], amb: 0.1, lightMul: 2.4, ao: [1.0, 1.4], hatch: [0.42, 0.6], glow: 0.6, vign: 0.6, vtop: 0.1 },
 };
@@ -542,12 +543,13 @@ export async function init(ctx) {
 function snapshot(p) {
   return { keyLin: p.keyLin, key: p.key, expMin: p.exp[0], expMax: p.exp[1], expBias: p.expBias, black: p.black, white: p.white, gamma: p.gamma, contrast: p.contrast, gradeAmt: p.gradeAmt, localSat: p.localSat, sat: p.sat, wb: p.wb,
     nodes: p.nodes.map(n => ({ l: n.l, h: n.h.clone() })), fogC: C(p.fog[0]), fogD: p.fog[1], hemiI: p.hemi[0], hemiS: C(p.hemi[1]), hemiG: C(p.hemi[2]), amb: p.amb,
-    sunI: p.sun[0], sunC: C(p.sun[1]), lantern: p.lantern, aoAmt: p.ao[0], aoStr: p.ao[1], hatchStart: p.hatch[0], hatchAmt: p.hatch[1], ink: p.ink, washN: p.wash[0], washF: p.wash[1], glow: p.glow, vign: p.vign, vtop: p.vtop ?? 0, lineFar: p.lineFar,
+    sunI: p.sun[0], sunC: C(p.sun[1]), lantern: p.lantern, aoAmt: p.ao[0], aoStr: p.ao[1], hatchStart: p.hatch[0], hatchAmt: p.hatch[1], ink: p.ink, washN: p.wash[0], washF: p.wash[1], glow: p.glow, vign: p.vign, vtop: p.vtop ?? 0, lineFar: p.lineFar, crease: p.crease ?? 0.85, water: p.water || null,
     sky: p.sky ? p.sky.map(C) : null, beams: p.beams || 0 };
 }
 function blend(cur, p, k) {
   const t = snapshot(p);
-  for (const key of ["keyLin", "key", "expMin", "expMax", "expBias", "black", "white", "gamma", "contrast", "gradeAmt", "localSat", "sat", "wb", "fogD", "hemiI", "amb", "sunI", "lantern", "aoAmt", "aoStr", "hatchStart", "hatchAmt", "ink", "washN", "washF", "glow", "vign", "vtop", "lineFar", "beams"]) cur[key] = lerp(cur[key], t[key], k);
+  for (const key of ["keyLin", "key", "expMin", "expMax", "expBias", "black", "white", "gamma", "contrast", "gradeAmt", "localSat", "sat", "wb", "fogD", "hemiI", "amb", "sunI", "lantern", "aoAmt", "aoStr", "hatchStart", "hatchAmt", "ink", "washN", "washF", "glow", "vign", "vtop", "lineFar", "beams", "crease"]) cur[key] = lerp(cur[key], t[key], k);
+  cur.water = t.water;
   for (let i = 0; i < 5; i++) { cur.nodes[i].l = lerp(cur.nodes[i].l, t.nodes[i].l, k); cur.nodes[i].h.lerp(t.nodes[i].h, k); }
   cur.fogC.lerp(t.fogC, k); cur.hemiS.lerp(t.hemiS, k); cur.hemiG.lerp(t.hemiG, k); cur.sunC.lerp(t.sunC, k);
   if (t.sky) { if (!cur.sky) cur.sky = t.sky.map(c => c.clone()); else cur.sky.forEach((c, i) => c.lerp(t.sky[i], k)); }
@@ -583,6 +585,7 @@ export function update(dt, t, lv) {
     for (let i = 0; i < 5; i++) { u.gL.value[i] = c.nodes[i].l; u.gH.value[i].copy(c.nodes[i].h); }
     u.aoAmt.value = c.aoAmt; paint.matAO.uniforms.strength.value = c.aoStr; u.hatchStart.value = c.hatchStart; u.hatchAmt.value = c.hatchAmt; u.inkAmt.value = c.ink;
     u.washNear.value = c.washN; u.washFar.value = c.washF; u.glowAmt.value = c.glow; u.vignAmt.value = c.vign; u.vignTop.value = c.vtop; u.lineFar.value = c.lineFar; u.fogDensity.value = c.fogD;
+    if (u.creaseAmt) u.creaseAmt.value = c.crease ?? 0.85; if (u.waterY) { const w = c.water; u.waterY.value = w ? w[0] : -1e9; if (w) u.waterBox.value.set(w[1], w[2], w[3], w[4]); }
     const nb = c.beams > 0.02 ? S.beams.length : 0; u.nBeams.value = nb;
     for (let i = 0; i < nb; i++) { const b = S.beams[i]; u.bA.value[i].copy(b.A); u.bB.value[i].copy(b.B); u.bP.value[i].set(b.rA, b.rB, b.I * c.beams, 0); u.bC.value[i].set(b.color.r, b.color.g, b.color.b); }
   }

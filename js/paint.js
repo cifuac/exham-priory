@@ -186,6 +186,8 @@ export class PaintPipeline {
       ink: U(new THREE.Color(0.11, 0.085, 0.06)), inkAmt: U(0.9), creaseLo: U(0.5), creaseHi: U(1.2), creaseAmt: U(0.85), texInk: U(0.5), lineW: U(1.0), fogDensity: U(0.01), lineFar: U(220),
       // rayado
       hatchStart: U(0.34), hatchAmt: U(0.6), hatchPeriod: U(5.0), hatchAO: U(0.45),
+      // (v59) agua: plano y = waterY dentro de waterBox (x0, x1, z0, z1); ahí no se raya ni se entinta la textura (look.js lo pone por nivel)
+      waterY: U(-1e9), waterBox: U(new THREE.Vector4(0, 0, 0, 0)),
       // halo, haces
       glowAmt: U(0.7), nBeams: U(0),
       // fuego (llamas marcadas con alfa 0 por look.js): paleta sRGB de las láminas, de brasa a núcleo; halo cálido
@@ -233,7 +235,7 @@ export class PaintPipeline {
       uniform float keyLin, expStrength, expMin, expMax, expBias, wbAmt, contrast, pivot, black, white, gamma, gradeAmt, localSat, sat; uniform vec3 gH[5]; uniform float gL[5]; uniform vec3 paperHi;
       uniform float washNear, washFar, poolAmt, aoAmt; uniform vec3 aoColor;
       uniform vec3 ink; uniform float inkAmt, creaseLo, creaseHi, creaseAmt, texInk, lineW, fogDensity, lineFar;
-      uniform float hatchStart, hatchAmt, hatchPeriod, hatchAO;
+      uniform float hatchStart, hatchAmt, hatchPeriod, hatchAO; uniform float waterY; uniform vec4 waterBox;
       uniform float glowAmt, fireAmt, fireGlowAmt, flameAmt; uniform vec3 fireC[5], fireGlowC, flameC; uniform int nBeams; uniform vec3 bA[6], bB[6], bC[6]; uniform vec4 bP[6];
       uniform float paperAmt, granAmt, vignAmt, vignTop; uniform vec3 paperTint, vignColor; uniform int debug;
       varying vec2 vUv;
@@ -491,7 +493,7 @@ export class PaintPipeline {
       uniform float keyLin, expStrength, expMin, expMax, expBias, wbAmt, contrast, pivot, black, white, gamma, gradeAmt, localSat, sat; uniform vec3 gH[5]; uniform float gL[5]; uniform vec3 paperHi;
       uniform float washNear, washFar, poolAmt, aoAmt; uniform vec3 aoColor;
       uniform vec3 ink; uniform float inkAmt, texInk, fogDensity;
-      uniform float hatchStart, hatchAmt, hatchPeriod, hatchAO;
+      uniform float hatchStart, hatchAmt, hatchPeriod, hatchAO; uniform float waterY; uniform vec4 waterBox;
       uniform float glowAmt, fireAmt, fireGlowAmt, flameAmt; uniform vec3 fireC[5], fireGlowC, flameC; uniform int nBeams;
       uniform float paperAmt, granAmt, vignAmt, vignTop; uniform vec3 paperTint, vignColor; uniform int debug;
       varying vec2 vUv;
@@ -588,7 +590,11 @@ export class PaintPipeline {
         // ---- llamas cercanas: sin tinta encima (leído del canal alfa de rtInk: 0 lecturas extra) ----
         float fireN = sky ? 0.0 : max(fire, inkT.a);
         // ---- tinta de textura ----
-        if (!sky) v = mix(v, ink, tl*texInk);
+        // (v59) agua de la caverna: espejo limpio, sin rayado de pluma ni tinta de textura (solo los contornos de lo que asoma)
+        float wat = 0.0;
+        if (waterY > -1e8 && !sky) wat = (1.0 - smoothstep(0.02, 0.07, abs(Pw.y - waterY))) * smoothstep(0.85, 0.95, Nw.y)
+          * step(waterBox.x, Pw.x) * step(Pw.x, waterBox.y) * step(waterBox.z, Pw.z) * step(Pw.z, waterBox.w);
+        if (!sky) v = mix(v, ink, tl*texInk*(1.0 - wat));
         // ---- rayado de pluma en sombras y rincones (anclado a la superficie) ----
         if (!sky) {
           float shade = smoothstep(hatchStart, hatchStart - 0.2, L);
@@ -609,7 +615,7 @@ export class PaintPipeline {
             // (29-nov) caras que miran hacia abajo (bajo travesaños, dinteles, vigas): sin rayado; vistas desde abajo la rejilla se
             // apretaba en una tira fina y titilaba al moverse. Siguen oscuras por su propia sombra.
             float bajo = 1.0 - smoothstep(-0.55, -0.8, Nw.y);
-            v = mix(v, ink, clamp(h1 + h2*0.85, 0.0, 1.0)*hatchAmt*hfade*sane*bajo*(1.0 - fireN));
+            v = mix(v, ink, clamp(h1 + h2*0.85, 0.0, 1.0)*hatchAmt*hfade*sane*bajo*(1.0 - fireN)*(1.0 - wat));
           }
         }
         // ---- contorno ----

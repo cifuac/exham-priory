@@ -90,6 +90,28 @@ function paintedNormal(name) { const v = PMAT[name]; if (!v || !v.normal) return
 // (mortero, tierra, núcleo del muro, sillar base de la fachada…) se aparta un poco en profundidad y la pieza de delante gana siempre.
 // Nivel > 0 lo empuja hacia atrás (más nivel, más atrás); < 0 lo adelanta (los marcos de roble sobre muros y paneles).
 const CAVERNA_MAT = { piedra_gruta: "piedra_caverna", piedra_gruta_osc: "piedra_caverna_osc", tierra: "suelo_caverna" };
+// (v59) la mancha bajo Norrys era un polígono oscuro de borde duro (se leía como una placa con rayado). Ahora es una mancha húmeda de
+// borde difuso e irregular (textura alfa hecha aquí), sin escribir profundidad: ni contorno de tinta ni placa
+// (v59) orilla mojada: la roca y la tierra se oscurecen en los últimos 0,6 m sobre el mar negro (solo junto al agua, no en la sima seca)
+function mojar(geo, nuevo) { const p = geo.attributes.position; let c = geo.attributes.color;
+  if (!c || nuevo) { c = new THREE.BufferAttribute(new Float32Array(p.count * 3).fill(1), 3); geo.setAttribute("color", c); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (x < 5 || x > 49 || z < 151.5 || z > 206) continue;
+    const t = Math.min(1, Math.max(0, (y + 42.85) / -0.6)), w = 1 - 0.52 * t * t * (3 - 2 * t); c.setXYZ(i, c.getX(i) * w, c.getY(i) * w, c.getZ(i) * w); }
+  c.needsUpdate = true; return geo; }
+function manchaSuave(geo) {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.computeBoundingBox(); const bb = g.boundingBox, p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[2 * i] = (p.getX(i) - bb.min.x) / Math.max(1e-3, bb.max.x - bb.min.x); uv[2 * i + 1] = (p.getZ(i) - bb.min.z) / Math.max(1e-3, bb.max.z - bb.min.z); }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.computeVertexNormals(); if (g.attributes.color) g.deleteAttribute("color");
+  const N = 256, cv = document.createElement("canvas"); cv.width = cv.height = N; const cx = cv.getContext("2d"); let sd = 977; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  cx.fillStyle = "rgba(255,255,255,0)"; cx.fillRect(0, 0, N, N);
+  const blob = (x, y, r, a) => { const gr = cx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.55, `rgba(255,255,255,${a * 0.75})`); gr.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); };
+  blob(N * 0.5, N * 0.5, N * 0.34, 0.85);
+  for (let k = 0; k < 26; k++) { const a = rnd() * 6.2832, d = Math.pow(rnd(), 0.7) * N * 0.3; blob(N * 0.5 + Math.cos(a) * d, N * 0.5 + Math.sin(a) * d * 0.9, N * (0.04 + 0.1 * rnd()), 0.3 + 0.4 * rnd()); }
+  for (let k = 0; k < 40; k++) { const a = rnd() * 6.2832, d = N * (0.28 + 0.14 * rnd()); blob(N * 0.5 + Math.cos(a) * d, N * 0.5 + Math.sin(a) * d, N * (0.008 + 0.02 * rnd()), 0.25 + 0.35 * rnd()); } // salpicaduras
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshLambertMaterial({ color: 0x120a06, map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const mesh = new THREE.Mesh(g, m); mesh.name = "decal_mancha_norrys"; mesh.renderOrder = 2; return mesh;
+}
 const FONDO_COPLANAR = {
   exterior: { ext_sillar: 1, hierba: 1, ext_labra: -1 }, // (3-dic) la labra del portal (jambas, basas) delante del zócalo y del enlosado
   // (3-dic, noche) estudio y torre habían quedado DENTRO del comentario de la línea anterior (edición del 3-dic): sus fondos dejaron de
@@ -283,11 +305,13 @@ for (const z of ZONES) {
       if (/telara/i.test(o.name) || /telara/i.test(mname)) return; // sin telarañas (el usuario las quitó: se leían como rejillas rotas)
       const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
       // (v58) el barro de la caverna («tierra») traía un color por vértice de 0,11: con la tierra fotográfica salía en manchas negras; queda solo algo más húmedo
+      if (z.id === "caverna_hanwell" && /^piedra_caverna/.test(mname) && geo.attributes.color && !/^caverna_casco/.test(o.name)) mojar(geo);
       if (z.id === "caverna_hanwell" && mname === "suelo_caverna" && geo.attributes.color) { const cc = geo.attributes.color; for (let i = 0; i < cc.count; i++) cc.setXYZ(i, 0.55 + 0.45 * cc.getX(i), 0.55 + 0.45 * cc.getY(i), 0.55 + 0.45 * cc.getZ(i)); cc.needsUpdate = true; }
       const nocol = /nocol|vidrio|hiedra|musgo_|telaran|haz_|luz_|decal/i.test(o.name) || /vidrio|haz|decal/.test(mname);
       if (!nocol && z.collide !== false) { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); colG.push(c); }
       else if (z.collide !== false && /nocol/i.test(o.name) && !/haz|luz_|decal|vidrio|llama|fuego|brasa|telara|agua|abismo|velo|mortero|hollin|ceniza|carbon|manchas|bovedas|arcos|fondo_ventana|grajos/i.test(o.name + "|" + mname)) { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); camG.push(c); } // solo aparta la cámara (libros, flecos, papeles…)
       // (v58) agua negra de la caverna: espejo plano con oleaje espeso (js/agua.js) en vez del plano con vetas estiradas
+      if (z.id === "caverna_hanwell" && /^decal_mancha_norrys/.test(o.name)) { grp.add(manchaSuave(geo)); return; }
       if (z.id === "caverna_hanwell" && /^agua_negra/.test(o.name) && AGUA.crearAguaNegra) { try { grp.add(AGUA.crearAguaNegra(geo, renderer)); return; } catch (e) { console.warn("agua", e); } }
       let mat;
       if (DYNAMIC.test(o.name)) { mat = src.map ? null : toonMaterial(mname, src.color ? src.color.clone() : new THREE.Color(0x888888)); }
@@ -329,12 +353,12 @@ for (const z of ZONES) {
           return g2; };
         // el suelo pierde el color por vértice del casco (lo ensombrecía hasta el negro y la trama de sombra lo cubría de redes) y lleva
         // normales suavizadas entre sus triángulos (las aristas de cada faceta salían como líneas de tinta, una malla de alambre)
-        const suave = (g2) => { g2.deleteAttribute("color"); const p2 = g2.attributes.position, n2 = g2.attributes.normal, acc = new Map(), kk = (i) => Math.round(p2.getX(i) * 20) + "," + Math.round(p2.getY(i) * 20) + "," + Math.round(p2.getZ(i) * 20);
+        const suave = (g2) => { g2.deleteAttribute("color"); mojar(g2, true); const p2 = g2.attributes.position, n2 = g2.attributes.normal, acc = new Map(), kk = (i) => Math.round(p2.getX(i) * 20) + "," + Math.round(p2.getY(i) * 20) + "," + Math.round(p2.getZ(i) * 20);
           const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
           for (let i = 0; i < p2.count; i += 3) { A.fromBufferAttribute(p2, i); B.fromBufferAttribute(p2, i + 1); C.fromBufferAttribute(p2, i + 2); const f = B.sub(A).cross(C.sub(A)); if (f.y < 0) f.negate();
             for (let v = 0; v < 3; v++) { const k = kk(i + v), e = acc.get(k); if (e) e.add(f); else acc.set(k, f.clone()); } }
           for (let i = 0; i < p2.count; i++) { const e = acc.get(kk(i)).clone().normalize(); n2.setXYZ(i, e.x, e.y, e.z); } n2.needsUpdate = true; return g2; };
-        for (const [ids, nm] of [[rest, mname], [up, "suelo_caverna"]]) { if (!ids.length) continue; const g2 = nm === "suelo_caverna" ? suave(pick(ids)) : pick(ids), t2 = MAT_TEX[nm], vc = !!g2.attributes.color;
+        for (const [ids, nm] of [[rest, mname], [up, "suelo_caverna"]]) { if (!ids.length) continue; const g1 = pick(ids), g2 = nm === "suelo_caverna" ? suave(g1) : (g1.attributes.color ? mojar(g1) : g1), t2 = MAT_TEX[nm], vc = !!g2.attributes.color;
           boxMapUV(g2, new THREE.Matrix4(), t2 ? (t2[1] || 3) : 3, false, new THREE.Box3().setFromBufferAttribute(g2.attributes.position));
           (merged[nm + (vc ? "|vc" : "") + "|casco"] ||= { name: nm, capa: "", color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc, geoms: [] }).geoms.push(g2); }
         return;
