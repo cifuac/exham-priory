@@ -503,7 +503,11 @@ async function buildBonesV2(ctx) {
             const vps = H2_MIRADORES[rname];
             if (vps && rnd() < 0.8) { let bd = 1e9, bx = 0, bz = 0;
               for (const v of vps) { const dd = (v[0] - pos.x) ** 2 + (v[1] - pos.z) ** 2; if (dd < bd) { bd = dd; bx = v[0]; bz = v[1]; } }
-              if (bd < 28 * 28) { yaw = Math.atan2(bx - pos.x, bz - pos.z) + (rnd() - 0.5) * 1.1; pitch = 0.75 + rnd() * 0.4; } } // (v55: antes 0,35–0,8: de lado, desde casi cualquier otro sitio se veía la nuca, un huevo liso; más tumbados, las cuencas se ven también de lado y de espaldas)
+              if (bd < 28 * 28) { yaw = Math.atan2(bx - pos.x, bz - pos.z) + (rnd() - 0.5) * 1.1; pitch = 0.75 + rnd() * 0.4; } }
+            // (v62) en los peldaños los cráneos se ven desde arriba (bajando) y desde el pie (al volverse hacia la escalera): de cara a un
+            // mirador de los peldaños, desde el pie se veía la nuca, un bulto liso como un pan. Casi boca arriba (66–77°) e inclinados
+            // hacia el pie de la escalera: desde arriba se ve la cara y desde abajo también, de sesgo; la nuca no da a ninguno de los dos
+            if (rname === "escalera" && pos.x < -18.3) { yaw = -Math.PI / 2 + (rnd() - 0.5) * 1.0; pitch = pos.x < -20.2 ? 0.85 + rnd() * 0.2 : 1.15 + rnd() * 0.2; } // los del último tramo, a la altura del ojo de quien está al pie: algo más levantados hacia él // (v55: antes 0,35–0,8: de lado, desde casi cualquier otro sitio se veía la nuca, un huevo liso; más tumbados, las cuencas se ven también de lado y de espaldas)
             // (v61) en la escalera los montones se miran desde arriba (el borde del orificio) y desde los peldaños: la cara hacia el mirador,
             // medio levantada; con la regla de los montones de la gruta (cara hacia fuera, casi horizontal) desde arriba solo se veían
             // bóvedas lisas y claras, como panes recortados
