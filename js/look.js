@@ -240,6 +240,12 @@ const PRESETS = {
         fog: ["#1a1812", 0.05], hemi: [0.16, "#a9a88c", "#2a2618"], lightMul: 3.4, lantern: 2.2, ao: [1.0, 1.3], glow: 1.0, vign: 0.7 },
   L5: { ill: "06_escalera", grade: ["#28251a", "#39372c", "#5d5949", "#918968", "#c2b896"], key: 0.34, contrast: 1.25, exp: [0.2, 3.6], expBias: 1.35, localSat: 0.4,
         fog: ["#1c1a13", 0.05], hemi: [0.16, "#b4b49a", "#2a2618"], lightMul: 3.0, lantern: 2.4, ao: [1.0, 1.3], glow: 1.0, vign: 0.7 },
+  // (v63) L5t: el pasadizo de roca al pie de la escalera de huesos (x < −22,4). Con el ajuste de la escalera la exposición automática
+  // subía hasta ×3,6 para llevar la roca lisa y uniforme del túnel al gris medio de la lámina: las paredes salían blanquecinas, como
+  // de yeso, «sin justificación». Aquí la clave es más baja y la exposición no pasa de ×1,8: penumbra parda donde solo la linterna
+  // aclara de cerca; los pliegues de las facetas, menos entintados (las aristas largas salían como grietas negras en punta).
+  L5t: { ill: "06_escalera", grade: ["#1f1c14", "#2d2a21", "#48443a", "#736b53", "#a39876"], key: 0.2, contrast: 1.3, exp: [0.2, 1.8], expBias: 1.1, localSat: 0.4,
+        fog: ["#14120d", 0.07], hemi: [0.1, "#9c9682", "#221e14"], lightMul: 3.0, lantern: 2.0, ao: [1.0, 1.35], glow: 0.8, vign: 0.8, crease: 0.45 },
   // L6: niebla gris verdosa oscura (antes #3a3a2f: con la exposición al máximo volvía casi blanca la pared del fondo; la lámina 07 la
   // pinta en penumbra) + más luz de ambiente y exposición para que el suelo de huesos y las paredes se lean como en la lámina
   L6: { ill: "07_gruta", grade: ["#2c2b20", "#3d3c31", "#585647", "#827d62", "#aea686"], key: 0.245, contrast: 1.3, exp: [0.2, 4.4], expBias: 1.1, // (29-nov) más oscura en dos pasos: clave 0,33 → 0,245, sesgo 1,3 → 1,1, ambiente 0,6 → 0,42
@@ -276,9 +282,10 @@ function lookLevel(p, lv) {
   const inBuilding = p.x > -30 && p.x < 22 && p.z > -22 && p.z < 18;
   if (p.x < -34 && p.y > -80) return "L0";                    // aire del precipicio y valle al oeste
   if (p.y > 6 && !inBuilding) return "L0";                     // por encima del terreno, fuera del edificio
+  if (lv === "L5" && p.x < -22.4) return "L5t";                 // (v63) pasadizo al pie de la escalera de huesos
   return lv;
 }
-const LANTERN_REG = { L4: 1, L5: 1, L6: 1, L7: 0.75 }; // como torchWanted de main.js (1.6 / 1.2)
+const LANTERN_REG = { L4: 1, L5: 1, L5t: 1, L6: 1, L7: 0.75 }; // como torchWanted de main.js (1.6 / 1.2)
 // ---------- estado ----------
 let X = null; // ctx
 const S = { lv: null, cur: null, lantern: null, beams: [], hazMeshes: [], oldBeamPlanes: [], sunBase: 1.45 };

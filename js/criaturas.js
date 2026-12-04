@@ -211,6 +211,39 @@ const H2_RELLENOS = [
 ];
 const H2_RAMPA_TIPOS = ["costilla", "costilla", "costilla", "costilla", "femur", "femur", "tibia", "tibia", "humero", "humero", "radio", "radio", "perone",
   "vertebra", "vertebra", "vertebra", "pelvis", "escapula", "mandibula", "clavicula", "clavicula", "mano", "pie", "craneo", "craneo_roto", "craneo_mand"];
+// (v63) MONTONES DE LA ESCALERA DE HUESOS (L5): el núcleo de cada montón era un domo con huesos PINTADOS en la textura
+// (monton_huesos3.jpg); de cerca, desde los peldaños, se leía como una manta oscura estampada con huesos («papel recortado»).
+// Ahora no hay domo: el montón es solo de huesos 3D (los del plan más ~60 por m² de estos), en un túmulo bajo sobre los peldaños
+// (escY lo deja en un cuarto de la altura del domo), en capas sueltas y tumbados según la pendiente. Se añaden al plan de la región
+// como piezas extra (R.nPlan marca dónde empiezan); escY las sube a los peldaños igual que a las del plan.
+function escMontones(THREE, R, TYPES) {
+  if (!R || !R.cores || !R.cores.length) return;
+  const st = R.stride, enc = R.enc || [1000, 1000, 1000, 1000, 100, 100], d = R.data, rr = mulberry32(6203), out = [];
+  const quats = TYPES.map(() => []);
+  for (let i = 0; i < R.n; i++) { const o = i * st; if (d[o + 9] / enc[5] > 0.6 && quats[d[o]].length < 40) quats[d[o]].push([d[o + 4] / enc[3], d[o + 5] / enc[3], d[o + 6] / enc[3], d[o + 7] / enc[3]]); }
+  const MIX = ["craneo", "craneo", "craneo_mand", "craneo_roto", "femur", "femur", "tibia", "humero", "humero", "radio", "perone", "costilla", "costilla", "costilla",
+    "vertebra", "vertebra", "pelvis", "escapula", "clavicula", "mandibula"].map((t) => TYPES.indexOf(t)).filter((t) => t >= 0 && quats[t].length);
+  if (!MIX.length) return;
+  const q = new THREE.Quaternion(), qt = new THREE.Quaternion(), qy = new THREE.Quaternion(), n = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  for (const [cx, y0, cz, rx, rz, h, yaw, k] of R.cores) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const Yo = (x, z) => { const u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c, dd = Math.hypot(u / rx, v / rz), prof = Math.pow(Math.max(0, 1 - Math.min(1, dd) ** 2), k);
+      return [prof, y0 + (h * 0.93 + 0.06) * prof - 0.03 + 0.07 * prof * Math.sin(x * 7.3 + z * 5.1) * Math.sin(z * 6.7 - x * 3.9)]; }; // como el domo (con sus bultos)
+    const Ya = (x, z) => Yo(x, z)[1] + escSuelo(x) - 0.04 - y0; // superficie real, sobre los peldaños
+    const K = Math.round(Math.PI * rx * rz * 60);
+    for (let m = 0; m < K; m++) {
+      const dd = 0.97 * Math.sqrt(rr()), a = rr() * Math.PI * 2, u = dd * Math.cos(a) * rx, v = dd * Math.sin(a) * rz, x = cx + u * c + v * s, z = cz - u * s + v * c, e = 0.08;
+      n.set(-(Ya(x + e, z) - Ya(x - e, z)) / (2 * e), 1, -(Ya(x, z + e) - Ya(x, z - e)) / (2 * e)).normalize();
+      const t = MIX[Math.floor(rr() * MIX.length)], qs = quats[t]; q.set(...qs[Math.floor(rr() * qs.length)]).normalize();
+      qt.setFromUnitVectors(UP, n); qy.setFromAxisAngle(n, rr() * Math.PI * 2); q.premultiply(qt).premultiply(qy);
+      const [prof, y] = Yo(x, z), sc = 0.85 + rr() * 0.3, sh = (0.45 + 0.55 * Math.min(1, prof * 1.3)) * (0.75 + 0.25 * rr());
+      out.push(t, Math.round(x * enc[0]), Math.round((y + 0.015 + 0.07 * prof * rr()) * enc[1]), Math.round(z * enc[2]), Math.round(q.x * enc[3]), Math.round(q.y * enc[3]), Math.round(q.z * enc[3]), Math.round(q.w * enc[3]),
+        Math.round(sc * enc[4]), Math.round(sh * enc[5]), Math.floor(rr() * 5));
+      for (let p = 11; p < st; p++) out.push(0);
+    }
+  }
+  R.nPlan = R.n; R.data = R.data.concat(out); R.n += out.length / st;
+}
 function buildRampas(THREE, groundAt0, geos, TYPES, R, scene) {
   if (!groundAt0 || !H2_RAMPAS.length || !R) return null;
   const P = [], C = [], I = [], items = [], rr = mulberry32(9157);
@@ -388,6 +421,7 @@ async function buildBonesV2(ctx) {
   let rampa = null, rampaCol = null, montCol = null; const montEll = [];
   try { rampa = buildRampas(THREE, groundAt, geos, TYPES, plan.regions.gruta, scene); } catch (e) { console.warn("criaturas: rampas", e); }
   if (rampa && rampa.items.length) { const R = plan.regions.gruta; R.nPlan = R.n; R.data = R.data.concat(rampa.items); R.n += rampa.items.length / R.stride; }
+  try { escMontones(THREE, plan.regions.escalera, TYPES); } catch (e) { console.warn("criaturas: montones de la escalera", e); }
 
   // luz propia suave proporcional al color (AO, tinta y sombra de instancia incluidos): el hueso se lee claro como en las
   // láminas aunque le llegue poca luz; las cuencas y las rendijas siguen negras porque su color ya lo es.
@@ -456,7 +490,8 @@ async function buildBonesV2(ctx) {
         if (dd > 1.25) continue;
         const yOld = y0 + dy + (h * 0.93 + 0.06) * Math.pow(Math.max(0, 1 - Math.min(1, dd) ** 2), k) - 0.03;
         if (y - yOld < -0.5 || y - yOld > 0.8) continue; // no es del montón (suelo de la cripta junto al orificio, peldaños)
-        return y + escPl[ci](x) * (dd < 1 ? 1 : 1 - (dd - 1) / 0.25); }
+        const hund = 0.75 * (h * 0.93 + 0.06) * Math.pow(Math.max(0, 1 - Math.min(1, dd) ** 2), k); // (v63) sin domo debajo: el montón queda bajo, apoyado en los peldaños
+        return y + escPl[ci](x) * (dd < 1 ? 1 : 1 - (dd - 1) / 0.25) - hund; }
       return y; };
     // límites y trozos
     let minx = 1e9, minz = 1e9;
@@ -467,7 +502,7 @@ async function buildBonesV2(ctx) {
       const o = i * st;
       const t = d[o], x = d[o + 1] / enc[0], z = d[o + 3] / enc[2], y = escY(x, d[o + 2] / enc[1] + dy, z);
       if (rname === "escalera" && TYPES[t] === "torax") continue; // (v61) el tórax suelto, de canto, se leía como un muelle o una bobina negra
-      if (H2_CLAROS.some((c) => (x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2])) continue; // claro alrededor de los esqueletos completos (props.json)
+      if (H2_CLAROS.some((c) => (x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2] * (rname === "escalera" && i >= nPlan ? 0.2 : 1))) continue; // claro alrededor de los esqueletos completos (props.json); (v63) los huesos que cubren los montones de la escalera, solo junto al esqueleto: con el claro entero el pie de los montones quedaba pelado
       if (rname === "gruta" && i < nPlan && !h2Keep(i, x, z, R.cores)) continue; // v57: suelo menos recargado (montones intactos)
       const key = (i >= nPlan ? 1 << 28 : 0) + Math.floor((x - minx) / H2_CHUNK) * 4096 + Math.floor((z - minz) / H2_CHUNK);
       let c = chunks.get(key);
@@ -581,7 +616,9 @@ async function buildBonesV2(ctx) {
     // entre los cráneos se leía como huecos y cuevas («se ve el fondo»). Ahora llevan la textura de huesos apilados (monton_huesos3.jpg,
     // la de la lámina) en un tono algo más hondo que los cráneos sueltos: entre pieza y pieza se ven más huesos, no vacío. Coordenadas de
     // textura «desenrolladas» por cada meridiano (longitud de arco desde la cima): en los flancos empinados no se estira.
-    if (R.cores && R.cores.length) {
+    // (v63) en la escalera no hay domo: su textura de huesos pintados se veía debajo de los huesos 3D como una franja impostada
+    // (el usuario lo vio dos veces). Las piezas del montón bajan a los peldaños (escY) y se apilan sobre la piedra.
+    if (R.cores && R.cores.length && !escPl) {
       const P = [], C = [], I = [], UV = [];
       const RINGS = 12, SEG = 30, TILE = 3.2;
       for (const [ci, [cx, y0, cz, rx, rz, h, yaw, k]] of R.cores.entries()) {
