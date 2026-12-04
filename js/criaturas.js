@@ -175,7 +175,8 @@ function escSuelo(x) {
   if (x >= -22.6) return -16.5 - 0.1 * (-22 - x) / 0.6;
   return -16.6 + (-18.15 + 16.6) * Math.min(1, (-22.6 - x) / 2.4);
 }
-const H2_CLAROS = [[-8.5, 51.5, 1.35], [-4.5, 56.0, 0.9], [-10.5, 57.5, 1.25], [21.5, 75.5, 1.35], [25.0, 79.5, 1.25], [33.0, 147.0, 0.9], [-21.4, 12.2, 1.2], [21.85, 53.1, 0.8], [21.85, 58.9, 0.8], [25.1, 46.4, 0.8],
+// (v64) solo quedan los claros de los dos esqueletos de la gruta (esq_gruta_a, esq_gruta_c): los demás se retiraron (un ejemplar por modelo)
+const H2_CLAROS = [[-8.5, 51.5, 1.35], [-10.5, 57.5, 1.25],
   [10.34, 51.36, 2.15], [10.86, 53.5, 0.85], [11.18, 54.76, 0.85]]; // (v56) cámara y corredor del túmulo de Trask (gruta_piezas.py: build_camara_trask)
 
 // RAMPAS DE HUESOS (28-nov, barrido de bolsillos con la física real): taludes de huesos que sacan de hoyos sin salida. a = pie (en el
@@ -497,10 +498,22 @@ async function buildBonesV2(ctx) {
     let minx = 1e9, minz = 1e9;
     const nPlan = R.nPlan ?? n;
     for (let i = 0; i < nPlan; i++) { minx = Math.min(minx, d[i * st + 1] / enc[0]); minz = Math.min(minz, d[i * st + 3] / enc[2]); }
+    // (v64) escalera: huesos colgados. El plan apilaba piezas a la altura del suelo de la cripta (y ≈ −12,2) sobre la planta del hueco
+    // y del pasadizo; escY no las bajaba (no son de ningún montón) y desde el pie de la escalera subían por la pared lateral hasta el
+    // borde del orificio, flotando hasta 2,2 m sobre los peldaños. Fuera las que quedan a más de 0,6 m de la línea de los peldaños
+    // (0,4 m junto a las paredes) o sin suelo de verdad (colisión, sin el altar) a menos de 0,6 m bajo ellas.
+    const escCols = rname === "escalera" && ctx.colliders ? ctx.colliders.filter((c) => !/altar/.test(c.name)) : null;
+    const escRc = new THREE.Raycaster(), escO = new THREE.Vector3(), escDn = new THREE.Vector3(0, -1, 0);
+    const escFlota = (x, y, z) => {
+      if (y > escSuelo(x) + (x < -18 && (z > 12.9 || z < 11.15) ? 0.4 : 0.6)) return true; // (en el borde, a −12,2: 0,4 m sobre el suelo de la cripta, a −12,02)
+      if (!escCols || (x > -19.5 && x < -17 && z > 11.1 && z < 12.9)) return false; // el foso tiene su propia regla
+      escO.set(x, y + 0.3, z); escRc.set(escO, escDn); escRc.far = 0.9;
+      return !escRc.intersectObjects(escCols, false).length; };
     const chunks = new Map();
     for (let i = 0; i < n; i++) {
       const o = i * st;
       const t = d[o], x = d[o + 1] / enc[0], z = d[o + 3] / enc[2], y = escY(x, d[o + 2] / enc[1] + dy, z);
+      if (rname === "escalera" && escFlota(x, y, z)) continue;
       if (rname === "escalera" && TYPES[t] === "torax") continue; // (v61) el tórax suelto, de canto, se leía como un muelle o una bobina negra
       if (H2_CLAROS.some((c) => (x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2] * (rname === "escalera" && i >= nPlan ? 0.2 : 1))) continue; // claro alrededor de los esqueletos completos (props.json); (v63) los huesos que cubren los montones de la escalera, solo junto al esqueleto: con el claro entero el pie de los montones quedaba pelado
       if (rname === "gruta" && i < nPlan && !h2Keep(i, x, z, R.cores)) continue; // v57: suelo menos recargado (montones intactos)
@@ -542,7 +555,13 @@ async function buildBonesV2(ctx) {
             // (v62) en los peldaños los cráneos se ven desde arriba (bajando) y desde el pie (al volverse hacia la escalera): de cara a un
             // mirador de los peldaños, desde el pie se veía la nuca, un bulto liso como un pan. Casi boca arriba (66–77°) e inclinados
             // hacia el pie de la escalera: desde arriba se ve la cara y desde abajo también, de sesgo; la nuca no da a ninguno de los dos
-            if (rname === "escalera" && pos.x < -18.3) { yaw = -Math.PI / 2 + (rnd() - 0.5) * 1.0; pitch = pos.x < -20.2 ? 0.85 + rnd() * 0.2 : 1.15 + rnd() * 0.2; } // los del último tramo, a la altura del ojo de quien está al pie: algo más levantados hacia él // (v55: antes 0,35–0,8: de lado, desde casi cualquier otro sitio se veía la nuca, un huevo liso; más tumbados, las cuencas se ven también de lado y de espaldas)
+            if (rname === "escalera" && pos.x < -18.3) { yaw = -Math.PI / 2 + (rnd() - 0.5) * 1.0; pitch = pos.x < -20.2 ? 0.85 + rnd() * 0.2 : 1.15 + rnd() * 0.2;
+              // (v64) el tramo bajo la losa de la cripta (x < −19,35, el borde del orificio no lo ve) queda a la altura del ojo de quien está al pie o por encima: casi boca arriba, desde ahí se les veía
+              // la base del cráneo, un cuenco. La cara apunta un poco por encima del ojo del pie (−22,4; 12,3), sin bajar de 17°
+              // y, como en los osarios, las de junto a los muros miran al eje del pasillo (z 12,0), sesgadas hacia el pie: de tres cuartos
+              // se leen bajando y subiendo (de cara al pie, bajando se les veía la nuca)
+              if (pos.x < -19.35) { const ex = -22.4 - pos.x, ez = 12.3 - pos.z, ey = escSuelo(-22.4) + 1.6 - pos.y; pitch = Math.min(0.85, Math.max(0.3, Math.atan2(ey, Math.hypot(ex, ez)) + 0.5)) + (rnd() - 0.5) * 0.15;
+                const lado = pos.z > 12.0 ? -1 : 1, w = Math.min(1, Math.abs(pos.z - 12.0) / 0.5); yaw = Math.atan2(-0.75, lado * 0.9 * w) + (rnd() - 0.5) * 0.7; } } // los del último tramo, a la altura del ojo de quien está al pie: algo más levantados hacia él // (v55: antes 0,35–0,8: de lado, desde casi cualquier otro sitio se veía la nuca, un huevo liso; más tumbados, las cuencas se ven también de lado y de espaldas)
             // (v61) en la escalera los montones se miran desde arriba (el borde del orificio) y desde los peldaños: la cara hacia el mirador,
             // medio levantada; con la regla de los montones de la gruta (cara hacia fuera, casi horizontal) desde arriba solo se veían
             // bóvedas lisas y claras, como panes recortados

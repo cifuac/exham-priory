@@ -292,8 +292,27 @@ function texSuave(tx, key, cfg) {
   const t = new THREE.CanvasTexture(c0); t.flipY = tx.flipY; t.wrapS = tx.wrapS; t.wrapT = tx.wrapT; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   SUAVE_TX.set(key, t); return t;
 }
+// (v64) bloque de piedra (poyo adosado a un muro) con el material de una malla de zona: p.bloque = { size: [ancho, alto, fondo], mat: "prefijo" }.
+// Los UV se proyectan por cara con la densidad (uv por metro) de la malla de origen, para que la piedra tenga el mismo tamaño que en los muros.
+const BLOQUES = [];
+function crearBloque(p) {
+  let src = null; scene.traverse(o => { if (!src && o.isMesh && o.name.startsWith(p.bloque.mat) && o.geometry.attributes.uv) src = o; });
+  if (!src) { console.warn("bloque sin material", p.id, p.bloque.mat); return; }
+  const [w, h, d] = p.bloque.size, g = new THREE.BoxGeometry(w, h, d); g.translate(0, h / 2, 0);
+  const sg = src.geometry, sp = sg.attributes.position, su = sg.attributes.uv, si = sg.index, A = new THREE.Vector3(), B = new THREE.Vector3(); let du = 0, dl = 0;
+  src.updateMatrixWorld(true);
+  for (let t = 0; t < Math.min(400, Math.floor((si ? si.count : sp.count) / 3)); t++) { const ia = si ? si.getX(3 * t) : 3 * t, ib = si ? si.getX(3 * t + 1) : 3 * t + 1;
+    A.fromBufferAttribute(sp, ia).applyMatrix4(src.matrixWorld); B.fromBufferAttribute(sp, ib).applyMatrix4(src.matrixWorld); dl += A.distanceTo(B); du += Math.hypot(su.getX(ia) - su.getX(ib), su.getY(ia) - su.getY(ib)); }
+  const k = dl > 0 ? du / dl : 0.5, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), ax = Math.abs(N.getX(i)), ay = Math.abs(N.getY(i));
+    const [a, b] = ay > 0.5 ? [x, z] : ax > 0.5 ? [z, y] : [x, y]; U.setXY(i, 0.137 + a * k, 0.371 + b * k); }
+  g.setAttribute("uv1", U.clone()); g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(P.count * 3).fill(p.bloque.tono ?? 0.85), 3));
+  const m = new THREE.Mesh(g, src.material); m.name = "prop_" + p.id; m.position.set(p.pos[0], p.pos[1], p.pos[2]); m.rotation.y = (p.rotY || 0) * Math.PI / 180;
+  scene.add(m); m.updateMatrixWorld(true);
+}
 for (const p of PROPS) {
   try {
+    if (p.bloque) { BLOQUES.push(p); continue; } // se crean tras cargar las zonas (necesitan su material)
     const g = await loadGLB(p.file); const root = g.scene;
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root); const size = box.getSize(new THREE.Vector3());
@@ -467,6 +486,7 @@ for (const z of ZONES) {
     for (const L of z.lights || []) zoneLights.push(L);
   } catch (e) { console.warn("zona", z.id, e); }
 }
+for (const p of BLOQUES) { try { crearBloque(p); } catch (e) { console.warn("bloque", p.id, e); } } // (v64) poyos de piedra (props.json: «bloque»)
 // zonas visibles desde cada nivel (las demás no se dibujan; siguen colisionando)
 const ZONA_VIS = {
   L0: ["exterior", "exterior_veg", "estancia", "estudio", "torre"], L1: ["estancia", "exterior", "exterior_veg", "estudio", "torre", "cripta"], L2: ["estudio", "estancia", "exterior", "exterior_veg", "torre"],

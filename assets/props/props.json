@@ -324,21 +324,47 @@
    ]
   },
   {
-   "id": "esqueleto_celda_2",
-   "file": "assets/props/esqueleto.glb",
+   "id": "poyo_celda_2",
+   "bloque": {
+    "size": [
+     2.02,
+     0.42,
+     0.46
+    ],
+    "mat": "zone_gruta_piedra_vie"
+   },
    "pos": [
     -16.4,
-    -40,
-    103.0
+    -39.93,
+    101.83
    ],
-   "rotY": 20,
-   "height": 1.6,
-   "axis": "max",
+   "rotY": 0,
+   "nota_v64": "poyo de piedra adosado al fondo de la celda 2: el esqueleto sentado (pose de banco, pelvis a ~0,42 m) se sienta en él y no en el aire"
+  },
+  {
+   "id": "esqueleto_celda_2",
+   "file": "assets/props/esqueleto_sentado.glb",
+   "pos": [
+    -16.4,
+    -39.92,
+    102.0
+   ],
+   "rotY": 0,
+   "height": 1.0,
    "collide": false,
+   "ao": false,
+   "gain": 0.92,
+   "hueso": [
+    0.93,
+    0.86,
+    0.71,
+    1.3
+   ],
+   "glow": 0.1,
    "replace": [
     "^esq_2_"
    ],
-   "gain": 0.66
+   "nota_v64": "sentado con la espalda contra el fondo de la celda (z 101,6), mirando a los barrotes; antes otro esqueleto.glb idéntico al de la celda 5"
   },
   {
    "id": "esqueleto_celda_5",
@@ -359,20 +385,29 @@
   },
   {
    "id": "esqueleto_celda_8",
-   "file": "assets/props/esqueleto.glb",
+   "file": "assets/props/esqueleto_encogido.glb",
    "pos": [
-    -2.6,
-    -40,
-    103.0
+    -2.45,
+    -39.93,
+    102.35
    ],
-   "rotY": 200,
-   "height": 1.6,
+   "rotY": 75,
+   "height": 1.15,
    "axis": "max",
    "collide": false,
+   "ao": false,
+   "gain": 0.92,
+   "hueso": [
+    0.93,
+    0.86,
+    0.71,
+    1.3
+   ],
+   "glow": 0.1,
    "replace": [
     "^esq_8_"
    ],
-   "gain": 0.66
+   "nota_v64": "encogido en el suelo de paja; antes otro esqueleto.glb idéntico al de la celda 5"
   },
   {
    "id": "esqueleto_escalera",
@@ -418,7 +453,9 @@
    "height": 1.6,
    "axis": "max",
    "collide": false,
-   "gain": 0.66
+   "gain": 0.66,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles"
   },
   {
    "id": "farol_1",
@@ -664,7 +701,9 @@
    "collide": false,
    "tint": "#d9cfb6",
    "gain": 0.95,
-   "ao": false
+   "ao": false,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles (y estas celdas, según el texto, estaban vacías)"
   },
   {
    "id": "esq_sentado_celda_EA",
@@ -679,7 +718,9 @@
    "collide": false,
    "tint": "#d4c9ae",
    "gain": 0.95,
-   "ao": false
+   "ao": false,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles (y estas celdas, según el texto, estaban vacías)"
   },
   {
    "id": "esq_sentado_celda_WC",
@@ -695,7 +736,9 @@
    "tint": "#d9cfb6",
    "nota": "celda del primer plano izq. (lámina 08): apoyado en el tabique, visible tras la reja",
    "gain": 0.95,
-   "ao": false
+   "ao": false,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles (y estas celdas, según el texto, estaban vacías)"
   },
   {
    "id": "esq_sentado_celda_EB",
@@ -711,7 +754,9 @@
    "tint": "#c9bea2",
    "nota": "desplomado contra el fondo de la celda central dcha. (visible por la reja entreabierta)",
    "gain": 0.95,
-   "ao": false
+   "ao": false,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles (y estas celdas, según el texto, estaban vacías)"
   },
   {
    "id": "jarra_peltre_mesa",
@@ -882,7 +927,9 @@
     1.3
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.1
+   "glow": 0.1,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles"
   },
   {
    "id": "esq_gruta_c",
@@ -930,7 +977,9 @@
     1.3
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.1
+   "glow": 0.1,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles"
   },
   {
    "id": "esq_gruta_e",
@@ -954,7 +1003,9 @@
     1.3
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.1
+   "glow": 0.1,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles"
   },
   {
    "id": "esq_sima_a",
@@ -978,7 +1029,9 @@
     1.6
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.18
+   "glow": 0.18,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles"
   },
   {
    "id": "esq_cripta_a",
@@ -1002,7 +1055,9 @@
    ],
    "gain": 0.92,
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.18
+   "glow": 0.18,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles"
   },
   {
    "id": "esq_sentado_cromlech_0",
@@ -1025,7 +1080,9 @@
     1.3
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.1
+   "glow": 0.1,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles (además flotaba: el monolito quedaba a 1,5 m de su espalda)"
   },
   {
    "id": "esq_sentado_cromlech_1",
@@ -1048,7 +1105,9 @@
     1.3
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.1
+   "glow": 0.1,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles (además flotaba: el monolito quedaba a 1,5 m de su espalda)"
   },
   {
    "id": "esq_sentado_cromlech_2",
@@ -1071,7 +1130,9 @@
     1.3
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
-   "glow": 0.1
+   "glow": 0.1,
+   "enabled": false,
+   "nota_off_v64": "(v64) un ejemplar de cada modelo Meshy: dos esqueletos idénticos son inverosímiles (además flotaba: el monolito quedaba a 1,5 m de su espalda)"
   },
   {
    "id": "farol_3",
