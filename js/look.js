@@ -444,7 +444,11 @@ function beamMeshMaterial(color, intensity, yBot, yTop) {
     uniforms: { color: { value: new THREE.Color(color) }, intensity: { value: intensity }, time: { value: 0 }, tNoise: { value: NOISE }, yr: { value: new THREE.Vector2(yBot, yTop) } },
     vertexShader: `varying vec3 vN, vV, vW; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = -mv.xyz; vW = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*mv; }`,
     fragmentShader: `uniform vec3 color; uniform float intensity, time; uniform sampler2D tNoise; uniform vec2 yr; varying vec3 vN, vV, vW;
-      void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float core = pow(f, 3.0);
+      void main(){
+        // (v56) dentro del túmulo de Trask (cúpula de hierba en (10, 50), boca hacia (0,24, 0,971)) no hay haz: ahora tiene cámara
+        vec2 dT = vW.xz - vec2(10.0, 50.0); float uT = dot(dT, vec2(0.23995, 0.97079)), vT = dot(dT, vec2(0.97079, -0.23995));
+        float rT = length(vec2(vT/7.34, uT/6.39)); if (rT < 1.0 && vW.y < -40.0 + 3.75*pow(1.0 - rT*rT, 0.82)*0.93) discard;
+        float f = abs(dot(normalize(vN), normalize(vV))); float core = pow(f, 3.0);
         float h = clamp((vW.y - yr.x)/max(1e-3, yr.y - yr.x), 0.0, 1.0); float fade = smoothstep(0.0, 0.3, h) * (0.35 + 0.65*h);
         float dust = 0.55 + 0.9*texture2D(tNoise, vec2(vW.x*0.04 + vW.z*0.04, vW.y*0.015 - time*0.008)).r*texture2D(tNoise, vec2(vW.z*0.11 - time*0.003, vW.x*0.09)).g;
         gl_FragColor = vec4(color*intensity*core*fade*dust, 1.0); }` });

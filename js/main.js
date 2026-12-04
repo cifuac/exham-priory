@@ -79,7 +79,7 @@ const normalFor = (name) => { const mc = MC_FOR[name]; if (!mc || !MC_SETS[mc]) 
 const texFor = (name) => { if (!TEX[name]) { const mc = MC_FOR[name]; const url = (mc && MC_SETS[mc]) ? `assets/textures/materialcraft/${mc}/basecolor.png` : `assets/textures/${name}.png`; const t = texLoader.load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; TEX[name] = t; } return TEX[name]; };
 // material de Blender -> textura y escala (metros por repetición)
 const MAT_TEX = { caliza: ["caliza", 4], caliza_sombra: ["caliza", 4], piedra_vieja: ["piedra_romana", 3.5], roble: ["roble_artesonado", 3.2], roble_oscuro: ["roble_oscuro", 3], piedra_romana: ["piedra_romana", 4], teselado: ["teselado", 5], piedra_gruta: ["roca_gruta", 9], piedra_gruta_osc: ["roca_gruta", 9], hueso: ["hueso", 1.2], madera_vieja: ["madera_vieja", 3], hierba: ["hierba", 7], musgo: ["hierba", 2], acolchado: ["acolchado", 2], tapiz_rojo: ["tapiz", 0], tapiz_azul: ["tapiz", 0], tapiz_verde: ["tapiz", 0], tierra: ["roca_gruta", 14] };
-const EMISSIVE = new Set(["fuego", "cielo_fisura"]);
+const EMISSIVE = new Set(["fuego", "cielo_fisura", "grabado_tumulo"]);   // grabado_tumulo: surcos de los signos del túmulo de Trask
 const TINT = { roble: "#8a6a48", roble_oscuro: "#6a5038", tapiz_rojo: "#9a6a5a", tapiz_azul: "#5a6a8a", tapiz_verde: "#5f7a62", piedra_gruta: "#6e6c78", piedra_gruta_osc: "#45434f", tierra: "#8f7a5c", musgo: "#7f9a5f" };
 const PMAT = (PAINTED && PAINTED.materials) || {};
 for (const [k, v] of Object.entries(PMAT)) { MAT_TEX[k] = [k, v.scale || 3]; if (v.tint) TINT[k] = v.tint; else delete TINT[k]; }
@@ -368,7 +368,9 @@ addPoint(-26, -24, 22, 0xfff0c0, 1.4, 12, 0); addPoint(-26, -27, 30, 0xfff0c0, 1
 // gruta: luz filtrada de las tres fisuras (haces) + débil rebote
 const fissureLights = [];
 for (const f of [[-26, -24, 50], [-26, -22, 78], [-26, -28, 100]]) { const s = new THREE.SpotLight(0xfff4d6, 60, 90, 0.42, 0.6, 1.2); s.position.set(f[0], f[1], f[2]); s.target.position.set(f[0] + 40, -40, f[2] + 8); scene.add(s, s.target); fissureLights.push(s); }
-addPoint(10, -30, 60, 0xa9b4c8, 1.2, 60, 0); addPoint(40, -30, 95, 0xa9b4c8, 0.9, 60, 0); addPoint(0, -42.5, 80, 0xffc080, 0.6, 10, 0.5); addPoint(0, -46, 80, 0xffc080, 0.6, 9, 0.5);
+addPoint(10, -30, 60, 0xa9b4c8, 1.2, 60, 0); addPoint(40, -30, 95, 0xa9b4c8, 0.9, 60, 0);
+// (v56) cámara del túmulo de Trask: el farol de la expedición (props.json farol_3) alumbra los cráneos del poyo
+addPoint(11.2, -39.55, 51.3, 0xffb870, 1.6, 6.5, 0.5); addPoint(0, -42.5, 80, 0xffc080, 0.6, 10, 0.5); addPoint(0, -46, 80, 0xffc080, 0.6, 9, 0.5);
 // haces de luz visibles (planos aditivos) en la gruta
 for (const f of [[-26, -24, 50, 1.4], [-26, -22, 78, 1.0], [-26, -28, 100, 1.6]]) {
   const geo = new THREE.PlaneGeometry(f[3] * 2.2, 46); const mat = new THREE.MeshBasicMaterial({ color: 0xfff3d0, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });

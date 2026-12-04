@@ -936,6 +936,41 @@
    ],
    "nota_hueso": "3-dic: textura pasada a tono hueso (main.js texHueso); sin tinte; antes oscuros entre los huesos claros",
    "glow": 0.1
+  },
+  {
+   "id": "farol_3",
+   "file": "assets/props/farol.glb",
+   "pos": [
+    11.197,
+    -39.93,
+    51.301
+   ],
+   "rotY": 35,
+   "height": 0.5,
+   "collide": false,
+   "llama": {
+    "vidrio": {
+     "y": [
+      -0.32,
+      0.01
+     ],
+     "r": [
+      0.115,
+      0.165
+     ],
+     "area": 0.05
+    },
+    "base": -0.316,
+    "plato": 0.12,
+    "alto": 0.065,
+    "ancho": 0.025,
+    "opacidad": 0.4,
+    "tinte": 0.3,
+    "brillo": 0.35,
+    "umbral": 0.5,
+    "color": "#ffb060"
+   },
+   "nota": "(v56) farol de la expedición de 1923 en la cámara del túmulo de Trask; su luz: main.js (gruta, cámara del túmulo)"
   }
  ]
 }

@@ -147,7 +147,8 @@ const H2_MIRADORES = {
   celdas: [[1.5, 106.8], [0.6, 84.2], [1, 95]],
   escalera: [[-13.5, 9], [-17.6, 15.5], [-19.85, 11.55], [-22.4, 12.3]],
 };
-const H2_CLAROS = [[-8.5, 51.5, 1.35], [-4.5, 56.0, 0.9], [-10.5, 57.5, 1.25], [21.5, 75.5, 1.35], [25.0, 79.5, 1.25], [33.0, 147.0, 0.9], [-21.4, 12.2, 1.2], [21.85, 53.1, 0.8], [21.85, 58.9, 0.8], [25.1, 46.4, 0.8]];
+const H2_CLAROS = [[-8.5, 51.5, 1.35], [-4.5, 56.0, 0.9], [-10.5, 57.5, 1.25], [21.5, 75.5, 1.35], [25.0, 79.5, 1.25], [33.0, 147.0, 0.9], [-21.4, 12.2, 1.2], [21.85, 53.1, 0.8], [21.85, 58.9, 0.8], [25.1, 46.4, 0.8],
+  [10.34, 51.36, 2.15], [10.86, 53.5, 0.85], [11.18, 54.76, 0.85]]; // (v56) cámara y corredor del túmulo de Trask (gruta_piezas.py: build_camara_trask)
 
 // RAMPAS DE HUESOS (28-nov, barrido de bolsillos con la física real): taludes de huesos que sacan de hoyos sin salida. a = pie (en el
 // fondo), b = cabeza (ya en el borde), w = ancho de la cresta, y = altura desde la que se busca el suelo. Se ven (núcleo pardo de
@@ -355,6 +356,12 @@ async function buildBonesV2(ctx) {
   }
   const coreMat = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, vertexColors: true });
   LOOK?.patchMaterial?.(coreMat, "hueso_hondo");
+  const coreTexMat = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, vertexColors: true });
+  LOOK?.patchMaterial?.(coreTexMat, "hueso_hondo");
+  (ctx.texLoader || new THREE.TextureLoader()).load("assets/criaturas/monton_huesos3.jpg", (t) => {
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
+    coreTexMat.map = t; coreTexMat.needsUpdate = true;
+  });
 
   // tintes de hueso (multiplicadores lineales suaves: marfil, hueso viejo, pardo, verdoso de musgo)
   const tints = [[0.93, 0.86, 0.70], [0.88, 0.79, 0.61], [0.80, 0.69, 0.51], [0.70, 0.59, 0.43], [0.79, 0.77, 0.59]]; // crema, hueso viejo, ocre, pardo y verdoso (láminas 06/07/10)
@@ -472,36 +479,69 @@ async function buildBonesV2(ctx) {
       group.add(im);
       return im;
     }));
-    // núcleos oscuros de los montones (domo con el mismo perfil que en Blender, algo más bajo)
+    // (v56) cámara del túmulo de Trask: «unos cráneos de escasa capacidad, poco más desarrollados que los de los gorilas». Los
+    // mismos cráneos con la bóveda baja y alargada, mirando a la entrada: cinco en el poyo del fondo y tres por el suelo de tierra
+    // (las posiciones salen de gruta_piezas.py, build_camara_trask → CAMARA_TRASK en el registro de gruta.py)
+    if (rname === "gruta") {
+      const tC = TYPES.includes("craneo_mand") ? TYPES.indexOf("craneo_mand") : TYPES.indexOf("craneo");
+      if (tC >= 0) {
+        const gC = geos[tC][0]; gC.computeBoundingBox(); const bb = gC.boundingBox;
+        const sitios = [[9.2249, -39.30, 50.5315, 0], [9.6617, -39.30, 50.4235, 0], [10.0986, -39.30, 50.3156, 0], [10.5355, -39.30, 50.2076, 0], [10.9529, -39.30, 50.1044, 0],
+          [9.694, -39.93, 51.0542, 1], [10.8778, -39.93, 50.9676, 1], [9.5331, -39.93, 52.2786, 1]];
+        const im = new THREE.InstancedMesh(gC, mat, sitios.length); im.name = "huesos2_gruta_craneos_tumulo";
+        im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(sitios.length * 3), 3);
+        const r2 = mulberry32(1923), yaw0 = Math.atan2(0.23995, 0.97079);
+        sitios.forEach(([x, y, z, suelo], k) => {
+          const s = 1.25, sx = s * 1.05, sy = s * 0.74, sz = s * 1.18;
+          const yaw = yaw0 + (r2() - 0.5) * (suelo ? 2.2 : 0.6), pitch = suelo ? 0.25 + r2() * 0.35 : 0.06 + r2() * 0.12;
+          eul.set(-pitch, yaw, (r2() - 0.5) * (suelo ? 0.5 : 0.2), "YXZ"); quat.setFromEuler(eul);
+          pos.set(x, y - bb.min.y * sy * Math.cos(pitch) - 0.01, z); scl.set(sx, sy, sz);
+          m4.compose(pos, quat, scl); im.setMatrixAt(k, m4);
+          const tc = tints[1 + (k % 3)], kk = 0.3 * (0.85 + 0.15 * r2());
+          im.instanceColor.setXYZ(k, tc[0] * kk, tc[1] * kk, tc[2] * kk);
+        });
+        im.frustumCulled = false; group.add(im);
+      }
+    }
+    // núcleos de los montones (domo con el mismo perfil que en Blender, algo más bajo). (v55, 2.ª) Antes, pardo casi negro liso: de cerca,
+    // entre los cráneos se leía como huecos y cuevas («se ve el fondo»). Ahora llevan la textura de huesos apilados (monton_huesos3.jpg,
+    // la de la lámina) en un tono algo más hondo que los cráneos sueltos: entre pieza y pieza se ven más huesos, no vacío. Coordenadas de
+    // textura «desenrolladas» por cada meridiano (longitud de arco desde la cima): en los flancos empinados no se estira.
     if (R.cores && R.cores.length) {
-      const P = [], C = [], I = [];
-      const RINGS = 9, SEG = 22;
+      const P = [], C = [], I = [], UV = [];
+      const RINGS = 12, SEG = 30, TILE = 3.2;
       for (const [cx, y0, cz, rx, rz, h, yaw, k] of R.cores) {
-        const base = P.length / 3, c = Math.cos(yaw), s = Math.sin(yaw);
+        const base = P.length / 3, c = Math.cos(yaw), s = Math.sin(yaw), sArc = new Array(SEG).fill(0), prev = [];
         for (let i = 0; i <= RINGS + 1; i++) {
           const dd = i <= RINGS ? i / RINGS : 1.1;
           for (let j = 0; j < SEG; j++) {
             const a = (j / SEG) * Math.PI * 2;
             const u = dd * Math.cos(a) * rx, v = dd * Math.sin(a) * rz;
             const x = cx + u * c + v * s, z = cz - u * s + v * c;
-            const y = i <= RINGS ? y0 + dy + h * Math.pow(Math.max(0, 1 - dd * dd), k) * 0.93 - 0.03 : y0 + dy - 0.12;
+            const prof = Math.pow(Math.max(0, 1 - dd * dd), k);
+            const y = i <= RINGS ? y0 + dy + (h * 0.93 + 0.06) * prof - 0.03 : y0 + dy - 0.12;
             P.push(x, y, z);
-            const nz = 0.75 + 0.25 * Math.sin(x * 3.1 + z * 2.3) * Math.sin(z * 1.7 - x * 0.9);
-            C.push(0.12 * nz, 0.092 * nz, 0.062 * nz); // núcleo de los montones: pardo oscuro de aguada, no negro
-            if (i > 0 && j >= 0) {
+            if (i > 0) sArc[j] += Math.hypot(x - prev[j * 3], y - prev[j * 3 + 1], z - prev[j * 3 + 2]);
+            const du = Math.cos(a) * rx * c + Math.sin(a) * rz * s, dv = -Math.cos(a) * rx * s + Math.sin(a) * rz * c, dl = Math.hypot(du, dv) || 1;
+            UV.push((cx + (du / dl) * sArc[j]) / TILE, (cz + (dv / dl) * sArc[j]) / TILE);
+            const nz = 0.85 + 0.15 * Math.sin(x * 3.1 + z * 2.3) * Math.sin(z * 1.7 - x * 0.9), lit = (0.5 + 0.3 * Math.min(1, (y - y0 - dy + 0.12) / Math.max(0.5, h))) * nz;
+            C.push(lit, lit * 0.94, lit * 0.84); // hondo: pardo de aguada sobre los huesos de la textura (más oscuro abajo, donde no llega luz)
+            if (i > 0) {
               const a0 = base + (i - 1) * SEG + j, a1 = base + (i - 1) * SEG + ((j + 1) % SEG);
               const b0 = base + i * SEG + j, b1 = base + i * SEG + ((j + 1) % SEG);
-              I.push(a0, b0, a1, a1, b0, b1);
+              I.push(a0, a1, b0, a1, b1, b0); // cara hacia fuera (con el orden inverso la normal miraba abajo y el núcleo salía negro)
             }
           }
+          prev.length = 0; for (let j = 0; j < SEG; j++) prev.push(P[(base + i * SEG + j) * 3], P[(base + i * SEG + j) * 3 + 1], P[(base + i * SEG + j) * 3 + 2]);
         }
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
       g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2));
       g.setIndex(I);
       g.computeVertexNormals();
-      const core = new THREE.Mesh(g, coreMat);
+      const core = new THREE.Mesh(g, coreTexMat);
       core.name = `huesos2_${rname}_nucleos`;
       group.add(core);
       // (v55) los montones se atravesaban (no tenían colisión) y, desde dentro, el domo pardo no se ve (cara frontal) y los huesos parecían
@@ -557,7 +597,7 @@ async function buildBonesV2(ctx) {
     scene.traverse((o) => { if (o.isMesh && /^gruta_suelo_(huesos|tuneles)$/.test(o.name) && o.material && o.material.map) floors.push(o); });
     if (floors.length) {
       const L = ctx.texLoader || new THREE.TextureLoader();
-      L.load("assets/criaturas/suelo_huesos2.jpg", (tex) => {
+      L.load("assets/criaturas/suelo_huesos3.jpg", (tex) => {
         for (const o of floors) {
           const old = o.material.map;
           const t = tex.clone();
@@ -568,7 +608,7 @@ async function buildBonesV2(ctx) {
           o.material.needsUpdate = true;
         }
         hidden.push("suelo:" + floors.map((o) => o.name).join(","));
-      }, undefined, (e) => console.warn("criaturas: suelo_huesos2.jpg", e));
+      }, undefined, (e) => console.warn("criaturas: suelo_huesos3.jpg", e));
     }
   }
 
