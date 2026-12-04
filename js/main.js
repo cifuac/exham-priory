@@ -277,6 +277,21 @@ function texHueso(tx, key, T) {
   const t = new THREE.CanvasTexture(cv); t.flipY = tx.flipY; t.wrapS = tx.wrapS; t.wrapT = tx.wrapT; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   HUESO_TX.set(key, t); return t;
 }
+// (v61) textura con grano de arena (piedra clara de la puerta gótica de Hanwell): la tinta de textura de paint.js marca cada poro más
+// oscuro que su entorno y la piedra blanca salía cubierta de puntitos. Se suaviza solo donde la imagen es clara (piedra), no la madera.
+const SUAVE_TX = new Map();
+function texSuave(tx, key, cfg) {
+  if (SUAVE_TX.has(key)) return SUAVE_TX.get(key);
+  const im = tx.image, w = im.width, h = im.height, mk = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const c0 = mk(), g0 = c0.getContext("2d", { willReadFrequently: true }); g0.drawImage(im, 0, 0); const d0 = g0.getImageData(0, 0, w, h), a = d0.data;
+  const c1 = mk(), g1 = c1.getContext("2d", { willReadFrequently: true }); g1.filter = `blur(${cfg.px || 2}px)`; g1.drawImage(im, 0, 0); const b = g1.getImageData(0, 0, w, h).data;
+  const lo = cfg.lo ?? 0.42, hi = cfg.hi ?? 0.58;
+  for (let i = 0; i < a.length; i += 4) { const L = (0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) / 255, q = Math.min(1, Math.max(0, (L - lo) / (hi - lo))), t = q * q * (3 - 2 * q);
+    a[i] += (b[i] - a[i]) * t; a[i + 1] += (b[i + 1] - a[i + 1]) * t; a[i + 2] += (b[i + 2] - a[i + 2]) * t; }
+  g0.putImageData(d0, 0, 0);
+  const t = new THREE.CanvasTexture(c0); t.flipY = tx.flipY; t.wrapS = tx.wrapS; t.wrapT = tx.wrapT; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  SUAVE_TX.set(key, t); return t;
+}
 for (const p of PROPS) {
   try {
     const g = await loadGLB(p.file); const root = g.scene;
@@ -296,7 +311,7 @@ for (const p of PROPS) {
           if (h > sh.minH && u >= u0 && u <= u1 && v >= v0 && v <= v1) { uvA.setX(i, u + sh.du); nmv++; } }
         if (!nmv) console.warn("uvShift sin vértices", p.id, sh.box); }
       uvA.needsUpdate = true; } });
-    root.traverse(o => { if (o.isMesh) { const m = o.material; const tm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, map: m && m.map ? (p.hueso ? texHueso(m.map, p.file + "|" + p.hueso.join(), p.hueso) : m.map) : null }); if (tm.map) tm.map.colorSpace = THREE.SRGBColorSpace; if (!tm.map && m && m.color) tm.color.copy(m.color); if (p.tint) tm.color.multiply(new THREE.Color(p.tint)); if (p.gain) tm.color.multiplyScalar(p.gain); if (p.glow && tm.map) { tm.emissive = new THREE.Color(p.tint || "#ffffff").multiplyScalar(p.glow); tm.emissiveMap = tm.map; } if (ao) { tm.aoMap = ao; tm.aoMapIntensity = 0.9; } if (LOOK.patchMaterial) { try { LOOK.patchMaterial(tm, "prop_" + p.id); } catch (e) {} } o.material = tm; } });
+    root.traverse(o => { if (o.isMesh) { const m = o.material; const tm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, map: m && m.map ? (p.hueso ? texHueso(m.map, p.file + "|" + p.hueso.join(), p.hueso) : p.texSuave ? texSuave(m.map, p.file + "|suave", p.texSuave) : m.map) : null }); if (tm.map) tm.map.colorSpace = THREE.SRGBColorSpace; if (!tm.map && m && m.color) tm.color.copy(m.color); if (p.tint) tm.color.multiply(new THREE.Color(p.tint)); if (p.gain) tm.color.multiplyScalar(p.gain); if (p.glow && tm.map) { tm.emissive = new THREE.Color(p.tint || "#ffffff").multiplyScalar(p.glow); tm.emissiveMap = tm.map; } if (ao) { tm.aoMap = ao; tm.aoMapIntensity = 0.9; } if (LOOK.patchMaterial) { try { LOOK.patchMaterial(tm, "prop_" + p.id); } catch (e) {} } o.material = tm; } });
     scene.add(holder); holder.updateMatrixWorld(true);
     if (p.aplanar) root.traverse(o => { if (!o.isMesh) return; // (v60) aplana a un plano de mundo z = cte los vértices de una caja (puerta_hanwell: la ranura abierta del arco)
       const [x0, x1, y0, y1, z0, z1] = p.aplanar.box, P = o.geometry.attributes.position, N = o.geometry.attributes.normal, inv = o.matrixWorld.clone().invert(), nm = new THREE.Matrix3().getNormalMatrix(inv).transpose(), v = new THREE.Vector3(); let k = 0;
@@ -304,6 +319,49 @@ for (const p of PROPS) {
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.x < x0 || v.x > x1 || v.y < y0 || v.y > y1 || v.z < z0 || v.z > z1) continue;
         v.z = p.aplanar.z; v.applyMatrix4(inv); P.setXYZ(i, v.x, v.y, v.z); if (N) N.setXYZ(i, nl.x, nl.y, nl.z); k++; }
       P.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingSphere(); if (!k) console.warn("aplanar sin vértices", p.id); });
+    if (p.plegar) root.traverse(o => { if (!o.isMesh) return; // (v61) une en un plano dos caras casi alineadas (puerta_hanwell: el derrame del arco
+      // era una franja de 2 cm más un bisel de 3 cm; el pliegue entre ambos, muy suave, la tinta lo pintaba a puntos). Los vértices de la
+      // caja pasan a la recta a–b (en x–z de mundo).
+      const P = o.geometry.attributes.position, inv = o.matrixWorld.clone().invert(), v = new THREE.Vector3(); let k = 0;
+      for (const pl of [].concat(p.plegar)) { const [x0, x1, y0, y1, z0, z1] = pl.box, [xa, za] = pl.a, [xb, zb] = pl.b;
+        for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.x < x0 || v.x > x1 || v.y < y0 || v.y > y1 || v.z < z0 || v.z > z1) continue;
+          v.z = za + (v.x - xa) * (zb - za) / (xb - xa); v.applyMatrix4(inv); P.setXYZ(i, v.x, v.y, v.z); k++; } }
+      P.needsUpdate = true; o.geometry.computeBoundingSphere(); if (!k) console.warn("plegar sin vértices", p.id); }); // normales intactas (recalcularlas cambiaba el sombreado de toda la puerta)
+    if (p.soldar) root.traverse(o => { if (!o.isMesh) return; // (v61) cierra uniones en T: un vértice a < tol de la arista de otro triángulo (sin
+      // ser uno de sus extremos) pasa a esa arista. En el derrame del arco de puerta_hanwell quedaba una rendija de 1,25 m y hasta 2 mm.
+      const P = o.geometry.attributes.position, inv = o.matrixWorld.clone().invert(), W = [], v = new THREE.Vector3();
+      for (let i = 0; i < P.count; i++) W.push(v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).clone());
+      const idx = o.geometry.index ? Array.from(o.geometry.index.array) : [...Array(P.count).keys()];
+      for (const sd of [].concat(p.soldar)) { const [x0, x1, y0, y1, z0, z1] = sd.box, tol = sd.tol || 0.004, inb = (q) => q.x >= x0 && q.x <= x1 && q.y >= y0 && q.y <= y1 && q.z >= z0 && q.z <= z1;
+        const edges = []; for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = idx[t + e], b = idx[t + (e + 1) % 3]; if (inb(W[a]) || inb(W[b])) edges.push([a, b]); }
+        let n = 0, dmax = 0; const ab = new THREE.Vector3(), pr = new THREE.Vector3();
+        for (let i = 0; i < P.count; i++) { const V = W[i]; if (!inb(V)) continue; let best = null, bd = tol;
+          for (const [a, b] of edges) { const A = W[a], B = W[b]; if (A.distanceTo(V) < 1e-5 || B.distanceTo(V) < 1e-5) continue; ab.subVectors(B, A); const L2 = ab.lengthSq(); if (L2 < 1e-10) continue;
+            const t = pr.subVectors(V, A).dot(ab) / L2; if (t < 0.003 || t > 0.997) continue; const q = A.clone().addScaledVector(ab, t), d = q.distanceTo(V); if (d < bd) { bd = d; best = q; } }
+          if (best) { dmax = Math.max(dmax, bd); V.copy(best); const l = best.clone().applyMatrix4(inv); P.setXYZ(i, l.x, l.y, l.z); n++; } }
+        if (!n) console.warn("soldar sin vértices", p.id, sd.box); else console.info("soldar", p.id, n, "vértices, máx", (dmax * 1000).toFixed(1), "mm"); }
+      P.needsUpdate = true; o.geometry.computeBoundingSphere(); });
+    if (p.respaldo) { const extra = []; root.traverse(o => { if (o.isMesh) extra.push(o); }); for (const o of extra) { // (v61) grietas de una unión en T
+      // (puerta_hanwell, derrame del arco: un vértice que no cae sobre la arista vecina): por ellas se veía el fondo negro y la tinta lo
+      // pintaba a puntos. Una copia de esas caras, 3 mm detrás y algo más ancha, con el mismo material: por la grieta se ve la misma piedra.
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = g.attributes.position, U = g.attributes.uv, N = g.attributes.normal, inv = o.matrixWorld.clone().invert();
+      const pos = [], uv = [], nor = [], A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3(), v = new THREE.Vector3();
+      for (const rs of [].concat(p.respaldo)) { const [x0, x1, y0, y1, z0, z1] = rs.box, inb = (q) => q.x >= x0 && q.x <= x1 && q.y >= y0 && q.y <= y1 && q.z >= z0 && q.z <= z1;
+        for (let i = 0; i < P.count; i += 3) { A.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); B.fromBufferAttribute(P, i + 1).applyMatrix4(o.matrixWorld); C.fromBufferAttribute(P, i + 2).applyMatrix4(o.matrixWorld);
+          if (!inb(A) || !inb(B) || !inb(C)) continue; n.subVectors(B, A).cross(v.subVectors(C, A)).normalize(); const cx = (A.x + B.x + C.x) / 3;
+          for (const [q, j] of [[A, i], [B, i + 1], [C, i + 2]]) { q.addScaledVector(n, -(rs.d || 0.003)); q.x += Math.sign(q.x - cx) * (rs.ex || 0.002); q.applyMatrix4(inv); pos.push(q.x, q.y, q.z);
+            if (U) uv.push(U.getX(j), U.getY(j)); if (N) nor.push(N.getX(j), N.getY(j), N.getZ(j)); } } }
+      if (!pos.length) continue; const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); if (uv.length) g2.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); if (nor.length) g2.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); else g2.computeVertexNormals();
+      const m2 = new THREE.Mesh(g2, o.material); m2.name = (o.name || "prop") + "_respaldo"; o.parent.add(m2); m2.position.copy(o.position); m2.quaternion.copy(o.quaternion); m2.scale.copy(o.scale); m2.updateMatrixWorld(true); } }
+    if (p.uvAstilla) root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.uv) return; // (v61) caras larguísimas y finas (puerta_hanwell: el
+      // derrame interior del arco, triángulos de 1,5 m x 2 cm): su franja de UV roza las vetas de la madera de al lado de la textura y la
+      // tinta las dibujaba como una fila de puntitos. Toman el color de su centro (piedra lisa).
+      if (o.geometry.index) o.geometry = o.geometry.toNonIndexed();
+      const P = o.geometry.attributes.position, U = o.geometry.attributes.uv, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let k = 0;
+      for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, i + 1).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, i + 2).applyMatrix4(o.matrixWorld);
+        const e = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)]; if (Math.max(...e) < p.uvAstilla.minLargo || Math.min(...e) > p.uvAstilla.maxAncho) continue;
+        const u = (U.getX(i) + U.getX(i + 1) + U.getX(i + 2)) / 3, v = (U.getY(i) + U.getY(i + 1) + U.getY(i + 2)) / 3; for (let j = 0; j < 3; j++) U.setXY(i + j, u, v); k++; }
+      U.needsUpdate = true; if (!k) console.warn("uvAstilla sin caras", p.id); });
     if (p.collide !== false) { const geoms = []; root.traverse(o => { if (o.isMesh) { const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry; const gg = new THREE.BufferGeometry(); gg.setAttribute("position", src.attributes.position.clone()); gg.applyMatrix4(o.matrixWorld); geoms.push(gg); } }); const mg = mergeGeometries(geoms, false); if (mg) { mg.computeBoundsTree(); const cm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + p.id; scene.add(cm); colliders.push(cm); if (p.dyn) dyn[p.dyn] = holder; } }
     else if (p.dyn) dyn[p.dyn] = holder;
   } catch (e) { console.warn("prop", p.id, e); }
@@ -1278,7 +1336,7 @@ function tick() {
     if (lv !== player.level) { player.level = lv; zonasPara(lv); ui.setLevel(lv); fogTarget = new THREE.Color(ZONE_FOG[lv][0]); fogDens = ZONE_FOG[lv][1]; ambTarget = ZONE_AMB[lv]; }
     scene.fog.color.lerp(fogTarget, dt * 1.5); scene.fog.density += (fogDens - scene.fog.density) * dt * 1.5; skyMat.uniforms.dark.value += (((lv === "L0" || lv === "L1" || lv === "L2" || lv === "L3") ? 0 : 1) - skyMat.uniforms.dark.value) * dt;
     hemi.intensity += (ambTarget * 0.9 - hemi.intensity) * dt * 1.5; ambient.intensity += (ambTarget * 0.4 - ambient.intensity) * dt * 1.5;
-    const torchWanted = (lv === "L5" || lv === "L6" || lv === "L4") ? 1.6 : (lv === "L7" ? (ui.visited.has("L14") ? 0.15 + 0.1 * Math.sin(t * 40) * (Math.random() < 0.3 ? 1 : 0) : 1.2) : 0); torch.intensity += (torchWanted - torch.intensity) * dt * 3;
+    torch.decay = lv === "L5" ? 1.0 : 1.8; /* (v61) en el túnel estrecho de la escalera de huesos (L5) la roca a 0,3–0,6 m de la linterna salía blanca y quemada («más blanca y brillante que el resto»): caída más suave, igual luz a 2 m y algo más al fondo */ const torchWanted = lv === "L5" ? 0.9 : (lv === "L6" || lv === "L4") ? 1.6 : (lv === "L7" ? (ui.visited.has("L14") ? 0.15 + 0.1 * Math.sin(t * 40) * (Math.random() < 0.3 ? 1 : 0) : 1.2) : 0); torch.intensity += (torchWanted - torch.intensity) * dt * 3;
     // brújula: yaw de la cámara
     const e = new THREE.Euler().setFromQuaternion(camera.quaternion, "YXZ"); ui.setCompass(e.y);
     // láminas: apertura automática al entrar en la zona

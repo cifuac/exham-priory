@@ -549,7 +549,107 @@
     ],
     "z": 1.646
    },
-   "nota_aplanar": "v60: la malla de Meshy tiene una ranura abierta en lo alto del arco (se veía el fondo negro); main.js aplana la piedra de alrededor a z 1,646 y caverna_hanwell.py pone detrás una placa de cal (hanwell_puerta_parche)"
+   "nota_aplanar": "v60: la malla de Meshy tiene una ranura abierta en lo alto del arco (se veía el fondo negro); main.js aplana la piedra de alrededor a z 1,646 y caverna_hanwell.py pone detrás una placa de cal (hanwell_puerta_parche)",
+   "texSuave": {
+    "px": 2.5,
+    "lo": 0.42,
+    "hi": 0.58
+   },
+   "nota_texSuave": "(v61) la piedra clara del arco tiene grano de arena; sin suavizar, la tinta de textura de paint.js la cubría de puntitos",
+   "uvAstilla": {
+    "minLargo": 0.9,
+    "maxAncho": 0.06
+   },
+   "nota_uvAstilla": "(v61) el derrame interior del arco son triángulos de 1,5 m x 2 cm; su franja de textura rozaba la madera y salía una fila de puntitos",
+   "plegar": [
+    {
+     "box": [
+      300.5625,
+      300.585,
+      -0.05,
+      1.53,
+      1.668,
+      1.678
+     ],
+     "a": [
+      300.602,
+      1.65
+     ],
+     "b": [
+      300.554,
+      1.672
+     ]
+    },
+    {
+     "box": [
+      299.415,
+      299.4315,
+      -0.05,
+      1.53,
+      1.668,
+      1.678
+     ],
+     "a": [
+      299.398,
+      1.65
+     ],
+     "b": [
+      299.436,
+      1.672
+     ]
+    }
+   ],
+   "nota_plegar": "(v61) derrame del arco: franja + bisel casi alineados; el pliegue suave salía a puntos con la tinta",
+   "respaldo": [
+    {
+     "box": [
+      300.55,
+      300.61,
+      -0.05,
+      1.53,
+      1.645,
+      1.68
+     ],
+     "d": 0.0003
+    },
+    {
+     "box": [
+      299.39,
+      299.445,
+      -0.05,
+      1.53,
+      1.645,
+      1.68
+     ],
+     "d": 0.0003
+    }
+   ],
+   "nota_respaldo": "(v61) grietas de una unión en T en el derrame del arco: copia de esas caras 3 mm detrás",
+   "soldar": [
+    {
+     "box": [
+      300.55,
+      300.61,
+      -0.05,
+      1.53,
+      1.645,
+      1.68
+     ],
+     "tol": 0.01
+    },
+    {
+     "box": [
+      299.39,
+      299.445,
+      -0.05,
+      1.53,
+      1.645,
+      1.68
+     ],
+     "tol": 0.01
+    }
+   ],
+   "nota_soldar": "(v61) cierra la unión en T del derrame del arco (rendija de hasta 2 mm por la que se veía el fondo)"
   },
   {
    "id": "esq_sentado_celda_EC",

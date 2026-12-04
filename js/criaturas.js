@@ -163,8 +163,18 @@ const H2_SMALL = new Set(["costilla", "mandibula", "escapula", "radio"]);
 const H2_MIRADORES = {
   gruta: [[-13, 46], [6, 60], [17, 81], [22, 84.5], [40, 64], [24, 100], [17, 56], [24, 71.5], [36.7, 47.7], [19.2, 117.5], [30, 135]],
   celdas: [[1.5, 106.8], [0.6, 84.2], [1, 95]],
-  escalera: [[-13.5, 9], [-17.6, 15.5], [-19.85, 11.55], [-22.4, 12.3]],
+  escalera: [[-13.5, 9], [-17.6, 15.5], [-19.85, 11.55], [-22.4, 12.3], [-17.0, 12.1]], // (v61) + el borde del orificio, desde donde se mira la escalera
 };
+// (v61) escalera de huesos (L5): línea de las narices de los peldaños (cripta.py: stair_y) y suelo del pasadizo al pie (PASSAGE).
+// Los núcleos de sus montones eran domos de base horizontal (y0) sobre un tramo que cae 1,1 m por metro: cuesta arriba quedaban
+// enterrados y cuesta abajo flotaban hasta 1,5 m sobre los peldaños, una losa lenticular pintada con huesos («papel recortado»).
+function escSuelo(x) {
+  if (x >= -18) return -12.2;
+  if (x >= -20.2) return -12.2 + (-14.475 + 12.2) * (-18 - x) / 2.2;
+  if (x >= -22) return -12 - 1.125 * (-18 - x);
+  if (x >= -22.6) return -16.5 - 0.1 * (-22 - x) / 0.6;
+  return -16.6 + (-18.15 + 16.6) * Math.min(1, (-22.6 - x) / 2.4);
+}
 const H2_CLAROS = [[-8.5, 51.5, 1.35], [-4.5, 56.0, 0.9], [-10.5, 57.5, 1.25], [21.5, 75.5, 1.35], [25.0, 79.5, 1.25], [33.0, 147.0, 0.9], [-21.4, 12.2, 1.2], [21.85, 53.1, 0.8], [21.85, 58.9, 0.8], [25.1, 46.4, 0.8],
   [10.34, 51.36, 2.15], [10.86, 53.5, 0.85], [11.18, 54.76, 0.85]]; // (v56) cámara y corredor del túmulo de Trask (gruta_piezas.py: build_camara_trask)
 
@@ -233,13 +243,27 @@ function buildRampas(THREE, groundAt0, geos, TYPES, R, scene) {
       const av = Math.abs(v), drop = av <= c ? 0.25 * (av / c) ** 2 : 0.25 + SIDE * (av - c);
       return top - drop + 0.05 * Math.sin(u * 3.7 + v * 1.3) * Math.sin(v * 4.1 - u * 0.7); };
     const nu = Math.ceil((L + 1.2) / STEP), nv = Math.ceil((2 * (c + M)) / STEP), base = P.length / 3, vis = [];
+    const NR = (nu + 1) * (nv + 1), Yr = new Float32Array(NR), XZ = new Float32Array(2 * NR), libre = new Uint8Array(NR), sinS = new Uint8Array(NR);
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
       const u = -0.6 + i * STEP, v = -(c + M) + j * STEP, x = ax + ux * u + vx * v, z = az + uz * u + vz * v;
       // (2.ª vuelta) el borde de la malla baja siempre al suelo: si quedaba en el aire (pie de la rampa sobre una hoya), por debajo del
       // flanco se abría un túnel de 1,4 m sobre los rellenos y el cuerpo se metía y se encajaba
       const brd = i === 0 || j === 0 || j === nv; // la cabeza no: allí la malla entra en el labio
       const sY = surf(u, v), g = groundAt(x, r.y, z, 14), up = !brd && (g === null || sY > g + 0.02);
-      P.push(x, up ? sY : g === null ? sY - 4 : g - 0.1, z); vis.push(up);
+      const o = i * (nv + 1) + j; Yr[o] = up ? sY : g === null ? sY - 4 : g - 0.1; XZ[2 * o] = x; XZ[2 * o + 1] = z; libre[o] = up ? 1 : 0; sinS[o] = g === null ? 1 : 0; vis.push(up);
+    }
+    // (v61) los vértices fijos van 0,1 m bajo el suelo, pero contra una estalagmita o una roca delgada el «suelo» de la celda es su cima
+    // y la malla subía a tocarla: la forraba de tierra clara (aletas y columnas con parches). Junto a la rampa se quedan a su altura,
+    // metidos en la roca; entre fijos no suben más que el talud.
+    { const ni = nu + 1, nj = nv + 1, d = 1.1 * STEP, dd = d * Math.SQRT2;
+      for (let pass = 0; pass < 60; pass++) { let ch = 0;
+        for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) { const o = i * nj + j; if (libre[o] || sinS[o]) continue; let m = Yr[o];
+          for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= ni || jj >= nj) continue;
+            const q = ii * nj + jj; if (sinS[q]) continue; m = Math.min(m, libre[q] ? Yr[q] - 0.02 : Yr[q] + (a && b ? dd : d)); }
+          if (m < Yr[o] - 1e-4) { Yr[o] = m; ch++; } }
+        if (!ch) break; } }
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const o = i * (nv + 1) + j, x = XZ[2 * o], z = XZ[2 * o + 1]; P.push(x, Yr[o], z);
       const nz = 0.75 + 0.25 * Math.sin(x * 3.1 + z * 2.3) * Math.sin(z * 1.7 - x * 0.9); C.push(0.12 * nz, 0.092 * nz, 0.062 * nz);
       if (i && j) { const a0 = base + (i - 1) * (nv + 1) + (j - 1), a1 = a0 + 1, b0 = base + i * (nv + 1) + (j - 1), b1 = b0 + 1; I.push(a0, a1, b0, a1, b1, b0); }
     }
@@ -268,7 +292,7 @@ function buildRampas(THREE, groundAt0, geos, TYPES, R, scene) {
     // estrecha que la rejilla dejaba en el relleno un agujero de 0,25–0,8 m y 1 m de hondo donde el cuerpo caía y se encajaba
     const G2 = new Float32Array(N);
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { let m = -1e9; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const ii = i + a, jj = j + b; if (ii >= 0 && ii < nx && jj >= 0 && jj < nz) m = Math.max(m, g[ii * nz + jj]); } G2[i * nz + j] = m; }
-    const base = P.length / 3, up = new Uint8Array(N);
+    const base = P.length / 3, up = new Uint8Array(N), Fv = new Float32Array(N);
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const o = i * nz + j, x = x0 + i * S, z = z0 + j * S, gg = g[o];
       // en el borde de la caja no se rellena (se funde con el suelo)
@@ -277,8 +301,19 @@ function buildRampas(THREE, groundAt0, geos, TYPES, R, scene) {
       // (v60) junto al borde de la caja el relleno baja suave hasta el suelo: con el suelo alisado (v58) quedaba como una losa plana que
       // acababa en un corte recto y vertical sobre el suelo (el usuario lo vio como un error de intersección en la caverna)
       if (gg > -9e3 && f > gg) { const db = Math.min(i, j, nx - 1 - i, nz - 1 - j) * S, w = Math.min(1, db / 1.0); f = gg + (f - gg) * w * w * (3 - 2 * w); }
-      up[o] = !edge && gg > -9e3 && f > gg + 0.05 ? 1 : 0;
-      P.push(x, up[o] ? f : (gg > -9e3 ? gg - 0.1 : yb - 14), z);
+      up[o] = !edge && gg > -9e3 && f > gg + 0.05 ? 1 : 0; Fv[o] = f;
+    }
+    const Yv = new Float32Array(N);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const o = i * nz + j, x = x0 + i * S, z = z0 + j * S, gg = g[o]; let y = up[o] ? Fv[o] : (gg > -9e3 ? gg - 0.1 : yb - 14);
+      // (v61) el borde que da contra una roca más alta que el relleno se queda a la altura del relleno (metido en la roca): antes subía
+      // hasta el suelo de la celda vecina, encima de la roca, y el triángulo trepaba por su cara (manchas de tierra clara en una columna)
+      if (!up[o]) { let fm = 1e9; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ii = i + a, jj = j + b; if (ii >= 0 && ii < nx && jj >= 0 && jj < nz && up[ii * nz + jj]) fm = Math.min(fm, Fv[ii * nz + jj]); }
+        if (fm < 1e8 && y > fm - 0.02) y = fm - 0.02; }
+      Yv[o] = y;
+    }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const o = i * nz + j, x = x0 + i * S, z = z0 + j * S; P.push(x, Yv[o], z);
       const nzc = 0.75 + 0.25 * Math.sin(x * 3.1 + z * 2.3) * Math.sin(z * 1.7 - x * 0.9); C.push(0.12 * nzc, 0.092 * nzc, 0.062 * nzc);
     }
     for (let i = 1; i < nx; i++) for (let j = 1; j < nz; j++) {
@@ -414,6 +449,15 @@ async function buildBonesV2(ctx) {
       if (Math.abs(med) > 0.04) { dy = med; console.warn(`criaturas: huesos2 ${rname}: el suelo se movió ${med.toFixed(2)} m; corrijo`); }
     }
 
+    // (v61) escalera: cada montón sigue la pendiente de los peldaños (antes, domo de base horizontal); sus huesos bajan o suben con él
+    const escPl = rname === "escalera" && R.cores ? R.cores.map(([cx, y0]) => (x) => escSuelo(x) - 0.04 - (y0 + dy)) : null;
+    const escY = (x, y, z) => { if (!escPl) return y;
+      for (let ci = 0; ci < R.cores.length; ci++) { const [cx, y0, cz, rx, rz, h, yaw, k] = R.cores[ci], c = Math.cos(yaw), s = Math.sin(yaw), u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c, dd = Math.sqrt((u / rx) ** 2 + (v / rz) ** 2);
+        if (dd > 1.25) continue;
+        const yOld = y0 + dy + (h * 0.93 + 0.06) * Math.pow(Math.max(0, 1 - Math.min(1, dd) ** 2), k) - 0.03;
+        if (y - yOld < -0.5 || y - yOld > 0.8) continue; // no es del montón (suelo de la cripta junto al orificio, peldaños)
+        return y + escPl[ci](x) * (dd < 1 ? 1 : 1 - (dd - 1) / 0.25); }
+      return y; };
     // límites y trozos
     let minx = 1e9, minz = 1e9;
     const nPlan = R.nPlan ?? n;
@@ -421,7 +465,8 @@ async function buildBonesV2(ctx) {
     const chunks = new Map();
     for (let i = 0; i < n; i++) {
       const o = i * st;
-      const t = d[o], x = d[o + 1] / enc[0], y = d[o + 2] / enc[1] + dy, z = d[o + 3] / enc[2];
+      const t = d[o], x = d[o + 1] / enc[0], z = d[o + 3] / enc[2], y = escY(x, d[o + 2] / enc[1] + dy, z);
+      if (rname === "escalera" && TYPES[t] === "torax") continue; // (v61) el tórax suelto, de canto, se leía como un muelle o una bobina negra
       if (H2_CLAROS.some((c) => (x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2])) continue; // claro alrededor de los esqueletos completos (props.json)
       if (rname === "gruta" && i < nPlan && !h2Keep(i, x, z, R.cores)) continue; // v57: suelo menos recargado (montones intactos)
       const key = (i >= nPlan ? 1 << 28 : 0) + Math.floor((x - minx) / H2_CHUNK) * 4096 + Math.floor((z - minz) / H2_CHUNK);
@@ -445,11 +490,11 @@ async function buildBonesV2(ctx) {
         const mats = new Float32Array(list.length * 16), cols = new Float32Array(list.length * 3);
         list.forEach((i, k) => {
           const o = i * st;
-          pos.set(d[o + 1] / enc[0], d[o + 2] / enc[1] + dy, d[o + 3] / enc[2]);
+          pos.set(d[o + 1] / enc[0], escY(d[o + 1] / enc[0], d[o + 2] / enc[1] + dy, d[o + 3] / enc[2]), d[o + 3] / enc[2]);
           quat.set(d[o + 4] / enc[3], d[o + 5] / enc[3], d[o + 6] / enc[3], d[o + 7] / enc[3]).normalize();
           let s = d[o + 8] / enc[4];
           if (rname === "sima") s *= 1.8; // al fondo de la sima, a 5–8 m: piezas mayores para que se reconozcan
-          if (TYPES[t].startsWith("craneo")) { s *= (rname === "gruta" || rname === "sima") ? 1.4 : 1.15; // como en las láminas, los cráneos se exageran: a 8 m tienen que leerse como cráneos
+          if (TYPES[t].startsWith("craneo")) { s *= (rname === "gruta" || rname === "sima") ? 1.4 : rname === "escalera" ? 1.0 : 1.15; // (v61) escalera: a 1–2 m del ojo, a tamaño real // como en las láminas, los cráneos se exageran: a 8 m tienen que leerse como cráneos
             // la cara (+Z) mirando arriba y a un lado: vistos de lejos dejan de parecer huevos
             // en los montones, la cara mira hacia fuera del montón (como los cráneos apilados de las láminas); sueltos, a cualquier lado
             let yaw = rnd() * Math.PI * 2, pitch = 1.1 + rnd() * 0.4; // sueltos: la cara casi hacia arriba, así las cuencas se ven desde cualquier lado
@@ -459,7 +504,10 @@ async function buildBonesV2(ctx) {
             if (vps && rnd() < 0.8) { let bd = 1e9, bx = 0, bz = 0;
               for (const v of vps) { const dd = (v[0] - pos.x) ** 2 + (v[1] - pos.z) ** 2; if (dd < bd) { bd = dd; bx = v[0]; bz = v[1]; } }
               if (bd < 28 * 28) { yaw = Math.atan2(bx - pos.x, bz - pos.z) + (rnd() - 0.5) * 1.1; pitch = 0.75 + rnd() * 0.4; } } // (v55: antes 0,35–0,8: de lado, desde casi cualquier otro sitio se veía la nuca, un huevo liso; más tumbados, las cuencas se ven también de lado y de espaldas)
-            for (const cr of (R.cores || [])) { const ex = (pos.x - cr[0]) / (cr[3] * 1.25), ez = (pos.z - cr[2]) / (cr[4] * 1.25);
+            // (v61) en la escalera los montones se miran desde arriba (el borde del orificio) y desde los peldaños: la cara hacia el mirador,
+            // medio levantada; con la regla de los montones de la gruta (cara hacia fuera, casi horizontal) desde arriba solo se veían
+            // bóvedas lisas y claras, como panes recortados
+            if (rname !== "escalera") for (const cr of (R.cores || [])) { const ex = (pos.x - cr[0]) / (cr[3] * 1.25), ez = (pos.z - cr[2]) / (cr[4] * 1.25);
               if (ex * ex + ez * ez < 1) { yaw = Math.atan2(pos.x - cr[0], pos.z - cr[2]) + (rnd() - 0.5) * 0.9; pitch = 0.15 + rnd() * 0.45; break; } }
             eul.set(-pitch, yaw, (rnd() - 0.5) * 0.6, "YXZ"); quat.setFromEuler(eul); pos.y += 0.02 * s;
           }
@@ -472,7 +520,7 @@ async function buildBonesV2(ctx) {
           // (29-nov) en la gruta y la sima la escena va con mucha luz de ambiente y exposición automática (look.js, L6): el hueso, el
           // material más claro, salía casi blanco y parecía brillar aun sin luz propia. Ahí todo el hueso baja de tono y el cráneo más.
           const hondo = rname === "gruta" || rname === "sima";
-          const sk = (TYPES[t].startsWith("craneo") ? (hondo ? 0.5 : 0.86) : 1) * (hondo ? 0.62 : 1); // cráneos algo menos claros: sin el brillo de «palomitas»
+          const sk = (TYPES[t].startsWith("craneo") ? (hondo ? 0.5 : 0.86) : 1) * (hondo ? 0.62 : rname === "escalera" ? 0.8 : 1); // cráneos algo menos claros: sin el brillo de «palomitas» // (v61) escalera: junto al farol del orificio y la linterna salían blancos, recortados
           cols[k * 3] = tc[0] * sh * sk; cols[k * 3 + 1] = tc[1] * sh * sk; cols[k * 3 + 2] = tc[2] * sh * sk;
         });
         typeTotal[t] += list.length;
@@ -532,7 +580,7 @@ async function buildBonesV2(ctx) {
     if (R.cores && R.cores.length) {
       const P = [], C = [], I = [], UV = [];
       const RINGS = 12, SEG = 30, TILE = 3.2;
-      for (const [cx, y0, cz, rx, rz, h, yaw, k] of R.cores) {
+      for (const [ci, [cx, y0, cz, rx, rz, h, yaw, k]] of R.cores.entries()) {
         const base = P.length / 3, c = Math.cos(yaw), s = Math.sin(yaw), sArc = new Array(SEG).fill(0), prev = [];
         for (let i = 0; i <= RINGS + 1; i++) {
           const dd = i <= RINGS ? i / RINGS : 1.1;
@@ -541,12 +589,13 @@ async function buildBonesV2(ctx) {
             const u = dd * Math.cos(a) * rx, v = dd * Math.sin(a) * rz;
             const x = cx + u * c + v * s, z = cz - u * s + v * c;
             const prof = Math.pow(Math.max(0, 1 - dd * dd), k);
-            const y = i <= RINGS ? y0 + dy + (h * 0.93 + 0.06) * prof - 0.03 : y0 + dy - 0.12;
+            const yb = y0 + dy + (escPl ? escPl[ci](x) : 0), bump = escPl ? 0.07 * prof * Math.sin(x * 7.3 + z * 5.1) * Math.sin(z * 6.7 - x * 3.9) : 0; // (v61) escalera: el domo yace sobre los peldaños, con bultos
+            const y = i <= RINGS ? yb + (h * 0.93 + 0.06) * prof - 0.03 + bump : yb - (escPl ? 0.35 : 0.12);
             P.push(x, y, z);
             if (i > 0) sArc[j] += Math.hypot(x - prev[j * 3], y - prev[j * 3 + 1], z - prev[j * 3 + 2]);
             const du = Math.cos(a) * rx * c + Math.sin(a) * rz * s, dv = -Math.cos(a) * rx * s + Math.sin(a) * rz * c, dl = Math.hypot(du, dv) || 1;
             UV.push((cx + (du / dl) * sArc[j]) / TILE, (cz + (dv / dl) * sArc[j]) / TILE);
-            const nz = 0.85 + 0.15 * Math.sin(x * 3.1 + z * 2.3) * Math.sin(z * 1.7 - x * 0.9), lit = (0.5 + 0.3 * Math.min(1, (y - y0 - dy + 0.12) / Math.max(0.5, h))) * nz;
+            const nz = 0.85 + 0.15 * Math.sin(x * 3.1 + z * 2.3) * Math.sin(z * 1.7 - x * 0.9), lit = (0.5 + 0.3 * Math.min(1, (y - yb + 0.12) / Math.max(0.5, h))) * nz * (escPl ? 0.62 : 1); // (v61) escalera: núcleo más hondo, que manden los huesos 3D
             C.push(lit, lit * 0.94, lit * 0.84); // hondo: pardo de aguada sobre los huesos de la textura (más oscuro abajo, donde no llega luz)
             if (i > 0) {
               const a0 = base + (i - 1) * SEG + j, a1 = base + (i - 1) * SEG + ((j + 1) % SEG);
@@ -603,7 +652,11 @@ async function buildBonesV2(ctx) {
       const sueloCav = scene.getObjectByName("zone_caverna_hanwell_suelo_caverna"), rg = rampa.geo, RP = rg.attributes.position, RI = rg.index.array;
       if (sueloCav) {
         const iCav = [], iGru = [];
-        for (let k = 0; k < RI.length; k += 3) ((RP.getZ(RI[k]) + RP.getZ(RI[k + 1]) + RP.getZ(RI[k + 2])) / 3 > 132 ? iCav : iGru).push(RI[k], RI[k + 1], RI[k + 2]);
+        // (v61) solo lo que se pisa (normal hacia arriba) lleva la tierra clara; los faldones empinados (borde del relleno que cae a la sima
+        // o se mete en una roca) vuelven al pardo oscuro de los montones: con la tierra clara se veían como parches en las rocas
+        const tA = new THREE.Vector3(), tB = new THREE.Vector3(), tC = new THREE.Vector3();
+        for (let k = 0; k < RI.length; k += 3) { tA.fromBufferAttribute(RP, RI[k]); tB.fromBufferAttribute(RP, RI[k + 1]).sub(tA); tC.fromBufferAttribute(RP, RI[k + 2]).sub(tA); const fn = tB.cross(tC), ny = Math.abs(fn.y) / (fn.length() || 1);
+          ((tA.z + RP.getZ(RI[k + 1]) + RP.getZ(RI[k + 2])) / 3 > 132 && ny > 0.34 ? iCav : iGru).push(RI[k], RI[k + 1], RI[k + 2]); }
         if (iGru.length) { const gg = rg.clone(); gg.setIndex(iGru); const rm = new THREE.Mesh(gg, coreMat); rm.name = "huesos2_rampas"; group.add(rm); }
         if (iCav.length) {
           const gc = rg.clone(); gc.setIndex(iCav); gc.deleteAttribute("color"); const g2 = gc.toNonIndexed(), p2 = g2.attributes.position, nv = p2.count;
