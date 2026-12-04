@@ -505,7 +505,7 @@
    "file": "assets/props/puerta_gotica.glb",
    "pos": [
     300,
-    0,
+    -0.01,
     1.75
    ],
    "rotY": 180,
@@ -513,7 +513,43 @@
    "collide": false,
    "replace": [
     "^hanwell_puerta$"
-   ]
+   ],
+   "nota_v60": "y -0,01: el pie de la puerta quedaba a ras del suelo de tablas (y 0) y titilaba contra él",
+   "uvShift": [
+    {
+     "box": [
+      0.405,
+      0.48,
+      0.955,
+      1.0
+     ],
+     "minH": 0.8,
+     "du": -0.06
+    },
+    {
+     "box": [
+      0.045,
+      0.1,
+      0.27,
+      0.34
+     ],
+     "minH": 0.85,
+     "du": -0.045
+    }
+   ],
+   "nota_uvShift": "v60: en lo alto del arco unas caras toman la zona oscura de la textura (se veía una muesca negra): main.js corre su U 0,06 hacia la piedra clara",
+   "aplanar": {
+    "box": [
+     299.7,
+     299.89,
+     2.15,
+     2.31,
+     1.6,
+     1.7
+    ],
+    "z": 1.646
+   },
+   "nota_aplanar": "v60: la malla de Meshy tiene una ranura abierta en lo alto del arco (se veía el fondo negro); main.js aplana la piedra de alrededor a z 1,646 y caverna_hanwell.py pone detrás una placa de cal (hanwell_puerta_parche)"
   },
   {
    "id": "esq_sentado_celda_EC",

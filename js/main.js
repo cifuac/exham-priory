@@ -98,6 +98,12 @@ function mojar(geo, nuevo) { const p = geo.attributes.position; let c = geo.attr
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (x < 5 || x > 49 || z < 151.5 || z > 206) continue;
     const t = Math.min(1, Math.max(0, (y + 42.85) / -0.6)), w = 1 - 0.52 * t * t * (3 - 2 * t); c.setXYZ(i, c.getX(i) * w, c.getY(i) * w, c.getZ(i) * w); }
   c.needsUpdate = true; return geo; }
+function alisarSuelo(g2) { // normales por vértice = media de las caras que lo comparten (por posición, rejilla de 5 cm), siempre hacia arriba
+  const p2 = g2.attributes.position, n2 = g2.attributes.normal, acc = new Map(), kk = (i) => Math.round(p2.getX(i) * 20) + "," + Math.round(p2.getY(i) * 20) + "," + Math.round(p2.getZ(i) * 20);
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  for (let i = 0; i < p2.count; i += 3) { A.fromBufferAttribute(p2, i); B.fromBufferAttribute(p2, i + 1); C.fromBufferAttribute(p2, i + 2); const f = B.sub(A).cross(C.sub(A)); if (f.y < 0) f.negate();
+    for (let v = 0; v < 3; v++) { const k = kk(i + v), e = acc.get(k); if (e) e.add(f); else acc.set(k, f.clone()); } }
+  for (let i = 0; i < p2.count; i++) { const e = acc.get(kk(i)).clone().normalize(); n2.setXYZ(i, e.x, e.y, e.z); } n2.needsUpdate = true; return g2; }
 function manchaSuave(geo) {
   const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.computeBoundingBox(); const bb = g.boundingBox, p = g.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[2 * i] = (p.getX(i) - bb.min.x) / Math.max(1e-3, bb.max.x - bb.min.x); uv[2 * i + 1] = (p.getZ(i) - bb.min.z) / Math.max(1e-3, bb.max.z - bb.min.z); }
@@ -283,8 +289,21 @@ for (const p of PROPS) {
     holder.position.set(p.pos[0], p.pos[1], p.pos[2]); holder.rotation.y = (p.rotY || 0) * Math.PI / 180; if (p.stretch) holder.scale.set(p.stretch[0], p.stretch[1], p.stretch[2]);
     const base = p.file.split("/").pop().replace(/\.(glb|wasm)$/, ""); let ao = null;
     if (p.ao !== false) { try { const r = await fetch(`assets/props/ao/${base}_ao.png`, { method: "HEAD" }); if (r.ok) { ao = texLoader.load(`assets/props/ao/${base}_ao.png`); ao.channel = 0; ao.flipY = false; } } catch (e) {} } // "ao": false en props.json = sin mapa AO (evita el 404)
+    root.traverse(o => { if (o.isMesh && p.uvShift && o.geometry.attributes.uv) { // (v60) islas de UV que caen en una zona oscura de la textura (puerta_hanwell: una «muesca» negra en lo alto del arco)
+      const ga = o.geometry.attributes, ps = ga.position, uvA = ga.uv; o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox;
+      for (const sh of [].concat(p.uvShift)) { const [u0, u1, v0, v1] = sh.box; let nmv = 0;
+        for (let i = 0; i < uvA.count; i++) { const h = (ps.getY(i) - bb.min.y) / Math.max(1e-6, bb.max.y - bb.min.y), u = uvA.getX(i), v = uvA.getY(i);
+          if (h > sh.minH && u >= u0 && u <= u1 && v >= v0 && v <= v1) { uvA.setX(i, u + sh.du); nmv++; } }
+        if (!nmv) console.warn("uvShift sin vértices", p.id, sh.box); }
+      uvA.needsUpdate = true; } });
     root.traverse(o => { if (o.isMesh) { const m = o.material; const tm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, map: m && m.map ? (p.hueso ? texHueso(m.map, p.file + "|" + p.hueso.join(), p.hueso) : m.map) : null }); if (tm.map) tm.map.colorSpace = THREE.SRGBColorSpace; if (!tm.map && m && m.color) tm.color.copy(m.color); if (p.tint) tm.color.multiply(new THREE.Color(p.tint)); if (p.gain) tm.color.multiplyScalar(p.gain); if (p.glow && tm.map) { tm.emissive = new THREE.Color(p.tint || "#ffffff").multiplyScalar(p.glow); tm.emissiveMap = tm.map; } if (ao) { tm.aoMap = ao; tm.aoMapIntensity = 0.9; } if (LOOK.patchMaterial) { try { LOOK.patchMaterial(tm, "prop_" + p.id); } catch (e) {} } o.material = tm; } });
     scene.add(holder); holder.updateMatrixWorld(true);
+    if (p.aplanar) root.traverse(o => { if (!o.isMesh) return; // (v60) aplana a un plano de mundo z = cte los vértices de una caja (puerta_hanwell: la ranura abierta del arco)
+      const [x0, x1, y0, y1, z0, z1] = p.aplanar.box, P = o.geometry.attributes.position, N = o.geometry.attributes.normal, inv = o.matrixWorld.clone().invert(), nm = new THREE.Matrix3().getNormalMatrix(inv).transpose(), v = new THREE.Vector3(); let k = 0;
+      const nl = new THREE.Vector3(...(p.aplanar.n || [0, 0, -1])).applyMatrix3(new THREE.Matrix3().getNormalMatrix(o.matrixWorld).invert()).normalize();
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.x < x0 || v.x > x1 || v.y < y0 || v.y > y1 || v.z < z0 || v.z > z1) continue;
+        v.z = p.aplanar.z; v.applyMatrix4(inv); P.setXYZ(i, v.x, v.y, v.z); if (N) N.setXYZ(i, nl.x, nl.y, nl.z); k++; }
+      P.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingSphere(); if (!k) console.warn("aplanar sin vértices", p.id); });
     if (p.collide !== false) { const geoms = []; root.traverse(o => { if (o.isMesh) { const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry; const gg = new THREE.BufferGeometry(); gg.setAttribute("position", src.attributes.position.clone()); gg.applyMatrix4(o.matrixWorld); geoms.push(gg); } }); const mg = mergeGeometries(geoms, false); if (mg) { mg.computeBoundsTree(); const cm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + p.id; scene.add(cm); colliders.push(cm); if (p.dyn) dyn[p.dyn] = holder; } }
     else if (p.dyn) dyn[p.dyn] = holder;
   } catch (e) { console.warn("prop", p.id, e); }
@@ -343,7 +362,7 @@ for (const z of ZONES) {
         ca.needsUpdate = true; }
       // (v58) caverna: en el casco, las caras que miran hacia arriba (el suelo que se pisa) dejan la roca de vetas horizontales (de cerca
       // parecía madera) y llevan la tierra de cueva fotográfica (suelo_caverna, la de la gruta más fría y oscura); paredes y techo, roca
-      if (z.id === "caverna_hanwell" && /^caverna_casco/.test(o.name) && PMAT.suelo_caverna && /^(piedra_gruta|piedra_caverna)$/.test(mname)) {
+      if (z.id === "caverna_hanwell" && /^caverna_casco/.test(o.name) && PMAT.suelo_caverna && /^(piedra_gruta|piedra_caverna|suelo_caverna)$/.test(mname)) { // (v60) también las caras de tierra del casco (isfloor de caverna_hanwell.py): iban por otro camino, con su color de vértice (más oscuro, con trama) y sin alisar, y el borde entre unas y otras salía en dientes de sierra
         const ng = geo.index ? geo.toNonIndexed() : geo, pa = ng.attributes.position, na = ng.attributes.normal, up = [], rest = [];
         for (let i = 0; i + 2 < pa.count; i += 3) (na.getY(i) + na.getY(i + 1) + na.getY(i + 2) > 3 * 0.6 ? up : rest).push(i);
         const pick = (ids) => { const g2 = new THREE.BufferGeometry();
@@ -353,20 +372,18 @@ for (const z of ZONES) {
           return g2; };
         // el suelo pierde el color por vértice del casco (lo ensombrecía hasta el negro y la trama de sombra lo cubría de redes) y lleva
         // normales suavizadas entre sus triángulos (las aristas de cada faceta salían como líneas de tinta, una malla de alambre)
-        const suave = (g2) => { g2.deleteAttribute("color"); mojar(g2, true); const p2 = g2.attributes.position, n2 = g2.attributes.normal, acc = new Map(), kk = (i) => Math.round(p2.getX(i) * 20) + "," + Math.round(p2.getY(i) * 20) + "," + Math.round(p2.getZ(i) * 20);
-          const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
-          for (let i = 0; i < p2.count; i += 3) { A.fromBufferAttribute(p2, i); B.fromBufferAttribute(p2, i + 1); C.fromBufferAttribute(p2, i + 2); const f = B.sub(A).cross(C.sub(A)); if (f.y < 0) f.negate();
-            for (let v = 0; v < 3; v++) { const k = kk(i + v), e = acc.get(k); if (e) e.add(f); else acc.set(k, f.clone()); } }
-          for (let i = 0; i < p2.count; i++) { const e = acc.get(kk(i)).clone().normalize(); n2.setXYZ(i, e.x, e.y, e.z); } n2.needsUpdate = true; return g2; };
+        // (v60) las normales se alisan después, sobre todo el suelo del casco ya fusionado (alisarSuelo): alisadas por separado, el borde
+        // entre las caras de roca que miran arriba y las de tierra salía como una línea de tinta
+        const suave = (g2) => { g2.deleteAttribute("color"); mojar(g2, true); return g2; };
         for (const [ids, nm] of [[rest, mname], [up, "suelo_caverna"]]) { if (!ids.length) continue; const g1 = pick(ids), g2 = nm === "suelo_caverna" ? suave(g1) : (g1.attributes.color ? mojar(g1) : g1), t2 = MAT_TEX[nm], vc = !!g2.attributes.color;
           boxMapUV(g2, new THREE.Matrix4(), t2 ? (t2[1] || 3) : 3, false, new THREE.Box3().setFromBufferAttribute(g2.attributes.position));
-          (merged[nm + (vc ? "|vc" : "") + "|casco"] ||= { name: nm, capa: "", color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc, geoms: [] }).geoms.push(g2); }
+          (merged[nm + (vc ? "|vc" : "") + "|casco"] ||= { name: nm, capa: "", color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc, geoms: [], alisar: nm === "suelo_caverna" }).geoms.push(g2); }
         return;
       }
       const hasColor = !!geo.attributes.color; const t = MAT_TEX[mname]; boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3, mname.startsWith("tapiz"), new THREE.Box3().setFromBufferAttribute(geo.attributes.position));
       const capa = /derrame/i.test(o.name) ? "derrame" : ""; const key = mname + (hasColor ? "|vc" : "") + (capa ? "|" + capa : ""); (merged[key] ||= { name: mname, capa, color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc: hasColor, geoms: [] }).geoms.push(geo);
     });
-    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); if (!mg) continue; const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; fondoCoplanar(m, z.id, gr.name, gr.capa); if (RECORTE[z.id]) { m.clippingPlanes = RECORTE[z.id]; m.clipIntersection = true; } const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
+    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); if (!mg) continue; if (gr.alisar) alisarSuelo(mg); const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; fondoCoplanar(m, z.id, gr.name, gr.capa); if (RECORTE[z.id]) { m.clippingPlanes = RECORTE[z.id]; m.clipIntersection = true; } const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
     world.add(grp); z._grp = grp;
     // (2.ª pasada) el perchero del rincón SE (estancia.py: poste en (17,05; 2,05), brazos y sombrero hasta 0,24 m del poste a 1,66 m): un
     // cilindro invisible de 0,26 m (de 0,6 a 1,8 m) no deja meterse bajo los brazos (allí el jugador se agachaba a 1,51–1,58 m y se quedaba así)

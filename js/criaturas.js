@@ -274,6 +274,9 @@ function buildRampas(THREE, groundAt0, geos, TYPES, R, scene) {
       // en el borde de la caja no se rellena (se funde con el suelo)
       const edge = i === 0 || j === 0 || i === nx - 1 || j === nz - 1;
       let f = gg < -9e3 ? gg : Math.min(F[o], (conG2 ? Math.max(gg, G2[o]) : gg) + cap) + 0.03 * Math.sin(x * 5.3 + z * 3.1) * Math.sin(z * 4.7 - x * 2.2) + (Rr > 1.5 ? 0.03 : 0);
+      // (v60) junto al borde de la caja el relleno baja suave hasta el suelo: con el suelo alisado (v58) quedaba como una losa plana que
+      // acababa en un corte recto y vertical sobre el suelo (el usuario lo vio como un error de intersección en la caverna)
+      if (gg > -9e3 && f > gg) { const db = Math.min(i, j, nx - 1 - i, nz - 1 - j) * S, w = Math.min(1, db / 1.0); f = gg + (f - gg) * w * w * (3 - 2 * w); }
       up[o] = !edge && gg > -9e3 && f > gg + 0.05 ? 1 : 0;
       P.push(x, up[o] ? f : (gg > -9e3 ? gg - 0.1 : yb - 14), z);
       const nzc = 0.75 + 0.25 * Math.sin(x * 3.1 + z * 2.3) * Math.sin(z * 1.7 - x * 0.9); C.push(0.12 * nzc, 0.092 * nzc, 0.062 * nzc);
@@ -594,7 +597,27 @@ async function buildBonesV2(ctx) {
       }
     }
     if (rname === "gruta" && rampa) {
-      const rm = new THREE.Mesh(rampa.geo, coreMat); rm.name = "huesos2_rampas"; group.add(rm);
+      // (v60) en la caverna (z > 132) rampas y rellenos llevan la misma tierra que el suelo (zone_caverna_hanwell_suelo_caverna: material,
+      // UV por proyección de caja a escala 4 y el oscurecido de orilla de main.js): con el pardo liso de los montones se leían como losas
+      // claras y rayadas encima de la tierra fotográfica, con bordes rectos (el usuario lo vio como un error de intersección)
+      const sueloCav = scene.getObjectByName("zone_caverna_hanwell_suelo_caverna"), rg = rampa.geo, RP = rg.attributes.position, RI = rg.index.array;
+      if (sueloCav) {
+        const iCav = [], iGru = [];
+        for (let k = 0; k < RI.length; k += 3) ((RP.getZ(RI[k]) + RP.getZ(RI[k + 1]) + RP.getZ(RI[k + 2])) / 3 > 132 ? iCav : iGru).push(RI[k], RI[k + 1], RI[k + 2]);
+        if (iGru.length) { const gg = rg.clone(); gg.setIndex(iGru); const rm = new THREE.Mesh(gg, coreMat); rm.name = "huesos2_rampas"; group.add(rm); }
+        if (iCav.length) {
+          const gc = rg.clone(); gc.setIndex(iCav); gc.deleteAttribute("color"); const g2 = gc.toNonIndexed(), p2 = g2.attributes.position, nv = p2.count;
+          const uv = new Float32Array(nv * 2), col = new Float32Array(nv * 3), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+          for (let k = 0; k < nv; k += 3) { A.fromBufferAttribute(p2, k); B.fromBufferAttribute(p2, k + 1); C.fromBufferAttribute(p2, k + 2); B.sub(A); C.sub(A); const f = B.cross(C);
+            const ax = Math.abs(f.x), ay = Math.abs(f.y), az = Math.abs(f.z), e = (ay >= ax && ay >= az) ? 1 : (ax >= az ? 0 : 2);
+            for (let v = k; v < k + 3; v++) { const x = p2.getX(v), y = p2.getY(v), z = p2.getZ(v);
+              uv[2 * v] = (e === 0 ? z : x) / 4; uv[2 * v + 1] = (e === 1 ? z : y) / 4;
+              let w = 1; if (x >= 5 && x <= 49 && z >= 151.5 && z <= 206) { const tt = Math.min(1, Math.max(0, (y + 42.85) / -0.6)); w = 1 - 0.52 * tt * tt * (3 - 2 * tt); }
+              col[3 * v] = col[3 * v + 1] = col[3 * v + 2] = w; } }
+          g2.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g2.setAttribute("color", new THREE.BufferAttribute(col, 3));
+          const rc2 = new THREE.Mesh(g2, sueloCav.material); rc2.name = "huesos2_rampas_caverna"; group.add(rc2);
+        }
+      } else { const rm = new THREE.Mesh(rampa.geo, coreMat); rm.name = "huesos2_rampas"; group.add(rm); }
       rampaCol = new THREE.Mesh(rampa.geo, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })); rampaCol.name = "col_rampas_huesos"; // (2.ª vuelta) por las dos caras: con FrontSide los rayos del cuerpo atravesaban por detrás el pie de las rampas y se entraba debajo
     }
     regions.push({ name: rname, levels: new Set(R.levels), lod: R.lod || [8.5, 26], group, chunks: chunkList, ims, n });

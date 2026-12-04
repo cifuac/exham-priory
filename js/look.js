@@ -184,7 +184,7 @@ ${isLeadedGlass ? `{ if (lkGlassAA > 0.5) {
   float a = clamp(0.04 + lead * 0.78, 0.0, 0.86);
   diffuseColor = vec4(mix(paneCol, leadCol, clamp(lead / max(a, 1e-4), 0.0, 1.0)), a);
 } }` : ""}
-{ vec3 lkN = abs(normalize(cross(dFdx(vLkW), dFdy(vLkW)))); lkN = pow(lkN, vec3(4.0)); lkN /= max(1e-4, lkN.x+lkN.y+lkN.z);
+{ vec3 lkC = cross(dFdx(vLkW), dFdy(vLkW)); vec3 lkN = dot(lkC, lkC) > 1e-24 ? abs(normalize(lkC)) : vec3(0.0, 1.0, 0.0); /* (v60) triángulos casi degenerados (puerta gótica de Hanwell): cross = 0 y normalize daba NaN: píxel negro con un halo que titilaba */ lkN = pow(lkN, vec3(4.0)); lkN /= max(1e-4, lkN.x+lkN.y+lkN.z);
   vec4 nl = lkTri(vLkW, lkN, 0.09), ng = lkTri(vLkW, lkN, 0.85);
   float m = 1.0 + lkAmt*(lkMot.x*(nl.r-0.5)*2.0 + lkMot.y*(ng.g-0.5)*2.0);
   diffuseColor.rgb *= m;
