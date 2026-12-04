@@ -138,6 +138,24 @@ function makePatternedCatGeometry(THREE, baseGeo, pattern) {
 //   otras salen oscuras: la tinta entre los huesos de las láminas 06/07/10).
 // =========================================================================
 const H2_CHUNK = 8.0;
+// v57: la gruta tenía ~63 000 huesos sueltos encima de un suelo también pintado de huesos; el usuario lo veía recargado y de poca calidad.
+// Fuera de los montones se conservan racimos (ruido de baja frecuencia) con calvas de tierra entre ellos y una pizca dispersa.
+const h2Hash = (i) => { let h = Math.imul((i | 0) ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+function h2Noise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+  const v = (a, b) => h2Hash(Math.imul(a, 73856093) ^ Math.imul(b, 19349663));
+  return (v(xi, zi) * (1 - sx) + v(xi + 1, zi) * sx) * (1 - sz) + (v(xi, zi + 1) * (1 - sx) + v(xi + 1, zi + 1) * sx) * sz;
+}
+function h2Keep(i, x, z, cores) {
+  for (const [cx, , cz, rx, rz, , yaw] of cores || []) {
+    if (Math.abs(x - cx) > rx * 1.5 || Math.abs(z - cz) > rx * 1.5) continue;
+    const c = Math.cos(yaw), s = Math.sin(yaw), u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c;
+    if ((u / (rx * 1.35)) ** 2 + (v / (rz * 1.35)) ** 2 < 1) return true; // el montón y su falda
+  }
+  const n = 0.65 * h2Noise(x / 7, z / 7) + 0.35 * h2Noise(x / 2.6 + 17.3, z / 2.6 - 5.1);
+  const p = 0.08 + 0.6 * Math.min(1, Math.max(0, (n - 0.45) / 0.28));   // ~27 % de los sueltos (11 300 de 41 000)
+  return h2Hash(i * 7919 + 13) < p;
+}
 const H2_TINY = new Set(["vertebra", "clavicula", "mano", "pie", "perone"]);
 const H2_SMALL = new Set(["costilla", "mandibula", "escapula", "radio"]);
 // claros sin huesos sueltos alrededor de los esqueletos completos de Meshy (props.json: esq_gruta_*, esq_sima_a, esq_cripta_a), para que se lean como figuras
@@ -402,6 +420,7 @@ async function buildBonesV2(ctx) {
       const o = i * st;
       const t = d[o], x = d[o + 1] / enc[0], y = d[o + 2] / enc[1] + dy, z = d[o + 3] / enc[2];
       if (H2_CLAROS.some((c) => (x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2])) continue; // claro alrededor de los esqueletos completos (props.json)
+      if (rname === "gruta" && i < nPlan && !h2Keep(i, x, z, R.cores)) continue; // v57: suelo menos recargado (montones intactos)
       const key = (i >= nPlan ? 1 << 28 : 0) + Math.floor((x - minx) / H2_CHUNK) * 4096 + Math.floor((z - minz) / H2_CHUNK);
       let c = chunks.get(key);
       if (!c) { c = { items: [], min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] }; chunks.set(key, c); }
@@ -590,27 +609,9 @@ async function buildBonesV2(ctx) {
     });
   }
 
-  // suelo de la gruta: la textura de recortable (cráneos como discos: «monedas» vistas de canto) se cambia por un lecho de
-  // huesos renderizado desde arriba con estas mismas piezas y entintado (blender/criaturas/huesos2_suelo*.py)
-  if (plan.regions.gruta) {
-    const floors = [];
-    scene.traverse((o) => { if (o.isMesh && /^gruta_suelo_(huesos|tuneles)$/.test(o.name) && o.material && o.material.map) floors.push(o); });
-    if (floors.length) {
-      const L = ctx.texLoader || new THREE.TextureLoader();
-      L.load("assets/criaturas/suelo_huesos3.jpg", (tex) => {
-        for (const o of floors) {
-          const old = o.material.map;
-          const t = tex.clone();
-          t.flipY = old.flipY; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-          t.anisotropy = Math.max(8, old.anisotropy || 1); t.offset.copy(old.offset); t.repeat.copy(old.repeat); t.rotation = old.rotation; t.channel = old.channel;
-          t.needsUpdate = true;
-          o.material.map = t; if (o.material.color) o.material.color.setScalar(1.45); // el lecho de huesos pintado es muy oscuro (media 55/255)
-          o.material.needsUpdate = true;
-        }
-        hidden.push("suelo:" + floors.map((o) => o.name).join(","));
-      }, undefined, (e) => console.warn("criaturas: suelo_huesos3.jpg", e));
-    }
-  }
+  // (v57) el suelo de la gruta ya no se cambia aquí: los materiales suelo_huesos / suelo_huesos_hondo van por el manifiesto de texturas
+  // (assets/textures/painted/manifest.json → g_suelo_gruta.jpg, tierra realista generada con Gemini, con anti-repetición y relieve).
+  // El lecho de huesos pintado (suelo_huesos3.jpg) sumaba una segunda capa de huesos bajo los 3D y el usuario la veía de dibujo pobre.
 
   const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), tmpS = new THREE.Sphere(), camP = new THREE.Vector3();
   const MARGIN = 3.0;
