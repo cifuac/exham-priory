@@ -177,6 +177,7 @@ function escSuelo(x) {
 }
 // (v64) solo quedan los claros de los dos esqueletos de la gruta (esq_gruta_a, esq_gruta_c): los demás se retiraron (un ejemplar por modelo)
 const H2_CLAROS = [[-8.5, 51.5, 1.35], [-10.5, 57.5, 1.25],
+  [-4.5, 56.0, 1.1], [14.0, 72.0, 1.3], [21.5, 75.5, 1.1], [25.0, 79.5, 1.0], [-23.8, 11.8, 1.2], // (v65) esqueletos nuevos: defensa, pareja, cuadrúpedo, de rodillas, huida (pie de la escalera)
   [10.34, 51.36, 2.15], [10.86, 53.5, 0.85], [11.18, 54.76, 0.85]]; // (v56) cámara y corredor del túmulo de Trask (gruta_piezas.py: build_camara_trask)
 
 // RAMPAS DE HUESOS (28-nov, barrido de bolsillos con la física real): taludes de huesos que sacan de hoyos sin salida. a = pie (en el

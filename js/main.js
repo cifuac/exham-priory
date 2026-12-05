@@ -271,7 +271,8 @@ function texHueso(tx, key, T) {
   if (HUESO_TX.has(key)) return HUESO_TX.get(key);
   const im = tx.image, w = im.width, h = im.height, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h), a = d.data;
-  for (let i = 0; i < a.length; i += 4) { const L = Math.min(1, (0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) / 255 * T[3]);
+  const cap = T[4] ?? 1; // (v65) techo suave de luminancia: los cráneos claros de Meshy 7 salían como discos de papel blanco
+  for (let i = 0; i < a.length; i += 4) { let L = Math.min(1, (0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) / 255 * T[3]); if (L > cap * 0.8) L = cap * 0.8 + (L - cap * 0.8) * 0.35;
     a[i] = 255 * Math.min(1, L * T[0]); a[i + 1] = 255 * Math.min(1, L * T[1]); a[i + 2] = 255 * Math.min(1, L * T[2]); a[i + 3] = 255; }
   g.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.flipY = tx.flipY; t.wrapS = tx.wrapS; t.wrapT = tx.wrapT; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -320,7 +321,9 @@ for (const p of PROPS) {
     root.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(root); const c2 = b2.getCenter(new THREE.Vector3());
     const holder = new THREE.Group(); holder.name = "prop_" + p.id; holder.add(root);
     root.position.set(-c2.x, (p.pivot === "center" ? -c2.y : -b2.min.y), -c2.z);
-    holder.position.set(p.pos[0], p.pos[1], p.pos[2]); holder.rotation.y = (p.rotY || 0) * Math.PI / 180; if (p.stretch) holder.scale.set(p.stretch[0], p.stretch[1], p.stretch[2]);
+    holder.position.set(p.pos[0], p.pos[1], p.pos[2]); holder.rotation.y = (p.rotY || 0) * Math.PI / 180;
+    if (p.rotX || p.rotZ) { holder.rotation.order = "YXZ"; holder.rotation.x = (p.rotX || 0) * Math.PI / 180; holder.rotation.z = (p.rotZ || 0) * Math.PI / 180; } // (v65) inclinación (p. ej. tendido en una rampa), en ejes locales tras el giro
+    if (p.stretch) holder.scale.set(p.stretch[0], p.stretch[1], p.stretch[2]);
     const base = p.file.split("/").pop().replace(/\.(glb|wasm)$/, ""); let ao = null;
     if (p.ao !== false) { try { const r = await fetch(`assets/props/ao/${base}_ao.png`, { method: "HEAD" }); if (r.ok) { ao = texLoader.load(`assets/props/ao/${base}_ao.png`); ao.channel = 0; ao.flipY = false; } } catch (e) {} } // "ao": false en props.json = sin mapa AO (evita el 404)
     root.traverse(o => { if (o.isMesh && p.uvShift && o.geometry.attributes.uv) { // (v60) islas de UV que caen en una zona oscura de la textura (puerta_hanwell: una «muesca» negra en lo alto del arco)
@@ -330,7 +333,11 @@ for (const p of PROPS) {
           if (h > sh.minH && u >= u0 && u <= u1 && v >= v0 && v <= v1) { uvA.setX(i, u + sh.du); nmv++; } }
         if (!nmv) console.warn("uvShift sin vértices", p.id, sh.box); }
       uvA.needsUpdate = true; } });
-    root.traverse(o => { if (o.isMesh) { const m = o.material; const tm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, map: m && m.map ? (p.hueso ? texHueso(m.map, p.file + "|" + p.hueso.join(), p.hueso) : p.texSuave ? texSuave(m.map, p.file + "|suave", p.texSuave) : m.map) : null }); if (tm.map) tm.map.colorSpace = THREE.SRGBColorSpace; if (!tm.map && m && m.color) tm.color.copy(m.color); if (p.tint) tm.color.multiply(new THREE.Color(p.tint)); if (p.gain) tm.color.multiplyScalar(p.gain); if (p.glow && tm.map) { tm.emissive = new THREE.Color(p.tint || "#ffffff").multiplyScalar(p.glow); tm.emissiveMap = tm.map; } if (ao) { tm.aoMap = ao; tm.aoMapIntensity = 0.9; } if (LOOK.patchMaterial) { try { LOOK.patchMaterial(tm, "prop_" + p.id); } catch (e) {} } o.material = tm; } });
+    root.traverse(o => { if (o.isMesh) { const m = o.material; const tm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, map: m && m.map ? (p.hueso ? texHueso(m.map, p.file + "|" + p.hueso.join(), p.hueso) : p.texSuave ? texSuave(m.map, p.file + "|suave", p.texSuave) : m.map) : null }); if (tm.map) tm.map.colorSpace = THREE.SRGBColorSpace; if (!tm.map && m && m.color) tm.color.copy(m.color); if (p.tint) tm.color.multiply(new THREE.Color(p.tint)); if (p.gain) tm.color.multiplyScalar(p.gain); if (p.glow && tm.map) { tm.emissive = new THREE.Color(p.tint || "#ffffff").multiplyScalar(p.glow); tm.emissiveMap = tm.map; } if (ao) { tm.aoMap = ao; tm.aoMapIntensity = 0.9; } if (p.oro && o.geometry.attributes.position) { // (v65) el sello del anillo (isla UV propia que Meshy modeló en el dorso de la mano; la textura hueso lo dejaba blanco): color por vértice
+        const n = o.geometry.attributes.position.count, col = new Float32Array(n * 3).fill(1), G = p.oro.k || [1.12, 0.9, 0.42];
+        for (const i of p.oro.v) if (i < n) { col[3 * i] = G[0]; col[3 * i + 1] = G[1]; col[3 * i + 2] = G[2]; }
+        o.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3)); tm.vertexColors = true; }
+      if (LOOK.patchMaterial) { try { LOOK.patchMaterial(tm, "prop_" + p.id); } catch (e) {} } o.material = tm; } });
     scene.add(holder); holder.updateMatrixWorld(true);
     if (p.aplanar) root.traverse(o => { if (!o.isMesh) return; // (v60) aplana a un plano de mundo z = cte los vértices de una caja (puerta_hanwell: la ranura abierta del arco)
       const [x0, x1, y0, y1, z0, z1] = p.aplanar.box, P = o.geometry.attributes.position, N = o.geometry.attributes.normal, inv = o.matrixWorld.clone().invert(), nm = new THREE.Matrix3().getNormalMatrix(inv).transpose(), v = new THREE.Vector3(); let k = 0;
