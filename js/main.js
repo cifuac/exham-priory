@@ -494,6 +494,56 @@ for (const z of ZONES) {
   } catch (e) { console.warn("zona", z.id, e); }
 }
 for (const p of BLOQUES) { try { crearBloque(p); } catch (e) { console.warn("bloque", p.id, e); } } // (v64) poyos de piedra (props.json: «bloque»)
+// (v66) paja de verdad en las diez celdas sajonas: la calcomanía «estiércol» (pajas dibujadas como rayas) se veía falsa de cerca.
+// Miles de briznas instanciadas (cintas planas de paja pisada, 7-13 mm de ancho), en manojos con una dirección dominante, más espesas hacia el fondo
+// y las paredes; la calcomanía queda debajo, oscurecida, como tierra sucia. El sello antiguo del suelo (gruta_piezas) sobra:
+// el del anillo está ahora en la mano del esqueleto de la celda 5.
+function crearPaja() {
+  // celdas: las mismas cuentas que gruta_piezas.py (calcomanías sajon_g_paja_i, fundidas en zone_gruta_estiercol)
+  const cells = []; for (let i = 0; i < 10; i++) cells.push({ x0: -22.15 + 2.3 * i + 0.2, x1: Math.min(-22.15 + 2.3 * (i + 1) - 0.2, 1.6), z0: 101.65, z1: 104.55, y0: -39.9 });
+  let host = null; scene.traverse((o) => { if (o.isMesh && o.name === "zone_gruta_estiercol") host = o; if (o.name === "zone_gruta_sello_bronce") o.visible = false; });
+  if (!host) return;
+  host.material = host.material.clone(); host.material.color.multiplyScalar(0.8); // las rayas pintadas retroceden: queda tierra sucia bajo la paja
+  let seed = 1234567; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const items = [];
+  for (const { x0, x1, z0, z1, y0 } of cells) {
+    const W = x1 - x0, D = z1 - z0;
+    const nClumps = Math.round(W * D * 11);
+    for (let c = 0; c < nClumps; c++) {
+      // manojos: más hacia el fondo (z0) y junto a las paredes laterales
+      let cx, cz, ok = false;
+      for (let t = 0; t < 8 && !ok; t++) { cx = x0 + rnd() * W; cz = z0 + rnd() * D; const fondo = 1 - (cz - z0) / D, pared = 1 - Math.min(cx - x0, x1 - cx) / (W / 2); ok = rnd() < 0.35 + 0.45 * fondo + 0.3 * pared; }
+      const dir = rnd() * Math.PI, n = 12 + Math.floor(rnd() * 24), rad = 0.12 + rnd() * 0.22, alto = 0.004 + rnd() * 0.014 * (1 - (cz - z0) / D * 0.6);
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * 6.283, rr = rad * Math.sqrt(rnd()), px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr;
+        if (px < x0 + 0.02 || px > x1 - 0.02 || pz < z0 + 0.02 || pz > z1 + 0.15) continue;
+        const L = 0.06 + 0.3 * Math.pow(rnd(), 1.5), r = 0.0035 + rnd() * 0.003, yaw = dir + (rnd() - 0.5) * 1.1, pitch = (rnd() - 0.5) * (rnd() < 0.04 ? 0.3 : 0.05);
+        const h = y0 + 0.002 + alto * Math.pow(rnd(), 1.4) * (1 - rr / (rad + 1e-6) * 0.6);
+        const tono = rnd(), sucio = rnd();
+        const col = sucio < 0.78 ? [0.84 - 0.14 * tono, 0.73 - 0.13 * tono, 0.48 - 0.1 * tono] : sucio < 0.95 ? [0.8 - 0.12 * tono, 0.69 - 0.1 * tono, 0.45 - 0.07 * tono] : [0.62, 0.55, 0.42];
+        items.push([px, h, pz, yaw, pitch, L, r, col]);
+      }
+    }
+    // briznas sueltas por toda la celda y algunas asomando bajo la reja
+    const nSueltas = Math.round(W * D * 120);
+    for (let k = 0; k < nSueltas; k++) {
+      const px = x0 + rnd() * W, pz = z0 + rnd() * (D + 0.2), L = 0.04 + 0.2 * Math.pow(rnd(), 1.8), r = 0.003 + rnd() * 0.0025, tono = rnd();
+      items.push([px, y0 + 0.0015 + rnd() * 0.006, pz, rnd() * 6.283, (rnd() - 0.5) * 0.08, L, r, [0.76 - 0.2 * tono, 0.66 - 0.18 * tono, 0.43 - 0.12 * tono]]);
+    }
+  }
+  // cinta de paja pisada: largo 1 en x, ancho 1 en z, con un leve pliegue en V (la cara mira arriba: recibe luz y no se vuelve un trazo de tinta)
+  const P = [], I = []; for (const sx of [-0.5, 0.5]) for (const [yy, zz] of [[0, -0.5], [0.16, 0], [0, 0.5]]) P.push(sx, yy, zz);
+  I.push(0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4);
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+  const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, side: THREE.DoubleSide }); if (LOOK.patchMaterial) { try { LOOK.patchMaterial(m, "paja"); } catch (e) {} }
+  const im = new THREE.InstancedMesh(g, m, items.length); im.name = "paja_celdas_nocol";
+  const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, "YZX"), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color();
+  items.forEach(([x, y, z, yaw, pitch, L, r, col], i) => { e.set(0, yaw, pitch); q.setFromEuler(e); v.set(x, y, z); sc.set(L, r, r * 2); M4.compose(v, q, sc); im.setMatrixAt(i, M4); im.setColorAt(i, c.setRGB(col[0], col[1], col[2])); });
+  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere();
+  host.updateWorldMatrix(true, false); im.applyMatrix4(host.matrixWorld.clone().invert()); host.add(im); // hereda la visibilidad de la zona
+  window.__paja = { n: items.length };
+}
+try { crearPaja(); } catch (e) { console.warn("paja", e); }
 // zonas visibles desde cada nivel (las demás no se dibujan; siguen colisionando)
 const ZONA_VIS = {
   L0: ["exterior", "exterior_veg", "estancia", "estudio", "torre"], L1: ["estancia", "exterior", "exterior_veg", "estudio", "torre", "cripta"], L2: ["estudio", "estancia", "exterior", "exterior_veg", "torre"],
