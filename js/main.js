@@ -544,6 +544,18 @@ function crearPaja() {
   window.__paja = { n: items.length };
 }
 try { crearPaja(); } catch (e) { console.warn("paja", e); }
+// (6-dic) los cojines de los asientos de ventana de la gran estancia (malla «tela», color casi negro) se veían como losas negras con
+// sombreado de trama; la lámina 02_estancia no tiene cojines y el ventanal norte y el del gato ya eran de piedra: se quitan los tres
+function quitarCojines() {
+  let m = null; scene.traverse((o) => { if (o.isMesh && o.name === "zone_estancia_tela") m = o; });
+  if (!m || !m.geometry.index) { console.warn("cojines: sin malla zone_estancia_tela"); return; }
+  const g = m.geometry, p = g.attributes.position, I = g.index, v = new THREE.Vector3(), en = new Uint8Array(p.count), keep = [];
+  m.updateMatrixWorld(true);
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); en[i] = v.y > 0.5 && v.y < 0.7 && v.z > 11.05 && v.z < 11.8 ? 1 : 0; }
+  for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (!(en[a] && en[b] && en[c])) keep.push(a, b, c); }
+  if (keep.length < I.count) { g.setIndex(keep); window.__cojinesQuitados = (I.count - keep.length) / 3; }
+}
+try { quitarCojines(); } catch (e) { console.warn("cojines", e); }
 // zonas visibles desde cada nivel (las demás no se dibujan; siguen colisionando)
 const ZONA_VIS = {
   L0: ["exterior", "exterior_veg", "estancia", "estudio", "torre"], L1: ["estancia", "exterior", "exterior_veg", "estudio", "torre", "cripta"], L2: ["estudio", "estancia", "exterior", "exterior_veg", "torre"],

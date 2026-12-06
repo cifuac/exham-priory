@@ -83,9 +83,26 @@ function vidrieras() {
   ];
   for (const [x0, x1, y0, y1, z, nz] of V) {
     const w = x1 - x0 - 0.02, h = y1 - y0 - 0.02;
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    const q = new THREE.Mesh(geoVidriera(w, h), m);
     place(q, [(x0 + x1) / 2, (y0 + y1) / 2, z], [0, 0, nz]); q.name = "pintura_vidriera"; g.add(q);
   }
+}
+
+// (6-dic) vidriera_vidrio.jpg (448×960) trae, bajo el vidrio, un alféizar de piedra pintado y 150 px de relleno negro: antes la imagen
+// entera se estiraba sobre el vano y ese tercio bajo salía como una franja de piedra y dos paños negros sobre el asiento. Ahora solo se usa
+// el vidrio (filas 0-613) y cada luz toma su trozo con el mismo paso en ancho y en alto (los rombos no se deforman); el parteluz pintado
+// (columnas 198-237) cae justo detrás del de piedra, de 11 cm y en el centro del vano (medido con rayos en los cinco ventanales).
+function geoVidriera(w, h) {
+  const IW = 448, IH = 960, VH = 613, ML = 198, MR = 237, PL = 0.055;
+  const pxm = VH / h, px = Math.min((w / 2 - PL) * pxm, ML - 2, IW - 2 - MR);
+  const xs = [-w / 2, -PL, PL, w / 2], us = [ML - px, ML, MR, MR + px].map((c) => c / IW), v0 = 1 - VH / IH;
+  const pos = [], uv = [], nor = [], idx = [];
+  for (const [y, v] of [[-h / 2, v0], [h / 2, 1]]) for (let i = 0; i < 4; i++) { pos.push(xs[i], y, 0); uv.push(us[i], v); nor.push(0, 0, 1); }
+  for (let i = 0; i < 3; i++) idx.push(i, i + 1, i + 5, i, i + 5, i + 4);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  return g;
 }
 
 // ---------------------------------------------------------------- 2. estudio: lomos de libros y el cuadro pequeño
