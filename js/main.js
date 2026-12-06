@@ -53,7 +53,7 @@ const paint = new PaintPipeline(renderer, scene, camera);
 // campo de visión: 68° verticales en apaisado; en vertical (móvil) se abre para que el horizontal no baje de ~50° (antes 35°: «túnel»)
 function fitFov() { const a = innerWidth / innerHeight; camera.aspect = a; camera.fov = a >= 1 ? 68 : Math.min(88, Math.max(68, 2 * Math.atan(Math.tan(29 * Math.PI / 180) / a) * 180 / Math.PI)); camera.updateProjectionMatrix(); }
 fitFov();
-addEventListener("resize", () => { fitFov(); renderer.setSize(innerWidth, innerHeight); paint.setSize(innerWidth, innerHeight); });
+addEventListener("resize", () => { fitFov(); renderer.setSize(innerWidth, innerHeight); paint.setSize(innerWidth, innerHeight); tick._repinta = true; }); // (v69) con una lámina abierta, un solo fotograma tras cambiar el tamaño
 addEventListener("keydown", (e) => { if (e.code === "KeyP") paint.enabled = !paint.enabled; });
 
 // cielo de atardecer de julio: cúpula con gradiente (ilustración)
@@ -407,6 +407,7 @@ for (const z of ZONES) {
  }
       if (/telara/i.test(o.name) || /telara/i.test(mname)) return; // sin telarañas (el usuario las quitó: se leían como rejillas rotas)
       const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+      if (z.id === "ruinas" && /^ruinas_ing_(forro|roca)$/.test(o.name)) { try { if (arregloCocina(o.name, geo) === false) return; } catch (e) { console.warn("cocina", o.name, e); } } // (v69)
       // (v58) el barro de la caverna («tierra») traía un color por vértice de 0,11: con la tierra fotográfica salía en manchas negras; queda solo algo más húmedo
       if (z.id === "caverna_hanwell" && /^piedra_caverna/.test(mname) && geo.attributes.color && !/^caverna_casco/.test(o.name)) mojar(geo);
       if (z.id === "caverna_hanwell" && mname === "suelo_caverna" && geo.attributes.color) { const cc = geo.attributes.color; for (let i = 0; i < cc.count; i++) cc.setXYZ(i, 0.55 + 0.45 * cc.getX(i), 0.55 + 0.45 * cc.getY(i), 0.55 + 0.45 * cc.getZ(i)); cc.needsUpdate = true; }
@@ -556,6 +557,75 @@ function quitarCojines() {
   if (keep.length < I.count) { g.setIndex(keep); window.__cojinesQuitados = (I.count - keep.length) / 3; }
 }
 try { quitarCojines(); } catch (e) { console.warn("cojines", e); }
+// (6-dic, v69) cripta de los nichos (ruinas_c.py): los bloques de relleno de los muros («núcleo», casi negros) empiezan 2 cm detrás
+// de la fachada y su cara delantera tapaba las 75 bocas de nicho, que se veían como agujeros negros. Se quita esa cara: detrás están
+// las cavidades de piedra (52 cm). Los huesos de dentro los pone criaturas.js (osarioNichos).
+function abrirNichos() {
+  let m = null; scene.traverse((o) => { if (o.isMesh && o.name === "zone_ruinas_tierra") m = o; });
+  if (!m || !m.geometry.index) { console.warn("nichos: sin malla zone_ruinas_tierra"); return; }
+  const g = m.geometry, p = g.attributes.position, c = g.attributes.color, I = g.index, v = new THREE.Vector3(), keep = [];
+  const PL = [["x", -3.62, "z", 76.8, 84.8], ["x", 6.72, "z", 74.9, 85.1], ["z", 75.28, "x", -4.6, 7.4], ["z", 84.72, "x", -4.6, 7.4]];
+  m.updateMatrixWorld(true);
+  const cara = new Int8Array(p.count).fill(-1);
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+    if (v.y < -47.75 || v.y > -44.4 || (c && c.getX(i) + c.getY(i) + c.getZ(i) > 0.3)) continue;
+    PL.forEach(([a, k, b, lo, hi], j) => { if (Math.abs(v[a] - k) < 0.006 && v[b] > lo && v[b] < hi) cara[i] = j; });
+  }
+  for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), d = I.getX(t + 2); if (!(cara[a] >= 0 && cara[a] === cara[b] && cara[a] === cara[d])) keep.push(a, b, d); }
+  if (keep.length < I.count) { g.setIndex(keep); window.__nichosAbiertos = (I.count - keep.length) / 3; }
+}
+try { abrirNichos(); } catch (e) { console.warn("nichos", e); }
+
+// (v69) cocina inglesa de 1610 (blender/zones/ruinas_d.py), arreglada al cargar la zona (antes de fusionar y de la colisión):
+// · por fuera, el forro de tablas oscuras de los muros largos se leía como rejas negras con malla (el sombreado cruza las superficies
+//   oscuras): se quita y queda a la vista el entramado de madera con relleno de cal, como por dentro; en los hastiales solo se conserva
+//   el tablado del triángulo, sobre la carrera superior;
+// · los cuatro peñascos de fuera (esquinas este y oeste, y el del pie del muro sur) tapaban y atravesaban las fachadas: fuera;
+// · por dentro, la roca de la esquina sureste no se aplanaba dentro del grosor del muro este y salía atravesando la pared encalada junto a
+//   la puerta: ahora no pasa de los muros este y oeste y, por debajo de 2,75 m, se queda contra el muro sur (z ≥ 77,05), como el resto.
+function componentesGeo(geo) {
+  const p = geo.attributes.position, I = geo.index, n = p.count, id = new Int32Array(n), mapa = new Map();
+  for (let i = 0; i < n; i++) { const k = Math.round(p.getX(i) * 1e4) + "," + Math.round(p.getY(i) * 1e4) + "," + Math.round(p.getZ(i) * 1e4); let j = mapa.get(k); if (j === undefined) { j = mapa.size; mapa.set(k, j); } id[i] = j; }
+  const par = new Int32Array(mapa.size); for (let i = 0; i < par.length; i++) par[i] = i;
+  const raiz = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const nt = I ? I.count : n, gi = (t) => (I ? I.getX(t) : t);
+  for (let t = 0; t < nt; t += 3) { const a = raiz(id[gi(t)]), b = raiz(id[gi(t + 1)]); if (a !== b) par[b] = a; const c = raiz(id[gi(t + 2)]); if (c !== a) par[c] = a; }
+  const comp = new Int32Array(n); for (let i = 0; i < n; i++) comp[i] = raiz(id[i]);
+  return { comp, nt, gi };
+}
+function arregloCocina(nombre, geo) {
+  const X0 = 45, X1 = 55, Z0 = 71, Z1 = 78, TOP = -36.45, p = geo.attributes.position, { comp, nt, gi } = componentesGeo(geo);
+  const caja = new Map(); // por pieza: [minx, maxx, cx, cy, cz, nVert]
+  for (let i = 0; i < p.count; i++) { const k = comp[i], x = p.getX(i); let b = caja.get(k); if (!b) caja.set(k, b = [1e9, -1e9, 0, 0, 0, 0]);
+    b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); b[2] += x; b[3] += p.getY(i); b[4] += p.getZ(i); b[5]++; }
+  const fuera = new Set(), keep = [];
+  if (nombre === "ruinas_ing_forro") {
+    for (const [k, b] of caja) if (b[1] - b[0] > 0.07) fuera.add(k); // tabla de muro largo (delgada en z): fuera; las del hastial son delgadas en x
+    const col = geo.attributes.color; // el tablado del hastial, algo más claro (madera curtida): oscuro, el sombreado lo rayaba como una reja
+    for (let i = 0; i < p.count; i++) if (!fuera.has(comp[i])) { if (p.getY(i) < TOP - 0.22) p.setY(i, TOP - 0.22); if (col) col.setXYZ(i, Math.min(1, col.getX(i) * 1.4), Math.min(1, col.getY(i) * 1.4), Math.min(1, col.getZ(i) * 1.4)); }
+    if (col) col.needsUpdate = true;
+  } else {
+    // peñascos exteriores de ruinas_d.py (rock_blobs, lado 2, y la peña redondeada a z 79,3): centro y semiejes
+    const PEN = [[55.75, -38.45, 73.0, 1.15, 2.25, 2.45], [44.30, -38.60, 77.8, 1.15, 2.15, 1.55], [44.20, -38.80, 71.2, 1.05, 1.95, 1.35], [49.20, -39.30, 79.30, 0.95, 0.95, 0.85]];
+    const RESTO = [[53.55, -38.35, 78.05], [54.85, -37.85, 77.25], [54.55, -39.25, 79.35], [52.85, -39.15, 77.65], [53.8, -35.85, 77.35], [52.35, -36.15, 76.75], [51.2, -36.45, 77.25], [50.1, -36.6, 76.75], [49.15, -36.55, 77.35], [50.25, -38.3, 77.85], [50.45, -37.45, 77.3], [50.55, -38.65, 77.28], [50.48, -39.55, 77.12], [49.95, -39.68, 77.32], [46.05, -36.5, 77.85]];
+    for (const [k, b] of caja) { if (b[5] < 30) continue; const c = [b[2] / b[5], b[3] / b[5], b[4] / b[5]];
+      const d2 = (q) => (c[0] - q[0]) ** 2 + (c[1] - q[1]) ** 2 + (c[2] - q[2]) ** 2;
+      let mejor = 1e9, esPen = false; for (const q of PEN) { const d = d2(q); if (d < mejor) { mejor = d; esPen = Math.hypot((c[0] - q[0]) / q[3], (c[1] - q[1]) / q[4], (c[2] - q[2]) / q[5]) < 1; } }
+      for (const q of RESTO) if (d2(q) < mejor) { esPen = false; break; }
+      if (esPen) fuera.add(k); }
+    const ruido = (x, y, z) => Math.abs(Math.sin(x * 3.1 + y * 1.7) * Math.cos(z * 2.3 - y * 2.9));
+    for (let i = 0; i < p.count; i++) { const k = comp[i]; if (fuera.has(k) || caja.get(k)[5] < 30) continue;
+      let x = p.getX(i); const y = p.getY(i), z = p.getZ(i);
+      if (z > Z0 - 0.15 && z < Z1 + 0.15) { if (x > X1 - 0.13) x = X1 - 0.13 - 0.04 * ruido(x, y, z); else if (x < X0 + 0.13) x = X0 + 0.13 + 0.04 * ruido(x, y, z); p.setX(i, x); }
+      if (x > X0 && x < X1 && z < 77.05 && y < -37.25) p.setZ(i, 77.05 + 0.1 * ruido(x, y, z)); }
+  }
+  if (!fuera.size) { p.needsUpdate = true; return; }
+  for (let t = 0; t < nt; t += 3) { const a = gi(t); if (!fuera.has(comp[a])) keep.push(a, gi(t + 1), gi(t + 2)); }
+  if (!keep.length) return false;
+  geo.setIndex(keep); p.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+  window.__cocina = Object.assign(window.__cocina || {}, { [nombre]: fuera.size });
+}
 // zonas visibles desde cada nivel (las demás no se dibujan; siguen colisionando)
 const ZONA_VIS = {
   L0: ["exterior", "exterior_veg", "estancia", "estudio", "torre"], L1: ["estancia", "exterior", "exterior_veg", "estudio", "torre", "cripta"], L2: ["estudio", "estancia", "exterior", "exterior_veg", "torre"],
@@ -1177,7 +1247,7 @@ function onLaminaOpen() { controls.unlock(); }
 function onLaminaClose(l) {
   if (l && l.id === "L15") { // Hanwell
     ui.codice.precargar(LAMINAS.find(x => x.id === "L16"));
-    ui.fade("«Estas cosas y otras, según cuentan, decía yo cuando me encontraron en medio de las tinieblas tres horas después.»<br><br>Exham Priory ha volado por los aires. Me han encerrado en esta enrejada habitación de Hanwell.", 5200).then(() => { teleport("L8"); setTimeout(() => { ui.unfade(); setTimeout(() => ui.openLamina(LAMINAS.find(x => x.id === "L16")), 1400); }, 300); });
+    ui.fade("«Estas cosas y otras, según cuentan, decía yo cuando me encontraron en medio de las tinieblas tres horas después.»<br><br>Exham Priory ha volado por los aires. Me han encerrado en esta enrejada habitación de Hanwell.", 5200).then(() => { teleport("L8"); setTimeout(() => ui.unfade(), 300); }); // (6-dic) la lámina XVI ya no se abre sola: el aviso «E · Abrir la lámina XVI» deja elegir
     return;
   }
   if (!isTouch) controls.lock();
@@ -1459,7 +1529,12 @@ function tick() {
     } // (la luz del farol junto al altar se aviva en flamesTick; farol1, luz base dentro de dropBaseLightsIn, no está en la escena)
   flamesTick(t); // llamas que tiemblan sobre su mecha y faroles que oscilan (antes: dyn.farol_0_llama.scale.y, que hacía subir y bajar la bola 7 m)
   sky.position.copy(camera.position);
-  if (ui.open && ((tick._skip = ((tick._skip || 0) + 1) % 3) !== 0 || performance.now() - ui.openT < 650)) return; // con una lámina abierta el 3D queda detrás, desenfocado: basta 1 de cada 3 fotogramas; y ninguno mientras entra (6-dic: daba tirones a la entrada)
+  // con una lámina abierta el 3D queda detrás, desenfocado: basta 1 de cada 3 fotogramas, y ninguno mientras entra (6-dic: daba tirones
+  // a la entrada). (v69) Con el cuaderno abierto (o abriéndose, pasando hoja o cerrándose) queda QUIETO: en la gruta y la caverna cada
+  // fotograma costaba 60-80 ms y, bajo el velo desenfocado, el libro daba tirones. Congelarlo también con la lámina sola hacía que, al
+  // cerrar, el primer fotograma tras despertar tardara 170-380 ms. Tras cambiar el tamaño de la ventana se pinta uno (`_repinta`).
+  if (ui.open) { const quieto3D = !!(ui.codice && ui.codice.L) || (tick._skip = ((tick._skip || 0) + 1) % 3) !== 0 || performance.now() - ui.openT < 650;
+    if (quieto3D && !tick._repinta) return; tick._repinta = false; }
   if (PINT.update) { try { PINT.update(dt, t, player.level); } catch (e) { if (!tick._pw) { console.warn("pinturas.update", e); tick._pw = 1; } } }
   if (CRIAT.update) { try { CRIAT.update(dt, t, player.level); } catch (e) { if (!tick._cw) { console.warn("criaturas.update", e); tick._cw = 1; } } }
   if (GRAJ.update) { try { GRAJ.update(dt, t); } catch (e) { if (!tick._gw) { console.warn("grajos.update", e); tick._gw = 1; } } }

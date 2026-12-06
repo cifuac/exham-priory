@@ -124,7 +124,7 @@ export class CapasManifiesto {
     this.host.append(cv);
     const msFijo = e.fps ? 1000 / e.fps : 0;
     const dur = fr.map((f) => msFijo || f.ms || 1000 / 12), total = dur.reduce((a, b) => a + b, 0);
-    this.capas.push({ tipo: "sprite", el: cv, ctx: cv.getContext("2d"), im, fr, dur, total, bucle: e.bucle !== false, ult: -1, e });
+    this.capas.push({ tipo: "sprite", el: cv, ctx: cv.getContext("2d", { willReadFrequently: true }), im, fr, dur, total, bucle: e.bucle !== false, ult: -1, e });
   }
   iniciar() {
     if (this.vivo || this.muerto) return; this.vivo = true; this.t0 = this.t0 || performance.now();

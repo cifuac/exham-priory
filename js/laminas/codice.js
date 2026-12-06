@@ -1522,6 +1522,9 @@ export class Codice {
     if (gen !== this.gen) return;
     this.disponer();
     this.premontarLuego();
+    // (v69) el vídeo de la «Explicación animada» se pedía entero al pulsar el botón (0,8-3,3 MB: en la web, 0,5-2 s de papel vacío);
+    // ahora baja a memoria mientras se lee la lámina (a los 0,9 s, cuando el dibujo y sus capas ya están)
+    if (l.video) setTimeout(() => { if (gen === this.gen && this.st.abierta) videoEnMemoria(l.video); }, 900);
   }
   desmontar() {
     clearTimeout(this.tPre); clearTimeout(this.tGiros); this.pre = null;

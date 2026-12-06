@@ -834,6 +834,115 @@ async function buildBonesV2(ctx) {
     stats.inst = inst; stats.calls = calls;
   }
 
+  // (6-dic, v69) OSARIO DE LOS NICHOS (cripta bajo la capilla romana, lámina XII: «nichos con huesos alineados»). Los 75 nichos de
+  // blender/zones/ruinas_c.py (loculi_wall: 3 hileras, vano 1,15 × 0,54 m, 0,52 m de fondo) se veían como agujeros negros: main.js
+  // (abrirNichos) quita ahora la cara del relleno que los tapaba, y aquí se llenan con las piezas de huesos2 (las de la gruta): huesos
+  // largos apilados a lo largo del nicho en capas, algunos de punta (se ven las cabezas), cráneos al frente mirando a la sala y
+  // vértebras, costillas y mandíbulas sueltas. Sustituyen a los palos de 4 caras y cráneos de la zona (zone_ruinas_hueso).
+  try { osarioNichos(); } catch (e) { console.warn("criaturas: osario de los nichos", e); }
+  function osarioNichos() {
+    let hz = null; scene.traverse((o) => { if (o.isMesh && o.name === "zone_ruinas_hueso") hz = o; });
+    if (!hz || !hz.parent) { console.warn("criaturas: sin zone_ruinas_hueso para el osario"); return; }
+    hz.geometry.setDrawRange(0, 0);
+    const ROWS = [[-47.34, -46.80], [-46.58, -46.02], [-45.80, -45.26]], LW = 1.15, PIER = 0.22, TH = 0.52;
+    const MUROS = [[6.7, 75.3, 0, 1, -1, 0, 9.4], [-4.4, 75.3, 1, 0, 0, 1, 11.1], [6.7, 84.7, -1, 0, 0, -1, 10.3], [-3.6, 84.7, 0, -1, 1, 0, 7.8]];
+    const T = (n) => TYPES.indexOf(n);
+    const LARGOS = [["femur", 3], ["tibia", 3], ["humero", 2.2], ["radio", 1.4], ["perone", 0.8]].filter(([n]) => T(n) >= 0);
+    const SUELTOS = ["vertebra", "costilla", "costilla", "mandibula", "clavicula", "vertebra", "escapula"].filter((n) => T(n) >= 0);
+    const CRANEOS = ["craneo", "craneo_mand", "craneo_roto", "craneo", "craneo_mand"].filter((n) => T(n) >= 0);
+    const half = TYPES.map((t, i) => { const g = geos[i][0]; if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox; });
+    const r = mulberry32(4471), pesoL = LARGOS.reduce((a, b) => a + b[1], 0);
+    const pickL = () => { let x = r() * pesoL; for (const [n, w] of LARGOS) if ((x -= w) <= 0) return n; return LARGOS[0][0]; };
+    const items = TYPES.map(() => []); // por tipo: [matriz(16), r, g, b]
+    const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M3 = new THREE.Matrix4(), P = new THREE.Vector3(), Sc = new THREE.Vector3(1, 1, 1);
+    // pieza con su eje largo (Y local) a lo largo de «dir» y girada «roll» sobre él
+    const largo = (n, c, dir, roll, sh, tinte) => {
+      Y.copy(dir).normalize(); X.set(0, 1, 0); if (Math.abs(Y.y) > 0.9) X.set(1, 0, 0);
+      X.crossVectors(X, Y).normalize(); Z.crossVectors(X, Y).normalize(); // base dextrógira (con Y × X salía en espejo: caras del revés, oscuras)
+      X.applyAxisAngle(Y, roll); Z.applyAxisAngle(Y, roll);
+      M3.makeBasis(X, Y, Z); M3.setPosition(c); items[T(n)].push([M3.toArray(), tinte[0] * sh, tinte[1] * sh, tinte[2] * sh]);
+    };
+    const pieza = (n, c, yaw, pitch, roll, s, sh, tinte) => {
+      eul.set(pitch, yaw, roll, "YXZ"); quat.setFromEuler(eul); Sc.setScalar(s); m4.compose(c, quat, Sc);
+      items[T(n)].push([m4.toArray(), tinte[0] * sh, tinte[1] * sh, tinte[2] * sh]);
+    };
+    let nichos = 0;
+    for (const [ox, oz, dx, dz, nx, nz, len] of MUROS) {
+      const n = Math.floor((len - PIER) / (LW + PIER)), margin = (len - n * LW - (n - 1) * PIER) / 2;
+      const D = new THREE.Vector3(dx, 0, dz), N = new THREE.Vector3(nx, 0, nz), yawSala = Math.atan2(nx, nz);
+      const at = (u, y, dd) => new THREE.Vector3(ox + dx * u - nx * dd, y, oz + dz * u - nz * dd);
+      for (let k = 0; k < n; k++) for (const [y0, y1] of ROWS) {
+        nichos++;
+        const u0 = margin + k * (LW + PIER), u1 = u0 + LW;
+        const tinteN = tints[Math.floor(r() * 4)];
+        const nCr = [0, 1, 1, 2, 2, 2, 3, 3, 4][Math.floor(r() * 9)];
+        const alto = (y1 - y0) * (0.5 + r() * 0.16);            // la pila llena la mitad o dos tercios del vano
+        const capas = Math.max(4, Math.floor(alto / 0.042));
+        // cráneos al frente: huecos en las capas de abajo de la fila delantera
+        const cr = [];
+        for (let i = 0; i < nCr; i++) {
+          const u = u0 + 0.14 + (LW - 0.28) * ((i + 0.5) / nCr) + (r() - 0.5) * 0.12;
+          const arriba = r() < 0.4; cr.push({ u, arriba });
+        }
+        const hueco = (u, a, b, y) => cr.some((c) => !c.arriba && y < y0 + 0.2 && u + b > c.u - 0.085 && u + a < c.u + 0.085);
+        for (let L = 0; L < capas; L++) {
+          const y = y0 + 0.024 + L * 0.04 + (r() - 0.5) * 0.008;
+          const fondo = L >= capas - 2 ? TH - 0.06 : 0.2;        // la capa de arriba llega hasta el fondo; las de abajo, solo la cara
+          for (let dd = 0.035 + r() * 0.01; dd < fondo; dd += 0.042 + r() * 0.012) {
+            let u = u0 + 0.02 + r() * 0.12;
+            const sh = (0.62 + 0.38 * (1 - dd / TH)) * (0.78 + 0.22 * (L + 1) / capas) * (0.9 + r() * 0.12);
+            while (u < u1 - 0.12) {
+              if (dd < 0.1 && r() < 0.16) {                       // de punta: asoma la cabeza del hueso
+                const nm = ["femur", "tibia", "humero"][Math.floor(r() * 3)]; if (T(nm) < 0) { u += 0.05; continue; }
+                const hl = half[T(nm)].max.y, c = at(u + 0.03, y, Math.min(TH - 0.02 - hl, hl + 0.01));
+                if (!hueco(u, 0, 0.06, y) && hl * 2 < TH - 0.02) largo(nm, c, N.clone().multiplyScalar(-1).add(D.clone().multiplyScalar((r() - 0.5) * 0.25)), r() * 6.28, sh * 1.04, tinteN);
+                u += 0.055; continue;
+              }
+              const nm = pickL(), hl = half[T(nm)].max.y;
+              if (u + 2 * hl > u1 - 0.02) { u += 0.06; continue; }
+              if (!hueco(u, 0, 2 * hl, y)) {
+                const ang = (r() - 0.5) * (L >= capas - 1 ? 0.7 : 0.22), dir = D.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+                dir.y = (r() - 0.5) * 0.06;
+                largo(nm, at(u + hl, y, dd), dir, r() * 6.28, sh, tints[Math.floor(r() * 5)]);
+              }
+              u += 2 * hl + 0.005 + r() * 0.05;
+            }
+          }
+        }
+        const top = y0 + 0.024 + (capas - 1) * 0.04 + 0.025;
+        for (const c of cr) {
+          const nm = CRANEOS[Math.floor(r() * CRANEOS.length)], bb = half[T(nm)], s = 0.92 + r() * 0.1;
+          const yb = c.arriba ? Math.min(top, y1 - 0.02 - (bb.max.y - bb.min.y) * s) : y0 + 0.004;
+          const dd = (bb.max.z) * s + 0.015 + r() * 0.02;
+          pieza(nm, at(c.u, yb - bb.min.y * s, dd), yawSala + (r() - 0.5) * 0.6, (r() - 0.5) * 0.14 - (c.arriba ? 0 : 0.04), (r() - 0.5) * 0.16, s, 0.88 + r() * 0.1, tinteN);
+        }
+        // sueltos: sobre la pila y caídos al borde del nicho
+        const ns = 3 + Math.floor(r() * 5);
+        for (let i = 0; i < ns; i++) {
+          const nm = SUELTOS[Math.floor(r() * SUELTOS.length)], bb = half[T(nm)];
+          const borde = r() < 0.35, u = u0 + 0.08 + r() * (LW - 0.16);
+          const ext = Math.max(bb.max.x, bb.max.z, -bb.min.x, -bb.min.z);  // que no asome a la sala al girarla
+          const yb = borde ? y0 + 0.002 : top - 0.01, dd = borde ? ext + 0.01 + r() * 0.03 : Math.max(ext + 0.01, 0.05 + r() * 0.35);
+          if (borde && hueco(u, -0.05 - ext, 0.05 + ext, y0)) continue;
+          pieza(nm, at(u, yb - bb.min.y, dd), r() * 6.28, (r() - 0.5) * 0.3, (r() - 0.5) * 0.3, 1, 0.8 + r() * 0.15, tints[Math.floor(r() * 5)]);
+        }
+      }
+    }
+    const grp = new THREE.Group(); grp.name = "huesos2_osario_nichos";
+    const inv = hz.parent.matrixWorld.clone().invert(); grp.applyMatrix4(inv);
+    const mat = boneMat("nichos"); let total = 0;
+    items.forEach((lst, t) => {
+      if (!lst.length) return;
+      const g = geos[t][TYPES[t].startsWith("craneo") ? 0 : 1];
+      const im = new THREE.InstancedMesh(g, mat, lst.length); im.name = "huesos2_osario_" + TYPES[t];
+      im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(lst.length * 3), 3);
+      lst.forEach(([a, cr, cg, cb], i) => { m4.fromArray(a); im.setMatrixAt(i, m4); im.instanceColor.setXYZ(i, cr, cg, cb); });
+      im.computeBoundingSphere(); grp.add(im); total += lst.length;
+    });
+    hz.parent.add(grp);
+    if (typeof window !== "undefined") window.__osario = { nichos, piezas: total };
+  }
+
   return {
     regions,
     debug: { regions: regions.map((r) => ({ name: r.name, n: r.n, chunks: r.chunks.length })), hidden, stats, glow, _regions: regions, _plan: plan, rampaCol: () => rampaCol, montCol: () => montCol },
