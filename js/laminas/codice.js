@@ -19,7 +19,7 @@
 // La usa js/ui.js: new Codice(raíz, { onCerrar }) · abrir(l) · cerrar(inmediato) · teclado(e) · abierta.
 import { NIVELES } from "../content.js";
 import { NOTAS } from "./notas.js";
-import { CapasVivas, CapasManifiesto } from "./capas.js";
+import { CapasVivas, CapasManifiesto, precargarCapas } from "./capas.js";
 
 const BASE = "assets/laminas/";
 const RECURSOS_LIBRO = ["libro/tapa.webp", "libro/lomo.webp", "libro/piel.webp", "libro/cantos_v.webp", "libro/cantos_h.webp", "libro/sombra.webp", "libro/sombra_contacto.webp"];
@@ -96,6 +96,18 @@ const descodificadas = new Map();
 function descodificar(url) {
   if (!descodificadas.has(url)) { const i = new Image(); i.decoding = "async"; i.src = url; descodificadas.set(url, i.decode().then(() => i).catch(() => null)); }
   return descodificadas.get(url);
+}
+
+// (6-dic) las ilustraciones de las láminas cercanas, ya descodificadas: antes se pedían al pulsar E y, en la web, el dibujo
+// llegaba 0,4-0,9 s después que el marco (y las capas animadas salían antes, sobre el papel vacío). Solo las 3 últimas (~4 MB cada una)
+const ilusPre = new Map();
+function precargarIlus(url) {
+  let p = ilusPre.get(url);
+  if (p) ilusPre.delete(url);
+  else { const i = new Image(); i.decoding = "async"; i.src = url; p = i.decode().then(() => i).catch(() => { ilusPre.delete(url); return null; }); }
+  ilusPre.set(url, p);
+  while (ilusPre.size > 3) ilusPre.delete(ilusPre.keys().next().value);
+  return p;
 }
 
 // ------------------------------------------------------------------ dibujos y capitulares pintadas
@@ -198,6 +210,18 @@ export class Codice {
     setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 1000)))(calentar, { timeout: 15000 }), 15000);
   }
   get abierta() { return this.st.abierta; }
+  // lo llama main.js al acercarse a una lámina (y ui.js al señalarla en el mapa): dibujo, recorte y capas listos antes del clic
+  precargar(l) {
+    const k = l && clave(l); if (!k) return;
+    precargarIlus(`${BASE}ilus/${k}.webp`);
+    (this._capasPre ||= new Set());
+    if (this._capasPre.has(k)) return; this._capasPre.add(k);
+    Promise.all([regiones(), manifiesto()]).then(([reg, man]) => {
+      const ent = man && Array.isArray(man[k]) ? man[k].filter((e) => e && e.activa !== false && e.tipo === "sprite") : null;
+      if (ent && ent.length) precargarCapas(ent);
+      else if (reg && reg[k]) descodificar(`${BASE}tinta/${k}.webp`);
+    }).catch(() => this._capasPre.delete(k));
+  }
 
   // ================================================================ EL PLIEGO
   plantilla(l) {
@@ -1449,6 +1473,16 @@ export class Codice {
     raiz.classList.add("on");
     const lam = $(".lam", raiz);
     const img = $(".plancha-in img.ilus", lam);
+    // si el dibujo aún no está (lámina abierta desde lejos o red lenta), el papel sale solo y el dibujo entra con un fundido
+    // breve en cuanto llega; las capas animadas esperan a él (.sin-ilus las oculta)
+    if (!(img.complete && img.naturalWidth)) {
+      const pin = img.parentElement; pin.classList.add("sin-ilus"); img.style.opacity = "0";
+      img.addEventListener("load", () => {
+        if (gen !== this.gen) return;
+        pin.classList.remove("sin-ilus"); img.style.opacity = "";
+        if (!quieto()) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+      }, { once: true });
+    }
     // el servidor local corta peticiones cuando el equipo va cargado (ERR_CONNECTION_RESET): dos reintentos de la ilustración
     // antes de pasar a la reserva (el JPG original); sin esto la plancha quedaba en blanco
     let fallos = 0;

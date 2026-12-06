@@ -42,6 +42,17 @@ function cargarImagen(url) {
   const una = () => { const im = new Image(); im.decoding = "async"; im.src = url; return im.decode().then(() => im, () => Promise.reject(new Error(`imagen ${url}`))); };
   return otraVez(una);
 }
+// (6-dic) precarga al acercarse a la lámina: solo los bytes (caché HTTP) y los mapas; las hojas grandes (hasta 4080×2820) no se
+// descodifican aquí, para no retener decenas de MB por lámina: al abrirla se descodifican desde la caché, sin esperar a la red
+const precargadas = new Set();
+export function precargarCapas(entradas) {
+  for (const e of entradas || []) {
+    if (!e || e.activa === false || e.tipo !== "sprite" || !e.archivo || precargadas.has(e.archivo)) continue;
+    precargadas.add(e.archivo);
+    if (e.mapa) json(e.mapa).catch(() => {});
+    pedir(() => fetch(e.archivo).then((r) => (r.ok ? r.blob() : null))).catch(() => precargadas.delete(e.archivo));
+  }
+}
 // orden natural de los nombres de fotograma («llama_2» antes que «llama_10»)
 const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 // fotogramas de una hoja de sprites: [{x, y, w, h, ox, oy, sw, sh, ms}]

@@ -56,7 +56,7 @@ export class UI {
   openLamina(l) {
     if (!l) return;
     if (this.open) this.closeLamina(true);
-    this.open = l; this.visited.add(l.id); this.save(); this.renderProgress();
+    this.open = l; this.openT = performance.now(); this.visited.add(l.id); this.save(); this.renderProgress();
     this.codice.abrir(l);
     this.app.onLaminaOpen && this.app.onLaminaOpen(l);
   }
@@ -101,7 +101,9 @@ export class UI {
     const pista = () => { const resto = cu.scrollHeight - cu.clientHeight - cu.scrollTop; ven.classList.toggle("hay-arriba", cu.scrollTop > 4); ven.classList.toggle("hay-abajo", resto > 4); };
     cu.addEventListener("scroll", pista, { passive: true }); this._mapaPista = pista; addEventListener("resize", pista); requestAnimationFrame(pista);
     m.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { this.closeMap(); this.app.teleport(b.dataset.lv); });
-    m.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { this.closeMap(); this.openLamina(LAMINAS.find(l => l.id === b.dataset.l)); });
+    m.querySelectorAll("[data-l]").forEach(b => { const l = LAMINAS.find(x => x.id === b.dataset.l);
+      b.onclick = () => { this.closeMap(); this.openLamina(l); };
+      b.onpointerenter = b.onfocus = () => this.codice.precargar(l); }); // (6-dic) al señalarla ya se precarga
     m.querySelector(".k-ventana__cerrar").onclick = () => this.closeMap();
     // (29-nov) empezar de nuevo: primer clic pide confirmación; el segundo borra el progreso y recarga (portada, altar en su sitio, todo de cero)
     const rb = m.querySelector("#mapaReinicio"); let armado = 0;

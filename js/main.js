@@ -1164,6 +1164,7 @@ function portales(t, mx, mz) {
 function onLaminaOpen() { controls.unlock(); }
 function onLaminaClose(l) {
   if (l && l.id === "L15") { // Hanwell
+    ui.codice.precargar(LAMINAS.find(x => x.id === "L16"));
     ui.fade("«Estas cosas y otras, según cuentan, decía yo cuando me encontraron en medio de las tinieblas tres horas después.»<br><br>Exham Priory ha volado por los aires. Me han encerrado en esta enrejada habitación de Hanwell.", 5200).then(() => { teleport("L8"); setTimeout(() => { ui.unfade(); setTimeout(() => ui.openLamina(LAMINAS.find(x => x.id === "L16")), 1400); }, 300); });
     return;
   }
@@ -1420,7 +1421,8 @@ function tick() {
     hintTimer -= dt; let near = null;
     // 29-nov: las láminas ya no se abren solas al entrar en su zona (saltaban de golpe, sobre todo la I al empezar): se invita a abrirlas
     // con E (o doble toque) y el aviso late suavemente mientras no se han leído. Los primeros segundos tras «Entrar» quedan para las indicaciones.
-    for (const l of LAMINAS) { const d = Math.hypot(player.pos.x - l.pos[0], player.pos.z - l.pos[2]); if (Math.abs(player.pos.y - l.pos[1]) < 6 && d < l.r) { near = l; } }
+    for (const l of LAMINAS) { const d = Math.hypot(player.pos.x - l.pos[0], player.pos.z - l.pos[2]), dy = Math.abs(player.pos.y - l.pos[1]); if (dy < 6 && d < l.r) { near = l; }
+      const cerca = dy < 9 && d < l.r + 14; if (cerca && !l._pre) ui.codice.precargar(l); l._pre = cerca; } // (6-dic) dibujo y capas precargados al acercarse
     const hintEl = document.getElementById("hint"), enIntro = performance.now() < (window.__introHasta || 0);
     if (near && !enIntro) {
       const nueva = !ui.visited.has(near.id) && !(near.id === "L07" && !altarMoved);
@@ -1445,7 +1447,7 @@ function tick() {
     } // (la luz del farol junto al altar se aviva en flamesTick; farol1, luz base dentro de dropBaseLightsIn, no está en la escena)
   flamesTick(t); // llamas que tiemblan sobre su mecha y faroles que oscilan (antes: dyn.farol_0_llama.scale.y, que hacía subir y bajar la bola 7 m)
   sky.position.copy(camera.position);
-  if (ui.open && ((tick._skip = ((tick._skip || 0) + 1) % 3) !== 0)) return; // con una lámina abierta el 3D queda detrás, desenfocado: basta 1 de cada 3 fotogramas
+  if (ui.open && ((tick._skip = ((tick._skip || 0) + 1) % 3) !== 0 || performance.now() - ui.openT < 650)) return; // con una lámina abierta el 3D queda detrás, desenfocado: basta 1 de cada 3 fotogramas; y ninguno mientras entra (6-dic: daba tirones a la entrada)
   if (PINT.update) { try { PINT.update(dt, t, player.level); } catch (e) { if (!tick._pw) { console.warn("pinturas.update", e); tick._pw = 1; } } }
   if (CRIAT.update) { try { CRIAT.update(dt, t, player.level); } catch (e) { if (!tick._cw) { console.warn("criaturas.update", e); tick._cw = 1; } } }
   if (GRAJ.update) { try { GRAJ.update(dt, t); } catch (e) { if (!tick._gw) { console.warn("grajos.update", e); tick._gw = 1; } } }

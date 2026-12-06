@@ -43,6 +43,7 @@
   -webkit-mask:url(../../assets/laminas/mascara_lamina.png) 0 0/100% 100% no-repeat;mask:url(../../assets/laminas/mascara_lamina.png) 0 0/100% 100% no-repeat}
 #lamina .plancha-in>img.ilus,#lamina .plancha-in>.capa-luz,#lamina .plancha-in>.capa-polvo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #lamina .plancha-in>img.ilus{background:#fff}
+#lamina .plancha-in.sin-ilus>canvas,#lamina .plancha-in.sin-ilus>video{visibility:hidden}
 #lamina .plancha-in .capa-luz{mix-blend-mode:screen;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 #lamina .plancha-in .capa-polvo{mix-blend-mode:normal}
 #lamina .plancha-in .capa-dibujo{display:block}
