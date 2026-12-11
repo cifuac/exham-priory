@@ -702,6 +702,9 @@ async function buildBonesV2(ctx) {
         });
         if (WI.length) {
           const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(W, 3)); wg.setIndex(WI); wg.computeVertexNormals(); wg.computeBoundingSphere();
+          // (11-dic) con su BVH, como las demás colisiones: sin él cada rayo probaba sus triángulos uno a uno, y los 40 rayos con que look.js
+          // reparte las luces tardaban 250 ms en la caverna en un iPhone 16 Pro (fotogramas de 300 ms seguidos en L6 y L7)
+          if (wg.computeBoundsTree) wg.computeBoundsTree({ maxLeafTris: 8 });
           montCol = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })); montCol.name = "col_montones_huesos";
         }
       }

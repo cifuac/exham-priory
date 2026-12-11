@@ -1,5 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16130f">
+<!-- (11-dic) como app, a pantalla completa y en horizontal: en el iPhone la pantalla completa solo existe así (Compartir › Ver más ›
+     «Agregar a Inicio»: se abre sin las barras de Safari); en Android, también al instalarla, o con el botón «Entrar» (más abajo) -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Exham Priory">
+<link rel="apple-touch-icon" href="assets/app/icono_180.png">
+<!-- (11-dic) fondo de noche desde el primer instante: en el teléfono la página quedaba en blanco mientras llegaba la hoja de Google Fonts -->
+<style>html,body{background:#16130f;margin:0}</style>
 <title>Exham Priory</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e6d8bb'/%3E%3Cpath d='M8 28V16c0-6 3.6-10.4 8-12.4 4.4 2 8 6.4 8 12.4v12z' fill='%234a3828'/%3E%3Cpath d='M16 8.6v19.4M11.6 18h8.8' stroke='%23e6d8bb' stroke-width='1.6'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -13,7 +26,9 @@
 <link rel="preload" href="assets/fonts/cardo-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/portada/portada_16x9.webp" as="image" type="image/webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
 <link rel="preload" href="assets/portada/portada_9x16.webp" as="image" type="image/webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Almendra:ital@0;1&display=swap">
+<!-- letras del recorrido (Google Fonts): sin bloquear el primer dibujo; la portada usa las suyas, propias (abajo) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Almendra:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Almendra:ital@0;1&display=swap"></noscript>
 <link rel="stylesheet" href="js/laminas/codice.css">
 <style>
 /* letras de la portada (assets/fonts/LEEME.txt): subconjunto latin de Google Fonts, con nombres propios para no mezclarse con las
@@ -239,11 +254,21 @@ canvas{display:block}
   font-family:var(--f-cap);font-weight:700;font-style:normal;font-size:11px;letter-spacing:.08em;line-height:1;
   color:var(--k-tinta);background:linear-gradient(#f1e9d6,#e2d3b5);border:1px solid var(--k-tinta);border-radius:2px;box-shadow:0 2px 0 var(--k-tinta)}
 #hint kbd[hidden]{display:none}
-.touch #hint kbd{display:none} /* en pantalla táctil la lámina se abre con doble toque */
+.touch #hint kbd{display:none} /* en pantalla táctil la lámina se abre tocando el aviso (o con doble toque) */
+/* (11-dic) junto a una lámina, el aviso es un botón en la pantalla táctil: «Toca aquí para abrir la lámina…» */
+.touch #hint.accion.on{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:44px}
+.touch #hint.accion.on:active{filter:var(--k-sombra-placa) brightness(1.25)}
 #hint .cite{font-style:italic}
 #poi{position:absolute;left:50%;bottom:max(104px, env(safe-area-inset-bottom,0px));transform:translateX(-50%);isolation:isolate;box-sizing:border-box;width:max-content;max-width:min(640px, 86vw);
   padding:10px 30px;text-align:center;font-style:italic;font-size:16px;line-height:1.35;color:var(--k-plata);opacity:0;transition:opacity .4s;pointer-events:none;filter:var(--k-sombra-placa)}
 #poi.on{opacity:1}
+/* (11-dic) teléfono en horizontal: el aviso y el rótulo del lugar van entre el mando (izquierda) y la columna de botones (derecha);
+   a todo el ancho, el aviso largo de la entrada pasaba por encima del mando */
+@media (max-height:500px) and (min-aspect-ratio:4/3){
+  .touch #hint,.touch #poi{--lado:calc(max(20px, env(safe-area-inset-left,0px), env(safe-area-inset-right,0px)) + 140px);max-width:calc(100vw - 2 * var(--lado));text-wrap:balance}
+  .touch #hint{bottom:max(18px, env(safe-area-inset-bottom,0px));font-size:15.5px;padding:8px 20px;justify-content:center;text-align:center}
+  .touch #poi{bottom:calc(max(18px, env(safe-area-inset-bottom,0px)) + 64px)}
+}
 #poi::after{content:"";display:block;width:110px;height:10px;margin:5px auto 0;background:var(--k-orn-plata);opacity:.8;
   -webkit-mask:url(assets/ui/filete.svg) center/contain no-repeat;mask:url(assets/ui/filete.svg) center/contain no-repeat}
 /* ayuda de controles: placa de aguada de tinta noche (la del kit), con filete; se retira sola unos segundos después del primer paso
@@ -267,6 +292,15 @@ canvas{display:block}
   -webkit-mask:url(assets/ui/filete.svg) center/contain no-repeat;mask:url(assets/ui/filete.svg) center/contain no-repeat}
 #fade .txt::after{margin:18px auto 0}
 #fade.on .txt{opacity:1}
+/* (11-dic) aviso de escena perdida por falta de memoria gráfica (main.js) */
+#atascado[hidden]{display:none}
+#sinMemoria,#atascado{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:rgba(22,19,15,.94);color:var(--k-hueso);font-family:var(--f-cuerpo);text-align:center}
+#sinMemoria .caja,#atascado .caja{max-width:30em;display:flex;flex-direction:column;align-items:center;gap:14px}
+#sinMemoria p,#atascado p{margin:0;font-style:italic;font-size:20px;line-height:1.35;text-wrap:balance}
+#sinMemoria p.sub,#atascado p.sub{font-size:16px;color:var(--k-plata)}
+#sinMemoria .k-btn,#atascado .k-btn{margin-top:10px;text-decoration:none}
+#atascado .k-btn-texto{margin-top:6px;color:var(--k-plata);border-color:rgba(200,190,170,.45);min-height:44px}
+#atascado:not(.en-marco) .marco{display:none}
 /* teléfono y tableta estrecha: la placa de láminas pierde las lancetas y la brújula baja a la derecha */
 /* hasta 1000 px (tableta en vertical, teléfono apaisado): la brújula deja el centro y baja a la derecha, bajo la placa de láminas,
    que pierde las lancetas; así no choca con las placas */
@@ -321,6 +355,8 @@ canvas{display:block}
 /* ================================================================ Mapa de niveles (tecla M o botón del HUD; js/ui.js › openMap):
    ventana de papel con marco gótico; niveles a la izquierda (el actual en aguada musgo), láminas a la derecha */
 #map{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:16px;
+  /* (11-dic) a pantalla completa en horizontal, la isla de la cámara del iPhone tapaba el comienzo de las líneas */
+  padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(16px, env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
   background:rgba(10,9,7,.74);-webkit-backdrop-filter:blur(4px) saturate(.7);backdrop-filter:blur(4px) saturate(.7)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#map{background:rgba(10,9,7,.9)}}
 #map.on{display:flex;animation:k-aparece .25s ease-out both}
@@ -378,8 +414,8 @@ canvas{display:block}
 #map .k-lamina-item:focus-visible{outline:3px solid var(--k-foco);outline-offset:1px}
 @media (pointer:coarse){#map .k-lamina-item{min-height:44px}#map .k-leyenda>:not(.k-mapa-reinicio){display:none}#map .k-mapa-reinicio{margin-left:0;text-align:left;min-height:44px}} /* en pantalla táctil no hay teclas M ni Esc: se cierra con la × */
 @media (max-width:900px){
-  #map{padding:10px}
-  #map .k-ventana{--k-marco-in:9px;--k-marco-e:60px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  #map{padding:max(10px, env(safe-area-inset-top,0px)) max(10px, env(safe-area-inset-right,0px)) max(10px, env(safe-area-inset-bottom,0px)) max(10px, env(safe-area-inset-left,0px))}
+  #map .k-ventana{--k-marco-in:9px;--k-marco-e:60px;max-height:calc(100vh - 20px);max-height:calc(100dvh - max(10px, env(safe-area-inset-top,0px)) - max(10px, env(safe-area-inset-bottom,0px)))}
   #map .k-hoja{padding:58px 0 40px}
   #map .k-ventana__cuerpo{grid-template-columns:minmax(0,1fr);padding:14px 30px;gap:26px}
   #map .k-ventana__cerrar{right:calc(var(--k-marco-in) + 18px);top:calc(var(--k-marco-in) + 12px)}
@@ -597,11 +633,40 @@ canvas{display:block}
   border-bottom:1px solid rgba(59,49,39,.45);padding:7px 2px 5px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,border-color .2s}
 .k-btn-texto:hover,.k-btn-texto:focus-visible{color:#1d1813;border-color:#1d1813}
 .k-btn-texto.aviso{color:#6b2a1c;border-color:#6b2a1c}
-.k-pantalla-portada{position:fixed;top:14px;right:14px;z-index:60;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;
+.k-pantalla-portada{position:fixed;top:max(14px, env(safe-area-inset-top,0px));right:max(14px, env(safe-area-inset-right,0px));z-index:60;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;
   background:rgba(236,229,213,.55);color:#3b3127;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
 .k-pantalla-portada:hover,.k-pantalla-portada:focus-visible{opacity:1;background:rgba(236,229,213,.85)}
 .k-pantalla-portada .k-ico{width:20px;height:20px}
 body.jugando .k-pantalla-portada{display:none}
+/* (11-dic) en el teléfono, el recorrido va en horizontal: en vertical, un aviso pide girarlo (se puede seguir en vertical) */
+#girar{display:none;position:fixed;inset:0;z-index:150;place-items:center;padding:24px;box-sizing:border-box;background:rgba(22,19,15,.95);
+  color:var(--k-hueso);font-family:var(--f-cuerpo);text-align:center}
+@media (orientation:portrait){html.es-telefono:not(.vertical-ok) body.jugando #girar{display:grid}}
+#girar .caja{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:22em}
+#girar svg{width:84px;height:84px;color:var(--k-papel);animation:k-girar 2.6s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes k-girar{0%,18%{transform:rotate(0)}48%,82%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#girar .tit{margin:6px 0 0;font-family:var(--f-cap);font-weight:700;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--k-papel)}
+#girar .txt{margin:0;font-style:italic;font-size:18px;line-height:1.35;color:var(--k-plata);text-wrap:balance}
+#girar .k-btn--principal{margin-top:16px}
+#girar .k-btn--principal+.k-btn-texto{margin-top:2px}
+#girar .k-btn-texto{margin-top:14px;color:var(--k-plata);border-color:rgba(200,190,170,.45);min-height:44px}
+/* el iPhone no deja que una página ocupe toda la pantalla: el botón de pantalla completa explica cómo abrirla como app */
+#comoApp{position:fixed;inset:0;z-index:160;display:grid;place-items:center;box-sizing:border-box;background:rgba(22,19,15,.72);
+  padding:max(12px, env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) max(12px, env(safe-area-inset-bottom,0px)) max(12px, env(safe-area-inset-left,0px))}
+#comoApp[hidden]{display:none}
+#comoApp .hoja{box-sizing:border-box;width:min(30em,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--k-papel);color:var(--k-tinta);
+  padding:20px 24px 16px;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-family:var(--f-cuerpo);font-size:17px;line-height:1.4}
+#comoApp h2{margin:0 0 8px;font-family:var(--f-cap);font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--k-musgo-txt)}
+#comoApp p{margin:0 0 8px}
+#comoApp ol{margin:0 0 10px;padding-left:1.3em}
+#comoApp li{margin:0 0 4px}
+#comoApp li svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin:0 .15em}
+#comoApp a{color:var(--k-tinta);font-weight:700}
+#comoApp .pie{display:flex;justify-content:flex-end}
+#comoApp .k-btn-texto{min-height:44px}
+#comoApp:not(.en-marco) .marco,#comoApp.en-marco .safari{display:none}
+@media (max-height:420px){#comoApp .hoja{font-size:15.5px;padding:14px 20px 8px}#comoApp ol{columns:3 13em;column-gap:22px}#comoApp li{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){#girar svg{animation:none;transform:rotate(-90deg)}}
 #map .k-leyenda{flex-wrap:wrap}#map .k-mapa-reinicio{margin-left:auto;font-size:12px;white-space:normal;text-align:right;line-height:1.4;max-width:100%}
 .k-pantalla-btn[hidden]{display:none!important}
 </style>
@@ -680,6 +745,37 @@ body.jugando .k-pantalla-portada{display:none}
       </div>
     </section>
   </main>
+</div>
+<div id="girar" role="alertdialog" aria-labelledby="girarTit" aria-describedby="girarTxt">
+  <div class="caja">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5"/><path d="M29 12h6"/><circle cx="32" cy="51" r="1.6" fill="currentColor" stroke="none"/></svg>
+    <p class="tit" id="girarTit">Gira el teléfono</p>
+    <p class="txt" id="girarTxt">El priorato se recorre en horizontal, a pantalla completa.</p>
+    <button type="button" class="k-btn k-btn--principal" id="girarFs" hidden><span>Girar a pantalla completa</span></button>
+    <button type="button" class="k-btn-texto" id="girarSeguir">Seguir en vertical</button>
+  </div>
+</div>
+<div id="atascado" role="alertdialog" aria-labelledby="atascadoTit" aria-describedby="atascadoTxt" hidden>
+  <div class="caja">
+    <p id="atascadoTit">El priorato no llegó a abrirse</p>
+    <p id="atascadoTxt" class="sub">Las dos últimas veces, este dispositivo se quedó sin memoria mientras lo cargaba.<span class="marco"> En el navegador dispone de más memoria.</span> También puedes intentarlo de nuevo con texturas más ligeras.</p>
+    <a class="k-btn k-btn--principal marco" id="atascadoFuera" href="https://cifuac.github.io/exham-priory/" target="_blank" rel="noopener"><span>Abrir en el navegador</span></a>
+    <button type="button" class="k-btn k-btn--principal" id="atascadoSeguir"><span>Intentar de nuevo</span></button>
+  </div>
+</div>
+<div id="comoApp" role="dialog" aria-modal="true" aria-labelledby="comoAppTit" hidden>
+  <div class="hoja">
+    <h2 id="comoAppTit">Pantalla completa</h2>
+    <p class="safari">En el iPhone, Safari no deja que una página ocupe toda la pantalla. Como app de la pantalla de inicio, sí:</p>
+    <ol class="safari">
+      <li>Toca <b>Compartir</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>en la barra de Safari; si no está a la vista, búscalo en el menú junto a la dirección (<b>≡</b> o <b>···</b>).</li>
+      <li>Toca <b>Ver más</b> y elige <b>Agregar a Inicio</b> (en otros iPhone, «Añadir a pantalla de inicio»); luego, <b>Agregar</b>.</li>
+      <li>Abre <b>Exham Priory</b> desde su icono y gira el teléfono.</li>
+    </ol>
+    <p class="marco">Dentro de esta app el recorrido no puede ocupar toda la pantalla. Ábrelo en Safari y, desde allí, agrégalo a la pantalla de inicio (Compartir › Ver más › <b>Agregar a Inicio</b>).</p>
+    <p class="marco"><a href="https://cifuac.github.io/exham-priory/" target="_blank" rel="noopener">Abrir en Safari</a></p>
+    <div class="pie"><button type="button" class="k-btn-texto" id="comoAppCerrar">Entendido</button></div>
+  </div>
 </div>
 <script>
 /* Portada viva y botones del HUD. Script clásico: corre en cuanto se lee la página, antes de que main.js (módulo) termine de cargar el 3D.
@@ -971,9 +1067,33 @@ body.jugando .k-pantalla-portada{display:none}
   const fsBtns = [$("hudPantalla"), $("pantallaPortada")].filter(Boolean), raizFs = document.documentElement;
   const fsOk = !!(raizFs.requestFullscreen || raizFs.webkitRequestFullscreen);
   const enFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const alternaFs = () => { try { if (enFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = (raizFs.requestFullscreen || raizFs.webkitRequestFullscreen).call(raizFs); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
+  // (11-dic) en el teléfono el recorrido va en horizontal y a pantalla completa. «Teléfono»: táctil y con el lado corto de la pantalla
+  // ≤ 600 px (no las tabletas); «app»: abierta desde la pantalla de inicio (manifest.json), ya sin las barras del navegador
+  const TEL = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600;
+  const APP = navigator.standalone === true || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+  let enMarco = true; try { enMarco = window.top !== window.self; } catch (e) {}
+  raizFs.classList.toggle("es-telefono", TEL); raizFs.classList.toggle("es-app", APP);
+  try { if (sessionStorage.getItem("exham.vertical") === "1") raizFs.classList.add("vertical-ok"); } catch (e) {}
+  $("girarSeguir").addEventListener("click", () => { raizFs.classList.add("vertical-ok"); try { sessionStorage.setItem("exham.vertical", "1"); } catch (e) {} });
+  // Android: la pantalla completa permite fijar la orientación (sin ella, screen.orientation.lock falla)
+  const horizontal = () => { try { if (TEL && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} };
+  const pideFs = () => { const r = (raizFs.requestFullscreen || raizFs.webkitRequestFullscreen).call(raizFs, { navigationUI: "hide" }); if (r && r.then) r.then(horizontal, () => {}); else horizontal(); };
+  const alternaFs = () => { try { if (enFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else pideFs(); } catch (e) {} };
   const pintaFs = () => { const on = enFs(); fsBtns.forEach((b) => { const t = on ? "Salir de pantalla completa (F)" : "Pantalla completa (F)"; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", t); b.title = t; const i = b.querySelector(".k-ico"); if (i) i.className = "k-ico " + (on ? "k-ico--pantalla-salir" : "k-ico--pantalla"); }); };
-  if (!fsOk) fsBtns.forEach((b) => { b.hidden = true; });
+  // al entrar en el priorato desde un teléfono, la pantalla completa y el giro se piden solos (es el mismo toque del usuario)
+  if (TEL && fsOk && !APP) enter.addEventListener("click", () => { if (enter.getAttribute("aria-disabled") !== "true" && !enFs()) try { pideFs(); } catch (e) {} });
+  // Android: el aviso de girar ofrece hacerlo (Chrome gira la página aunque el giro automático del teléfono esté apagado)
+  if (TEL && fsOk && !APP) { const g = $("girarFs"); g.hidden = false; g.addEventListener("click", () => { try { pideFs(); } catch (e) {} }); }
+  const como = $("comoApp"); let comoDesde = null;
+  const cierraComo = () => { como.hidden = true; if (comoDesde) try { comoDesde.focus(); } catch (e) {} };
+  $("comoAppCerrar").addEventListener("click", cierraComo);
+  como.addEventListener("click", (e) => { if (e.target === como) cierraComo(); });
+  como.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); cierraComo(); } });
+  if (APP) fsBtns.forEach((b) => { b.hidden = true; });   // ya ocupa toda la pantalla
+  else if (!fsOk && TEL) fsBtns.forEach((b) => b.addEventListener("click", () => {   // iPhone: cómo abrirlo como app
+    comoDesde = b; como.classList.toggle("en-marco", enMarco); como.hidden = false; $("comoAppCerrar").focus();
+  }));
+  else if (!fsOk) fsBtns.forEach((b) => { b.hidden = true; });
   else {
     fsBtns.forEach((b) => b.addEventListener("click", alternaFs));
     document.addEventListener("fullscreenchange", pintaFs); document.addEventListener("webkitfullscreenchange", pintaFs);
@@ -994,4 +1114,27 @@ body.jugando .k-pantalla-portada{display:none}
   "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/build/index.module.js"
 } }
 </script>
-<script type="module" src="js/main.js"></script>
+<script>
+/* (11-dic) Arranques que no terminan. Si a la pestaña (o a la vista del artefacto en la app de Claude) se le acaba la memoria mientras
+   carga, el sistema la cierra y la vuelve a abrir, una y otra vez. Cada arranque se apunta en localStorage y se borra al terminar la
+   carga (main.js, al acabar el precalentado) o al salir de la página con normalidad (pagehide: un cierre por falta de memoria no lo
+   dispara). En el teléfono, si el arranque anterior quedó a medias, este usa el perfil ligero (movil.js); si quedaron dos seguidos,
+   el 3D no arranca solo: se explica y se ofrece reintentar o, dentro de otra página (la app de Claude), abrirlo en el navegador. */
+(() => {
+  let n = 0;
+  try { n = Math.max(0, parseInt(localStorage.getItem("exham.arranques"), 10) || 0); localStorage.setItem("exham.arranques", String(n + 1)); } catch (e) {}
+  addEventListener("pagehide", () => { try { if (localStorage.getItem("exham.arranques") !== "0") localStorage.setItem("exham.arranques", String(n)); } catch (e) {} });
+  const tel = matchMedia("(pointer: coarse)").matches || /iP(hone|od|ad)|Android/.test(navigator.userAgent);
+  window.__arranquesFallidos = tel ? n : 0;
+  const carga = () => { const s = document.createElement("script"); s.type = "module"; s.src = "js/main.js"; document.body.appendChild(s); };
+  const aviso = document.getElementById("atascado");
+  if (!tel || n < 2 || !aviso) { carga(); return; }
+  let marco = true; try { marco = window.top !== window.self; } catch (e) {}
+  aviso.classList.toggle("en-marco", marco);
+  const seguir = document.getElementById("atascadoSeguir");
+  if (marco) seguir.className = "k-btn-texto";   // dentro de la app de Claude, lo primero es abrirlo en el navegador
+  aviso.hidden = false;
+  (marco ? document.getElementById("atascadoFuera") : seguir).focus();
+  seguir.addEventListener("click", () => { aviso.hidden = true; carga(); }, { once: true });
+})();
+</script>

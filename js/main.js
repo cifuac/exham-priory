@@ -1,5 +1,7 @@
 // Exham Priory · recorrido 3D ilustrado. Three.js + GLB de Blender + láminas de Hogle.
 import * as THREE from "three";
+import { DENSIDAD_MAX, BAJO, MOVIL } from "./movil.js"; // (11-dic) antes que nada: texturas compartidas y, en el teléfono, modelos con imágenes de 1024 px
+import { precalentar } from "./precalentar.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -42,14 +44,30 @@ const intro = document.getElementById("intro"), enterBtn = document.getElementBy
 // ---------- escena ----------
 const app = document.getElementById("app");
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, DENSIDAD_MAX)); renderer.setSize(innerWidth, innerHeight); // 1,25 en teléfonos de poca memoria (movil.js)
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
 renderer.shadowMap.enabled = false; renderer.localClippingEnabled = true;
 app.appendChild(renderer.domElement);
+// (11-dic) si el teléfono se queda sin memoria gráfica, el navegador retira el contexto WebGL y la escena queda en negro aunque luego
+// lo devuelva. Se avisa con un botón para volver a cargar; en esta pestaña la carga siguiente usa el perfil de poca memoria (movil.js)
+renderer.domElement.addEventListener("webglcontextlost", () => {
+  try { sessionStorage.setItem("exham.bajo", "1"); } catch (e) {}
+  if (document.getElementById("sinMemoria")) return;
+  const d = document.createElement("div"); d.id = "sinMemoria"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-labelledby", "sinMemoriaTit"); d.setAttribute("aria-describedby", "sinMemoriaTxt");
+  d.innerHTML = '<div class="caja"><p id="sinMemoriaTit">El dispositivo se ha quedado sin memoria gráfica y la escena se ha perdido.</p>' +
+    '<p id="sinMemoriaTxt" class="sub">' + (BAJO ? "Ya se usaban las texturas más ligeras; puedes volver a intentarlo o abrir el recorrido en un ordenador." : "Al volver a cargar, el priorato se dibuja con texturas más ligeras.") + ' Las láminas leídas se conservan.</p>' +
+    '<button type="button" class="k-btn k-btn--principal"><span>Volver a cargar</span></button></div>';
+  d.querySelector("button").onclick = () => location.reload();
+  document.body.appendChild(d); d.querySelector("button").focus();
+});
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.08, 900);
 scene.add(camera);
 const paint = new PaintPipeline(renderer, scene, camera);
+// (11-dic) en el teléfono la escena se dibuja sin multimuestreo ×4: con la densidad de píxeles de su pantalla los bordes apenas se
+// notan (y siguen la tinta estable y el FXAA del final), y en su tarjeta gráfica era el paso más caro de cada fotograma (resolver
+// cuatro muestras de color y de profundidad a resolución completa). Mismo acabado de tinta y aguada que en escritorio.
+if (MOVIL && paint.aa && paint.msaa) { paint.aa = false; paint.msaa = 0; paint.setAA(true); }
 // campo de visión: 68° verticales en apaisado; en vertical (móvil) se abre para que el horizontal no baje de ~50° (antes 35°: «túnel»)
 function fitFov() { const a = innerWidth / innerHeight; camera.aspect = a; camera.fov = a >= 1 ? 68 : Math.min(88, Math.max(68, 2 * Math.atan(Math.tan(29 * Math.PI / 180) / a) * 180 / Math.PI)); camera.updateProjectionMatrix(); }
 fitFov();
@@ -1243,7 +1261,7 @@ function portales(t, mx, mz) {
     if (player.level !== p.de || player.pos.x < c[0] || player.pos.x > c[1] || player.pos.z < c[2] || player.pos.z > c[3] || f < c[4] || f > c[5] || mx * p.dir[0] + mz * p.dir[1] < 0.3) continue;
     portalT = t; window.exham.portalT = performance.now(); ui.fade(p.texto, 1500).then(() => { placeAt(p.pos, p.yaw); ui.unfade(); }); return; }
 }
-function onLaminaOpen() { controls.unlock(); }
+function onLaminaOpen() { if (document.exitPointerLock) controls.unlock(); } // (11-dic) Safari de iPhone no tiene exitPointerLock: unlock() lanzaba un error al abrir cada lámina
 function onLaminaClose(l) {
   if (l && l.id === "L15") { // Hanwell
     ui.codice.precargar(LAMINAS.find(x => x.id === "L16"));
@@ -1255,7 +1273,8 @@ function onLaminaClose(l) {
 function onMapClose() { if (!isTouch) controls.lock(); }
 addEventListener("keydown", (e) => {
   if (e.code === "KeyN" && SON.silenciar) { SON.__mudo = !SON.__mudo; SON.silenciar(SON.__mudo); ui.hint(SON.__mudo ? "Sonido silenciado (N para volver a oír)" : "", SON.__mudo); if (!SON.__mudo) ui.hint("", false); }
-  if (e.code === "KeyM") { if (ui.open) return; ui.mapOpen ? ui.closeMap() : (controls.unlock(), ui.openMap(player.level)); }
+  // (11-dic) igual que onLaminaOpen: sin exitPointerLock (iPhone), unlock() lanzaba un error y el botón del mapa no abría nada
+  if (e.code === "KeyM") { if (ui.open) return; ui.mapOpen ? ui.closeMap() : (document.exitPointerLock && controls.unlock(), ui.openMap(player.level)); }
   if (e.code === "KeyE" && !ui.open && !ui.mapOpen) interact();
   if (e.code === "KeyP" && e.shiftKey && running) { const P = player.pos; ui.hint(`Posición: x ${P.x.toFixed(1)} · y ${(P.y - player.eye).toFixed(1)} · z ${P.z.toFixed(1)} (${player.level})`, true); setTimeout(() => ui.hint("", false), 8000); }
 });
@@ -1352,6 +1371,11 @@ const audio = (() => {
 // ---------- entrada ----------
 status("Listo. Pulsa «Entrar en el priorato».");
 if (window.portada) window.portada.listo(); else { enterBtn.removeAttribute("aria-disabled"); enterBtn.removeAttribute("aria-busy"); }
+// (11-dic) con la portada a la vista: texturas, shaders y zonas preparados de antemano, para que ninguna sala se congele al entrar (precalentar.js)
+{ const orden = [...new Set(["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"].flatMap(l => ZONA_VIS[l] || []))].concat(ZONES.map(z => z.id));
+  // al terminar, la carga ya no cuenta como arranque fallido (el contador está en index.html)
+  try { precalentar({ renderer, scene, camera, paint, zonas: ZONES, orden: [...new Set(orden)], enJuego: () => running, soltarCopias: MOVIL, ligero: BAJO,
+    alTerminar: () => { try { localStorage.setItem("exham.arranques", "0"); } catch (e) {} } }); } catch (e) { console.warn("precalentado", e); } }
 let running = false;
 // (29-nov) con progreso guardado (láminas leídas en localStorage), la portada ofrece «Continuar el recorrido» y «Empezar de nuevo»;
 // este borra el progreso (pide confirmación con un segundo clic) y entra desde el principio
@@ -1383,7 +1407,7 @@ enterBtn.onclick = () => {
   document.body.classList.add("jugando");
   running = true; window.__introHasta = performance.now() + 6500; teleport("L0"); zonasPara("L0"); ui.setLevel("L0");
   const oeste = "Camina hacia el oeste, entre los huertos, hasta la puerta del priorato.";
-  if (isTouch) { ui.hint("Arrastra para mirar, camina con el mando de la esquina y toca dos veces para abrir una lámina.", true); setTimeout(() => ui.hint(oeste, true), 5500); setTimeout(() => ui.hint("", false), 12500); } // en el teléfono la portada no da la indicación táctil
+  if (isTouch) { ui.hint("Arrastra para mirar y camina con el mando de la esquina. Junto a una lámina, toca su aviso para abrirla.", true); setTimeout(() => ui.hint(oeste, true), 5500); setTimeout(() => ui.hint("", false), 12500); } // en el teléfono la portada no da la indicación táctil
   else { ui.hint(oeste, true); setTimeout(() => ui.hint("", false), 7000); }
 };
 controls.addEventListener("unlock", () => { if (running && !ui.open && !ui.mapOpen && !isTouch) ui.hint("Haz clic para seguir caminando", true); });
@@ -1399,8 +1423,14 @@ if (isTouch) {
   const end = e => { if (e.pointerId !== jid) return; jid = null; touchMove.set(0, 0); knob.style.left = "40px"; knob.style.top = "40px"; }; joy.addEventListener("pointerup", end); joy.addEventListener("pointercancel", end);
   let lid = null, lx = 0, ly = 0; renderer.domElement.addEventListener("pointerdown", e => { if (lid === null) { lid = e.pointerId; lx = e.clientX; ly = e.clientY; const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, "YXZ"); lookYaw = eu.y; lookPitch = eu.x; } });
   renderer.domElement.addEventListener("pointermove", e => { if (e.pointerId !== lid) return; lookYaw -= (e.clientX - lx) * 0.004; lookPitch = Math.max(-1.3, Math.min(1.3, lookPitch - (e.clientY - ly) * 0.004)); lx = e.clientX; ly = e.clientY; camera.rotation.set(lookPitch, lookYaw, 0, "YXZ"); });
-  renderer.domElement.addEventListener("pointerup", e => { if (e.pointerId === lid) lid = null; });
-  renderer.domElement.addEventListener("dblclick", () => interact());
+  // (11-dic) doble toque propio: Safari de iPhone no da «dblclick» fiable sobre el lienzo. Dos toques cortos (sin arrastrar) a menos
+  // de 0,35 s y 40 px abren la lámina cercana; el aviso «Toca aquí…» también la abre (#hint.accion)
+  let dn = null, t0 = 0, x0 = 0, y0 = 0;
+  renderer.domElement.addEventListener("pointerdown", e => { if (e.isPrimary) dn = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  renderer.domElement.addEventListener("pointerup", e => { if (e.pointerId === lid) lid = null; if (!dn || !e.isPrimary) return;
+    const corto = performance.now() - dn.t < 300 && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 14; dn = null; if (!corto) return;
+    const ahora = performance.now(); if (ahora - t0 < 350 && Math.hypot(e.clientX - x0, e.clientY - y0) < 40) { t0 = 0; interact(); } else { t0 = ahora; x0 = e.clientX; y0 = e.clientY; } });
+  const hintEl = document.getElementById("hint"); if (hintEl) hintEl.addEventListener("click", () => { if (hintEl.classList.contains("accion") && !ui.open && !ui.mapOpen) interact(); });
 }
 
 // ---------- bucle ----------
@@ -1508,10 +1538,10 @@ function tick() {
     const hintEl = document.getElementById("hint"), enIntro = performance.now() < (window.__introHasta || 0);
     if (near && !enIntro) {
       const nueva = !ui.visited.has(near.id) && !(near.id === "L07" && !altarMoved);
-      if (hintEl) hintEl.classList.toggle("nueva", nueva);
-      if (near.id === "L07" && !altarMoved) ui.hint("Examinar el altar central · la llama del farol oscila", true);
-      else ui.hint(`${nueva ? (isTouch ? "Toca dos veces para abrir" : "Abrir") : "Releer"} la lámina ${near.numeral}: ${near.titulo}`, true);
-    } else { if (hintEl) hintEl.classList.remove("nueva"); if (!near && hintTimer <= 0) ui.hint("", false); }
+      if (hintEl) { hintEl.classList.toggle("nueva", nueva); hintEl.classList.add("accion"); }
+      if (near.id === "L07" && !altarMoved) ui.hint(`${isTouch ? "Toca aquí para examinar" : "Examinar"} el altar central · la llama del farol oscila`, true);
+      else ui.hint(`${isTouch ? (nueva ? "Toca aquí para abrir" : "Toca aquí para releer") : (nueva ? "Abrir" : "Releer")} la lámina ${near.numeral}: ${near.titulo}`, true);
+    } else { if (hintEl) hintEl.classList.remove("nueva", "accion"); if (!near && hintTimer <= 0) ui.hint("", false); }
     // puntos de interés
     poiTimer -= dt; let poi = null; for (const p of PUNTOS) { if (p.nivel !== lv) continue; const d = Math.hypot(player.pos.x - p.pos[0], player.pos.z - p.pos[2]); if (d < p.r && Math.abs(player.pos.y - p.pos[1]) < 5) { poi = p; break; } } ui.poi(poi ? poi.texto : null);
     // ratas: intensidad por zona
@@ -1540,6 +1570,9 @@ function tick() {
   if (GRAJ.update) { try { GRAJ.update(dt, t); } catch (e) { if (!tick._gw) { console.warn("grajos.update", e); tick._gw = 1; } } }
   if (VEGE.update) { try { VEGE.update(dt, t); } catch (e) { if (!tick._vw) { console.warn("vegetacion.update", e); tick._vw = 1; } } }
   if (LOOK.update) { try { LOOK.update(dt, t, player.level); } catch (e) { if (!tick._lw) { console.warn("look.update", e); tick._lw = 1; } } }
+  // (11-dic) si el navegador ha perdido el contexto gráfico (el teléfono se quedó sin memoria), no se dibuja hasta que lo devuelva:
+  // three lo rehace solo al recuperarlo; dibujar entretanto solo llenaba la consola de errores
+  if (renderer.getContext().isContextLost()) return;
   if (LOOK.render) { try { LOOK.render(t); } catch (e) { if (!tick._lr) { console.warn("look.render", e); tick._lr = 1; } paint.render(t); } } else paint.render(t);
 }
 tick();

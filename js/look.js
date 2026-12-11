@@ -361,18 +361,32 @@ function markFire(m) {
 // visibles; se suma su atenuación × la rampa toon (0,16 por detrás: sin sombras, la luz atraviesa suelos y muros) × el cono del foco.
 const POOL = { NP: 16, NS: 6, pts: [], spots: [], src: new Set(), list: [], scan: 0, on: true };
 const _pv = new THREE.Vector3(), _pt = new THREE.Vector3(), _fr = new THREE.Frustum(), _fm = new THREE.Matrix4(), _sph = new THREE.Sphere(), _dv = new THREE.Vector3(), _sd = new THREE.Vector3(), _v2 = new THREE.Vector2();
-const SAMP = { p: [], n: [], t: 0, ok: false, camP: new THREE.Vector3(1e9, 0, 0), camD: new THREE.Vector3(), rc: new THREE.Raycaster() };
-function sampleVisible(cam) {   // puntos y normales de lo que ve la cámara (rayos contra las colisiones de main.js, con BVH)
+// (11-dic) la rejilla de 5 × 8 rayos se lanza por filas, una por fotograma (sampleStep), y la muestra nueva sustituye a la anterior
+// al completarse: de golpe eran 40 rayos en un solo fotograma cada 0,2 s, y en un iPhone eso se notaba como tirones
+const SAMP = { p: [], n: [], t: 0, ok: false, camP: new THREE.Vector3(1e9, 0, 0), camD: new THREE.Vector3(), rc: new THREE.Raycaster(), fila: -1, np: [], nn: [] };
+function sampleRow(cam, j, P, N) {   // una fila de la rejilla: puntos y normales de lo que ve la cámara (rayos contra las colisiones de main.js, con BVH)
   const cols = window.exham && window.exham.colliders; if (!cols || !cols.length) return false;
-  const rc = SAMP.rc; rc.firstHitOnly = true; rc.far = 160; SAMP.p.length = 0; SAMP.n.length = 0;
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) {
+  const rc = SAMP.rc; rc.firstHitOnly = true; rc.far = 160;
+  for (let i = 0; i < 8; i++) {
     rc.setFromCamera(_v2.set(-0.92 + 1.84 * i / 7, -0.9 + 1.8 * j / 4), cam);
     const h = rc.intersectObjects(cols, false)[0]; if (!h) continue;
     const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0); if (n.dot(rc.ray.direction) > 0) n.negate();
-    SAMP.p.push(h.point.clone()); SAMP.n.push(n);
+    P.push(h.point.clone()); N.push(n);
   }
-  SAMP.p.push(cam.position.clone().setY(cam.position.y - 1.5)); SAMP.n.push(new THREE.Vector3(0, 1, 0));   // el suelo a los pies
   return true;
+}
+const sampleFeet = (cam, P, N) => { P.push(cam.position.clone().setY(cam.position.y - 1.5)); N.push(new THREE.Vector3(0, 1, 0)); };   // el suelo a los pies
+function sampleVisible(cam) {   // la rejilla entera de una vez (capturas)
+  SAMP.fila = -1; SAMP.p.length = 0; SAMP.n.length = 0;
+  for (let j = 0; j < 5; j++) if (!sampleRow(cam, j, SAMP.p, SAMP.n)) return false;
+  sampleFeet(cam, SAMP.p, SAMP.n); return true;
+}
+function sampleStep(cam) {   // una fila más de la muestra en curso; al terminar la quinta, pasa a ser la vigente
+  if (!sampleRow(cam, SAMP.fila, SAMP.np, SAMP.nn)) { SAMP.fila = -1; return; }   // aún sin colisiones: se sigue con la proximidad
+  if (++SAMP.fila < 5) return;
+  sampleFeet(cam, SAMP.np, SAMP.nn);
+  [SAMP.p, SAMP.np] = [SAMP.np, SAMP.p]; [SAMP.n, SAMP.nn] = [SAMP.nn, SAMP.n];
+  SAMP.ok = true; SAMP.fila = -1; SAMP.t = 0.2;
 }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function visibleLight(e, I) {
@@ -416,7 +430,11 @@ function poolUpdate(dt, cam, camLv) {
   const C = cam.position; cam.updateMatrixWorld(); _fr.setFromProjectionMatrix(_fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
   // muestras de lo visible: cada 0,2 s, o antes si la cámara se mueve o gira; en las capturas, siempre
   SAMP.t -= dt; cam.getWorldDirection(_dv);
-  if (cap || SAMP.t <= 0 || SAMP.camP.distanceToSquared(C) > 0.5 || SAMP.camD.dot(_dv) < 0.985) { SAMP.ok = sampleVisible(cam); SAMP.t = 0.2; SAMP.camP.copy(C); SAMP.camD.copy(_dv); }
+  if (cap) { SAMP.ok = sampleVisible(cam); SAMP.t = 0.2; SAMP.camP.copy(C); SAMP.camD.copy(_dv); }
+  else {
+    if (SAMP.fila < 0 && (SAMP.t <= 0 || SAMP.camP.distanceToSquared(C) > 0.5 || SAMP.camD.dot(_dv) < 0.985)) { SAMP.fila = 0; SAMP.np.length = 0; SAMP.nn.length = 0; SAMP.camP.copy(C); SAMP.camD.copy(_dv); }
+    if (SAMP.fila >= 0) sampleStep(cam);
+  }
   // proximidad (desempate y reserva): intensidad base (sin parpadeo) × alcance, atenuada por la distancia que queda fuera del alcance;
   // otro nivel ×0.4; si la esfera de alcance (con 3 m de margen) no toca el encuadre, la luz no ilumina nada visible: ×0.05
   const sc = [[], []];
@@ -603,6 +621,9 @@ export function update(dt, t, lv) {
 // prueba a subirla un paso, sin pasar de la inicial; si la prueba vuelve a bajar de 47 fps, ya no lo intenta más.
 const GOV = { n: 0, acc: 0, last: 0, cool: 3, good: 0, max: 0, probe: false, noUp: false };
 function governor() {
+  // (11-dic) mientras el precalentado trabaja (precalentar.js) los fotogramas son más lentos por él, no por la escena: en un
+  // iPhone 16 Pro bajaba la densidad de 1,75 a 1 antes de entrar, y se quedaba ahí
+  const pc = window.__precalentado; if (pc && pc.fase !== "listo" && pc.fase !== "error") { GOV.n = 0; GOV.acc = 0; GOV.last = 0; GOV.cool = Math.max(GOV.cool, 2); return; }
   const now = performance.now(); const d = GOV.last ? (now - GOV.last) / 1000 : 0; GOV.last = now;
   if (window.__cap || document.hidden || d <= 0 || d > 0.5) return; if (GOV.cool > 0) { GOV.cool -= d; return; }
   GOV.acc += d; GOV.n++; if (GOV.n < 120) return; const fps = GOV.n / GOV.acc; GOV.n = 0; GOV.acc = 0;
