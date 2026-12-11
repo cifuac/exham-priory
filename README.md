@@ -11,8 +11,17 @@ Recorrido en 3D por el priorato de Exham, tal como lo describe el cuento de H. P
 - **E**: abrir la lámina del lugar · **L**: abrir el libro de la lámina · **M**: mapa del recorrido
 - **N**: silenciar el sonido · **Esc**: soltar el cursor
 
-Funciona en navegadores de escritorio recientes (Chrome, Edge, Safari, Firefox).
-La carga inicial descarga unos 180 MB; conviene una conexión rápida.
-En teléfonos todavía puede quedarse sin memoria (se está adaptando).
+En teléfono y tableta: arrastra para mirar, camina con el mando de la esquina y toca el
+aviso de una lámina (o toca dos veces la escena) para abrirla.
+
+Funciona en navegadores de escritorio recientes (Chrome, Edge, Safari, Firefox) y en
+Safari de iPhone y Chrome de Android. La carga inicial descarga unos 180 MB en escritorio;
+los teléfonos cargan copias con texturas de 1024 px (`assets/movil/`, unos 60 MB menos) y
+usan menos memoria gráfica. Si un teléfono aun así se queda sin memoria, la página lo avisa
+y, al volver a cargar, usa texturas todavía más ligeras.
+
+Para forzar un perfil: `?movil=1` (teléfono), `?movil=bajo` (teléfono de poca memoria),
+`?movil=0` (escritorio). Si se cambian los modelos, las copias para teléfono se rehacen con
+`python3 tools/movil/hacer_variantes.py`.
 
 Proyecto docente. Ilustraciones y modelos hechos para este recorrido.

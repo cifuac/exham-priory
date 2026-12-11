@@ -1,5 +1,10 @@
+<!DOCTYPE html>
+<html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16130f">
+<!-- (11-dic) fondo de noche desde el primer instante: en el teléfono la página quedaba en blanco mientras llegaba la hoja de Google Fonts -->
+<style>html,body{background:#16130f;margin:0}</style>
 <title>Exham Priory</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e6d8bb'/%3E%3Cpath d='M8 28V16c0-6 3.6-10.4 8-12.4 4.4 2 8 6.4 8 12.4v12z' fill='%234a3828'/%3E%3Cpath d='M16 8.6v19.4M11.6 18h8.8' stroke='%23e6d8bb' stroke-width='1.6'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -13,7 +18,9 @@
 <link rel="preload" href="assets/fonts/cardo-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/portada/portada_16x9.webp" as="image" type="image/webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
 <link rel="preload" href="assets/portada/portada_9x16.webp" as="image" type="image/webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Almendra:ital@0;1&display=swap">
+<!-- letras del recorrido (Google Fonts): sin bloquear el primer dibujo; la portada usa las suyas, propias (abajo) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Almendra:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Almendra:ital@0;1&display=swap"></noscript>
 <link rel="stylesheet" href="js/laminas/codice.css">
 <style>
 /* letras de la portada (assets/fonts/LEEME.txt): subconjunto latin de Google Fonts, con nombres propios para no mezclarse con las
@@ -239,7 +246,10 @@ canvas{display:block}
   font-family:var(--f-cap);font-weight:700;font-style:normal;font-size:11px;letter-spacing:.08em;line-height:1;
   color:var(--k-tinta);background:linear-gradient(#f1e9d6,#e2d3b5);border:1px solid var(--k-tinta);border-radius:2px;box-shadow:0 2px 0 var(--k-tinta)}
 #hint kbd[hidden]{display:none}
-.touch #hint kbd{display:none} /* en pantalla táctil la lámina se abre con doble toque */
+.touch #hint kbd{display:none} /* en pantalla táctil la lámina se abre tocando el aviso (o con doble toque) */
+/* (11-dic) junto a una lámina, el aviso es un botón en la pantalla táctil: «Toca aquí para abrir la lámina…» */
+.touch #hint.accion.on{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:44px}
+.touch #hint.accion.on:active{filter:var(--k-sombra-placa) brightness(1.25)}
 #hint .cite{font-style:italic}
 #poi{position:absolute;left:50%;bottom:max(104px, env(safe-area-inset-bottom,0px));transform:translateX(-50%);isolation:isolate;box-sizing:border-box;width:max-content;max-width:min(640px, 86vw);
   padding:10px 30px;text-align:center;font-style:italic;font-size:16px;line-height:1.35;color:var(--k-plata);opacity:0;transition:opacity .4s;pointer-events:none;filter:var(--k-sombra-placa)}
@@ -267,6 +277,12 @@ canvas{display:block}
   -webkit-mask:url(assets/ui/filete.svg) center/contain no-repeat;mask:url(assets/ui/filete.svg) center/contain no-repeat}
 #fade .txt::after{margin:18px auto 0}
 #fade.on .txt{opacity:1}
+/* (11-dic) aviso de escena perdida por falta de memoria gráfica (main.js) */
+#sinMemoria{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:rgba(22,19,15,.94);color:var(--k-hueso);font-family:var(--f-cuerpo);text-align:center}
+#sinMemoria .caja{max-width:30em;display:flex;flex-direction:column;align-items:center;gap:14px}
+#sinMemoria p{margin:0;font-style:italic;font-size:20px;line-height:1.35;text-wrap:balance}
+#sinMemoria p.sub{font-size:16px;color:var(--k-plata)}
+#sinMemoria .k-btn{margin-top:10px}
 /* teléfono y tableta estrecha: la placa de láminas pierde las lancetas y la brújula baja a la derecha */
 /* hasta 1000 px (tableta en vertical, teléfono apaisado): la brújula deja el centro y baja a la derecha, bajo la placa de láminas,
    que pierde las lancetas; así no choca con las placas */
