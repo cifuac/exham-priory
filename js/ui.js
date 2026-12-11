@@ -45,8 +45,8 @@ export class UI {
     this.el.lvlName.textContent = n.nombre.split(" · ")[1] || n.nombre;
   }
   setCompass(yaw) { this.el.needle.style.transform = `rotate(${(-yaw * 180 / Math.PI)}deg)`; }
-  hint(text, show = true) { this.el.hintText.textContent = text || ""; this.el.hint.classList.toggle("on", !!(show && text)); }
-  poi(text) { if (text) { this.el.poi.textContent = text; this.el.poi.classList.add("on"); } else this.el.poi.classList.remove("on"); }
+  hint(text, show = true) { text = text || ""; const on = !!(show && text); if (text === this._hintT && on === this._hintOn) return; this._hintT = text; this._hintOn = on; this.el.hintText.textContent = text; this.el.hint.classList.toggle("on", on); } // (11-dic) solo si cambia: se llama en cada fotograma
+  poi(text) { if (text) { if (this.el.poi.textContent !== text) this.el.poi.textContent = text; this.el.poi.classList.add("on"); } else this.el.poi.classList.remove("on"); }
   fade(text, ms = 3200) {
     return new Promise(res => { this.el.fadeTxt.innerHTML = text || ""; this.el.fade.classList.add("on"); setTimeout(() => { res(); }, ms); });
   }

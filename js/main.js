@@ -1,6 +1,7 @@
 // Exham Priory · recorrido 3D ilustrado. Three.js + GLB de Blender + láminas de Hogle.
 import * as THREE from "three";
-import { DENSIDAD_MAX, BAJO } from "./movil.js"; // (11-dic) antes que nada: texturas compartidas y, en el teléfono, modelos con imágenes de 1024 px
+import { DENSIDAD_MAX, BAJO, MOVIL } from "./movil.js"; // (11-dic) antes que nada: texturas compartidas y, en el teléfono, modelos con imágenes de 1024 px
+import { precalentar } from "./precalentar.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -63,6 +64,10 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.08, 900);
 scene.add(camera);
 const paint = new PaintPipeline(renderer, scene, camera);
+// (11-dic) en el teléfono la escena se dibuja sin multimuestreo ×4: con la densidad de píxeles de su pantalla los bordes apenas se
+// notan (y siguen la tinta estable y el FXAA del final), y en su tarjeta gráfica era el paso más caro de cada fotograma (resolver
+// cuatro muestras de color y de profundidad a resolución completa). Mismo acabado de tinta y aguada que en escritorio.
+if (MOVIL && paint.aa && paint.msaa) { paint.aa = false; paint.msaa = 0; paint.setAA(true); }
 // campo de visión: 68° verticales en apaisado; en vertical (móvil) se abre para que el horizontal no baje de ~50° (antes 35°: «túnel»)
 function fitFov() { const a = innerWidth / innerHeight; camera.aspect = a; camera.fov = a >= 1 ? 68 : Math.min(88, Math.max(68, 2 * Math.atan(Math.tan(29 * Math.PI / 180) / a) * 180 / Math.PI)); camera.updateProjectionMatrix(); }
 fitFov();
@@ -1256,7 +1261,7 @@ function portales(t, mx, mz) {
     if (player.level !== p.de || player.pos.x < c[0] || player.pos.x > c[1] || player.pos.z < c[2] || player.pos.z > c[3] || f < c[4] || f > c[5] || mx * p.dir[0] + mz * p.dir[1] < 0.3) continue;
     portalT = t; window.exham.portalT = performance.now(); ui.fade(p.texto, 1500).then(() => { placeAt(p.pos, p.yaw); ui.unfade(); }); return; }
 }
-function onLaminaOpen() { controls.unlock(); }
+function onLaminaOpen() { if (document.exitPointerLock) controls.unlock(); } // (11-dic) Safari de iPhone no tiene exitPointerLock: unlock() lanzaba un error al abrir cada lámina
 function onLaminaClose(l) {
   if (l && l.id === "L15") { // Hanwell
     ui.codice.precargar(LAMINAS.find(x => x.id === "L16"));
@@ -1365,6 +1370,9 @@ const audio = (() => {
 // ---------- entrada ----------
 status("Listo. Pulsa «Entrar en el priorato».");
 if (window.portada) window.portada.listo(); else { enterBtn.removeAttribute("aria-disabled"); enterBtn.removeAttribute("aria-busy"); }
+// (11-dic) con la portada a la vista: texturas, shaders y zonas preparados de antemano, para que ninguna sala se congele al entrar (precalentar.js)
+{ const orden = [...new Set(["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"].flatMap(l => ZONA_VIS[l] || []))].concat(ZONES.map(z => z.id));
+  try { precalentar({ renderer, scene, camera, paint, zonas: ZONES, orden: [...new Set(orden)], enJuego: () => running, soltarCopias: MOVIL }); } catch (e) { console.warn("precalentado", e); } }
 let running = false;
 // (29-nov) con progreso guardado (láminas leídas en localStorage), la portada ofrece «Continuar el recorrido» y «Empezar de nuevo»;
 // este borra el progreso (pide confirmación con un segundo clic) y entra desde el principio

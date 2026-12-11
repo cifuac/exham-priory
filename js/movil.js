@@ -71,13 +71,14 @@ THREE.TextureLoader.prototype.load = function (url, onLoad, onProgress, onError)
   url = rutaMovil(url);
   const clave = (this.path || "") + url + "|" + (this.crossOrigin || "");
   let c = COMPARTIDAS.get(clave);
+  if (c && c.fuente.data && c.fuente.data.__vacia) { COMPARTIDAS.delete(clave); c = null; } // copia ya soltada (precalentar.js): se vuelve a pedir
   if (!c) {
     const fuente = new THREE.Source(); const grupo = []; c = { fuente, grupo, lista: false, esperan: [] };
     // si alguien coloca la imagen en una de las texturas del grupo (el reintento de look.js y de pinturas.js hace t.image = …),
     // todas las demás se vuelven a subir a la tarjeta
     let dato = fuente.data;
     Object.defineProperty(fuente, "data", { configurable: true, enumerable: true, get: () => dato,
-      set: (v) => { dato = v; if (v && (v.width || v.naturalWidth)) for (const t of grupo) t.needsUpdate = true; } });
+      set: (v) => { dato = v; if (v && !v.__vacia && (v.width || v.naturalWidth)) for (const t of grupo) t.needsUpdate = true; } }); // (precalentar.js suelta la copia con una imagen vacía)
     COMPARTIDAS.set(clave, c);
     const il = new THREE.ImageLoader(this.manager); il.setCrossOrigin(this.crossOrigin); il.setPath(this.path);
     const cc = c;

@@ -17,8 +17,9 @@ aviso de una lámina (o toca dos veces la escena) para abrirla.
 Funciona en navegadores de escritorio recientes (Chrome, Edge, Safari, Firefox) y en
 Safari de iPhone y Chrome de Android. La carga inicial descarga unos 180 MB en escritorio;
 los teléfonos cargan copias con texturas de 1024 px (`assets/movil/`, unos 60 MB menos) y
-usan menos memoria gráfica. Si un teléfono aun así se queda sin memoria, la página lo avisa
-y, al volver a cargar, usa texturas todavía más ligeras.
+usan menos memoria gráfica. Mientras se ve la portada, el recorrido prepara las texturas, los shaders y
+las salas, para que no se detenga al entrar en ellas por primera vez. Si un teléfono aun así se queda
+sin memoria, la página lo avisa y, al volver a cargar, usa texturas todavía más ligeras.
 
 Para forzar un perfil: `?movil=1` (teléfono), `?movil=bajo` (teléfono de poca memoria),
 `?movil=0` (escritorio). Si se cambian los modelos, las copias para teléfono se rehacen con
