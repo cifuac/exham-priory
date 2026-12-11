@@ -10,6 +10,9 @@
 // Si se entra antes de que termine, sigue en segundo plano con un tope menor y sin el paso 4, en el orden del recorrido.
 // 5. En el teléfono, cuando una imagen ya está en la tarjeta, suelta la copia que el navegador guardaba en memoria (~500 MB tras
 //    recorrerlo todo): en Safari de iPhone esas copias, más las de la tarjeta, llevaban la pestaña al límite y la cerraban.
+// Con el perfil ligero (teléfonos de 2 GB, o tras perder el contexto WebGL) solo se compilan los shaders: subir todas las texturas
+// y dibujar todas las zonas de una vez llenaba la memoria gráfica y el navegador retiraba el contexto (emulador Android de 2 GB).
+// Ahí las texturas suben sala a sala, como antes, y cada copia se suelta (paso 5) cuando el recorrido ya la ha subido.
 import * as THREE from "three";
 
 const cuadro = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -35,8 +38,8 @@ function texturasPorFuente(scene) {
 const VACIA = (() => { try { const c = document.createElement("canvas"); c.width = c.height = 1; c.__vacia = true; return c; } catch (e) { return null; } })();
 const esImagen = (d) => (typeof HTMLImageElement !== "undefined" && d instanceof HTMLImageElement) || (typeof ImageBitmap !== "undefined" && d instanceof ImageBitmap);
 
-export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJuego, soltarCopias }) {
-  const estado = { fase: "imágenes", subidas: 0, programas: 0, zonas: 0, soltadas: 0, mb: 0, ms: 0 };
+export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJuego, soltarCopias, ligero = false, alTerminar = null }) {
+  const estado = { fase: "imágenes", ligero, subidas: 0, programas: 0, zonas: 0, soltadas: 0, mb: 0, ms: 0 };
   window.__precalentado = estado;
   const props = renderer.properties, t0 = performance.now();
   const tope = () => (enJuego() ? 4 : 12); // ms de trabajo por fotograma: poco durante el recorrido, más en la portada
@@ -70,6 +73,19 @@ export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJu
       } while (cola.length);
       for (const [src, ts] of lote) soltarFuente(src, ts);
     }
+  }
+
+  // perfil ligero: no se sube nada por adelantado; cada 1,5 s se sueltan las copias de lo que el recorrido ya subió. La lista de
+  // texturas se rehace una vez más a los 15 s (materiales que otros módulos crean al final de la carga) y ya no se recorre la escena
+  function soltarAlPaso() {
+    if (!soltarCopias || !VACIA) return;
+    let porFuente = texturasPorFuente(scene), vueltas = 0;
+    const tic = () => {
+      if (++vueltas === 10) porFuente = texturasPorFuente(scene);
+      for (const [src, ts] of porFuente) if (esImagen(src.data)) soltarFuente(src, ts);
+      setTimeout(tic, 1500);
+    };
+    setTimeout(tic, 1500);
   }
 
   async function programas() {
@@ -126,15 +142,19 @@ export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJu
   (async () => {
     try {
       await cuadro();
-      let porFuente = texturasPorFuente(scene);
-      await imagenes(porFuente);
-      await programas();
-      if (!enJuego()) await dibujarZonas();
-      // lo que haya aparecido entretanto (materiales que otros módulos crean al final de la carga)
-      porFuente = texturasPorFuente(scene); await imagenes(porFuente);
+      if (ligero) { await programas(); soltarAlPaso(); }
+      else {
+        let porFuente = texturasPorFuente(scene);
+        await imagenes(porFuente);
+        await programas();
+        if (!enJuego()) await dibujarZonas();
+        // lo que haya aparecido entretanto (materiales que otros módulos crean al final de la carga)
+        porFuente = texturasPorFuente(scene); await imagenes(porFuente);
+      }
       estado.fase = "listo"; estado.ms = Math.round(performance.now() - t0); estado.mb = Math.round(estado.mb);
       console.info("precalentado", JSON.stringify(estado));
     } catch (e) { estado.fase = "error"; console.warn("precalentado", e); }
+    try { if (alTerminar) alTerminar(estado); } catch (e) {}
   })();
   return estado;
 }

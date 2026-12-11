@@ -31,7 +31,9 @@ if (MOVIL) document.documentElement.classList.add("movil");
 // En un Android de 2 GB el proceso gráfico de Chrome se quedaba sin memoria y la escena se perdía.
 // También tras perder la escena por falta de memoria en esta pestaña (main.js lo apunta en sessionStorage y ofrece volver a cargar).
 const recaida = (() => { try { return sessionStorage.getItem("exham.bajo") === "1"; } catch (e) { return false; } })();
-export const BAJO = q.get("movil") === "bajo" || (q.get("movil") !== "0" && q.get("movil") !== "1" && (recaida || (MOVIL && typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2)));
+// Y en el teléfono, si el arranque anterior no llegó a terminar (el sistema cerró la página por memoria: lo cuenta index.html)
+const fallido = MOVIL && (window.__arranquesFallidos || 0) >= 1;
+export const BAJO = q.get("movil") === "bajo" || (q.get("movil") !== "0" && q.get("movil") !== "1" && (recaida || fallido || (MOVIL && typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2)));
 export const DENSIDAD_MAX = BAJO ? 1.25 : 1.75;
 if (BAJO) {
   document.documentElement.classList.add("movil", "movil-bajo");

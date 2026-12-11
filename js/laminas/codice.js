@@ -26,6 +26,14 @@ const RECURSOS_LIBRO = ["libro/tapa.webp", "libro/lomo.webp", "libro/piel.webp",
 const ASPECTO = 1376 / 768;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// (11-dic) márgenes seguros de la pantalla (isla de la cámara, esquinas, barra de inicio). A pantalla completa en horizontal, en el
+// iPhone la isla tapaba la estación de canto y los botones del carril derecho llegaban al borde; en el ordenador valen 0
+let sonda = null;
+function margenes() {
+  if (!sonda) { sonda = document.createElement("div"); sonda.setAttribute("aria-hidden", "true"); sonda.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(sonda); }
+  const c = getComputedStyle(sonda), n = (v) => parseFloat(v) || 0;
+  return { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
+}
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // ------------------------------------------------------------------ partición silábica del texto justificado
 // Chrome solo parte una palabra cuando no cabe, y con su diccionario deja muchas enteras: sin dónde cortar, la línea
@@ -300,12 +308,13 @@ export class Codice {
     }
     const g = Math.round(Math.max(6, Math.min(12, Math.min(vw, vh) * 0.01)));
     const rail = Math.round(Math.max(78, Math.min(96, vw * 0.054))); // (≥ 78: «Explicación» cabe en su botón)
+    const m = margenes(), sx = Math.max(m.l, m.r);   // a los lados, el mismo margen: el dibujo sigue centrado
     const p = Math.round(Math.max(5, Math.min(10, vw * 0.0055)));
     acc.style.fontSize = `${bajo ? 13.5 : Math.max(14.5, Math.min(16.5, vh / 50)).toFixed(1)}px`;
     // la banda va de lado a lado (también bajo los carriles): así la leyenda cabe casi siempre en una línea
     const bw = Math.min(vw - 2 * g, 1680);
     banda.style.width = `${bw}px`;
-    const maxW = vw - 2 * (rail + g) - 2 * p;
+    const maxW = vw - 2 * (sx + rail + g) - 2 * p;
     // si la leyenda es larga (dos líneas) y el dibujo no llega al 86,5 % en ningún eje, la letra de la banda baja hasta
     // 15 px (nunca menos: siempre legible) y, si aún no basta, el respiro entre el dibujo y la banda se estrecha
     let f = Math.max(15, Math.min(18, vh / 44)), gap = 0, hB = 0, imgH = 0;
@@ -313,19 +322,21 @@ export class Codice {
       gap = Math.round(f * (i > 6 ? 0.3 : 0.45));
       banda.style.fontSize = `${f.toFixed(2)}px`;
       hB = banda.offsetHeight;
-      imgH = Math.floor(Math.min(maxW / ASPECTO, vh - 2 * g - 2 * p - (bajo ? 0 : gap + hB)));
+      imgH = Math.floor(Math.min(maxW / ASPECTO, vh - m.t - m.b - 2 * g - 2 * p - (bajo ? 0 : gap + hB)));
       const imgW = imgH * ASPECTO;
       if (bajo || imgW >= maxW - 2.5 || imgH >= 0.865 * vh || imgW >= 0.865 * vw) break;
       f = Math.max(15, f - 0.5);
     }
     const imgW = Math.round(imgH * ASPECTO), PW = imgW + 2 * p, PH = imgH + 2 * p;
     const total = PH + (bajo ? 0 : gap + hB);
-    const top = bajo ? g : Math.max(g, Math.round((vh - total) / 2)), left = Math.round((vw - PW) / 2);
+    const top = Math.max(g + m.t, Math.round(m.t + (vh - m.t - m.b - total) / 2)), left = Math.round((vw - PW) / 2);
+    // (11-dic) apaisado y bajo: la banda empieza bajo el borde de la pantalla (se llega desplazando), nunca asomada a medias
+    const topB = bajo ? Math.max(top + PH + gap, vh + g) : top + PH + gap;
     placa.style.setProperty("--p", `${p}px`); fm(imgH);
     pon(placa, { left, top, width: PW, height: PH });
-    pon(banda, { left: (vw - bw) / 2, top: top + PH + gap });
+    pon(banda, { left: (vw - bw) / 2, top: topB });
     // carril derecho: «cerrar» arriba y las acciones abajo, a ras del dibujo; a la izquierda, la estación de canto
-    const margen = vw - left - PW, aw = Math.round(Math.max(60, Math.min(rail - 8, margen - 2 * g)));
+    const margen = vw - sx - left - PW, aw = Math.round(Math.max(60, Math.min(rail - 8, margen - 2 * g)));
     pon(acc, { width: aw, left: left + PW + (margen - aw) / 2 });
     // en un carril estrecho, una palabra larga («Explicación») se salía del botón: la letra baja lo justo (hasta 13 px)
     let fa = parseFloat(acc.style.fontSize);
@@ -335,9 +346,9 @@ export class Codice {
     // la estación, de canto: si no cabe a lo alto del dibujo, más menuda; si aun así no cabe, se omite (está en el libro)
     cab.style.fontSize = ""; cab.style.letterSpacing = ""; cab.style.visibility = "";
     if (cab.offsetHeight > PH - 6) { cab.style.fontSize = "10.5px"; cab.style.letterSpacing = ".1em"; }
-    if (cab.offsetHeight > PH - 6 || left < cab.offsetWidth + 6) cab.style.visibility = "hidden";
-    pon(cab, { width: "", left: Math.max(4, (left - cab.offsetWidth) / 2), top: top + Math.max(0, (PH - cab.offsetHeight) / 2) });
-    mesa.style.height = `${Math.round(top + total + (bajo ? gap + hB + g : g))}px`;
+    if (cab.offsetHeight > PH - 6 || left - sx < cab.offsetWidth + 6) cab.style.visibility = "hidden";
+    pon(cab, { width: "", left: sx + Math.max(4, (left - sx - cab.offsetWidth) / 2), top: top + Math.max(0, (PH - cab.offsetHeight) / 2) });
+    mesa.style.height = `${Math.round(topB + hB + g)}px`;
   }
   // el grabado a pantalla completa (sobre todo en el teléfono, donde en el pliego queda pequeño): la plancha entera, con
   // sus capas y sus marcas, se lleva a una capa aparte y, si la pantalla es vertical, se gira 90° para usar el alto

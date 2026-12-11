@@ -1273,7 +1273,8 @@ function onLaminaClose(l) {
 function onMapClose() { if (!isTouch) controls.lock(); }
 addEventListener("keydown", (e) => {
   if (e.code === "KeyN" && SON.silenciar) { SON.__mudo = !SON.__mudo; SON.silenciar(SON.__mudo); ui.hint(SON.__mudo ? "Sonido silenciado (N para volver a oír)" : "", SON.__mudo); if (!SON.__mudo) ui.hint("", false); }
-  if (e.code === "KeyM") { if (ui.open) return; ui.mapOpen ? ui.closeMap() : (controls.unlock(), ui.openMap(player.level)); }
+  // (11-dic) igual que onLaminaOpen: sin exitPointerLock (iPhone), unlock() lanzaba un error y el botón del mapa no abría nada
+  if (e.code === "KeyM") { if (ui.open) return; ui.mapOpen ? ui.closeMap() : (document.exitPointerLock && controls.unlock(), ui.openMap(player.level)); }
   if (e.code === "KeyE" && !ui.open && !ui.mapOpen) interact();
   if (e.code === "KeyP" && e.shiftKey && running) { const P = player.pos; ui.hint(`Posición: x ${P.x.toFixed(1)} · y ${(P.y - player.eye).toFixed(1)} · z ${P.z.toFixed(1)} (${player.level})`, true); setTimeout(() => ui.hint("", false), 8000); }
 });
@@ -1372,7 +1373,9 @@ status("Listo. Pulsa «Entrar en el priorato».");
 if (window.portada) window.portada.listo(); else { enterBtn.removeAttribute("aria-disabled"); enterBtn.removeAttribute("aria-busy"); }
 // (11-dic) con la portada a la vista: texturas, shaders y zonas preparados de antemano, para que ninguna sala se congele al entrar (precalentar.js)
 { const orden = [...new Set(["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"].flatMap(l => ZONA_VIS[l] || []))].concat(ZONES.map(z => z.id));
-  try { precalentar({ renderer, scene, camera, paint, zonas: ZONES, orden: [...new Set(orden)], enJuego: () => running, soltarCopias: MOVIL }); } catch (e) { console.warn("precalentado", e); } }
+  // al terminar, la carga ya no cuenta como arranque fallido (el contador está en index.html)
+  try { precalentar({ renderer, scene, camera, paint, zonas: ZONES, orden: [...new Set(orden)], enJuego: () => running, soltarCopias: MOVIL, ligero: BAJO,
+    alTerminar: () => { try { localStorage.setItem("exham.arranques", "0"); } catch (e) {} } }); } catch (e) { console.warn("precalentado", e); } }
 let running = false;
 // (29-nov) con progreso guardado (láminas leídas en localStorage), la portada ofrece «Continuar el recorrido» y «Empezar de nuevo»;
 // este borra el progreso (pide confirmación con un segundo clic) y entra desde el principio
