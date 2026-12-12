@@ -14,6 +14,10 @@ Recorrido en 3D por el priorato de Exham, tal como lo describe el cuento de H. P
 En teléfono y tableta: arrastra para mirar, camina con el mando de la esquina y toca el
 aviso de una lámina (o toca dos veces la escena) para abrirla.
 
+> **En iPhone, desactiva el modo oscuro antes de abrirlo.** El modo oscuro de Safari cambia los
+> colores de la página: si ves blancas las letras de la portada o café las hojas del libro, es
+> eso. Desactívalo y vuelve a cargar la página.
+
 En el teléfono el recorrido va en horizontal y a pantalla completa. En Android, al tocar
 «Entrar en el priorato» la página pasa sola a pantalla completa y gira. Safari de iPhone no
 permite ninguna de las dos cosas, así que allí la página se encarga: si sostienes el teléfono
