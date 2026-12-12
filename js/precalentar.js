@@ -13,7 +13,10 @@
 // Con el perfil ligero (teléfonos de 2 GB, o tras perder el contexto WebGL) solo se compilan los shaders: subir todas las texturas
 // y dibujar todas las zonas de una vez llenaba la memoria gráfica y el navegador retiraba el contexto (emulador Android de 2 GB).
 // Ahí las texturas suben sala a sala, como antes, y cada copia se suelta (paso 5) cuando el recorrido ya la ha subido.
+// (12-dic) 6. En el teléfono, antes de subirlas, las texturas se comprimen a ASTC en su propia tarjeta gráfica (js/comprimir.js): ocupan
+// la sexta parte. Era la causa de que en el iPhone la página se cerrara y volviera a cargar: ~700 MB de texturas sin comprimir.
 import * as THREE from "three";
+import { crearCompresor, ponComprimida } from "./comprimir.js";
 
 const cuadro = () => new Promise((r) => requestAnimationFrame(() => r()));
 
@@ -38,8 +41,8 @@ function texturasPorFuente(scene) {
 const VACIA = (() => { try { const c = document.createElement("canvas"); c.width = c.height = 1; c.__vacia = true; return c; } catch (e) { return null; } })();
 const esImagen = (d) => (typeof HTMLImageElement !== "undefined" && d instanceof HTMLImageElement) || (typeof ImageBitmap !== "undefined" && d instanceof ImageBitmap);
 
-export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJuego, soltarCopias, ligero = false, alTerminar = null }) {
-  const estado = { fase: "imágenes", ligero, subidas: 0, programas: 0, zonas: 0, soltadas: 0, mb: 0, ms: 0 };
+export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJuego, soltarCopias, ligero = false, alTenerTexturas = null, alTerminar = null }) {
+  const estado = { fase: "imágenes", ligero, subidas: 0, programas: 0, zonas: 0, soltadas: 0, comprimidas: 0, mbTarjeta: 0, mb: 0, ms: 0 };
   window.__precalentado = estado;
   const props = renderer.properties, t0 = performance.now();
   const tope = () => (enJuego() ? 4 : 12); // ms de trabajo por fotograma: poco durante el recorrido, más en la portada
@@ -72,6 +75,33 @@ export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJu
         while (cola.length && performance.now() - a < tope()) { const t = cola.shift(); try { renderer.initTexture(t); estado.subidas++; } catch (e) {} }
       } while (cola.length);
       for (const [src, ts] of lote) soltarFuente(src, ts);
+    }
+  }
+
+  // teléfono: cada imagen se comprime (ASTC), se sube comprimida y se sueltan las dos copias, de una en una: nunca hay más de una
+  // imagen descodificada a la vez. Lo que no se pueda comprimir sigue el camino de siempre (imagenes)
+  const comprimibles = (porFuente) => [...porFuente.entries()].filter(([src, ts]) => { const d = src.data, t = [...ts][0];
+    return d && !d.__vacia && !t.isCompressedTexture && (esImagen(d) || (t.isCanvasTexture && d instanceof HTMLCanvasElement)) && (d.naturalWidth || d.width) >= 128 && (d.naturalHeight || d.height) >= 128; });
+  async function comprimir(porFuente, comp) {
+    estado.fase = "texturas";
+    for (const [src, ts] of comprimibles(porFuente)) {
+      const d = src.data, lista = [...ts].filter((t) => t.version > 0); if (!lista.length) continue;
+      try {
+        if (d.decode && d.complete === false) await d.decode();
+        const hechas = new Map();
+        for (const t of lista) {
+          const srgb = t.colorSpace === THREE.SRGBColorSpace, k = (t.flipY ? 1 : 0) + (srgb ? 2 : 0);
+          if (!hechas.has(k)) hechas.set(k, await comp.comprime(d, t.flipY, srgb));
+        }
+        if ([...hechas.values()].some((c) => !c)) continue;
+        if (enJuego()) await cuadro();
+        for (const t of lista) { const c = hechas.get((t.flipY ? 1 : 0) + (t.colorSpace === THREE.SRGBColorSpace ? 2 : 0)); ponComprimida(t, c); renderer.initTexture(t); estado.subidas++; }
+        for (const c of hechas.values()) estado.mbTarjeta += c.bytes / 1e6;
+        estado.mb += (d.naturalWidth || d.width) * (d.naturalHeight || d.height) * 4 / 1e6; estado.comprimidas++;
+        src.data = VACIA; for (const t of lista) t.mipmaps = []; // ya están en la tarjeta: se sueltan la imagen y los bloques
+        try { if (d.close) d.close(); else if (d.getContext) d.width = d.height = 1; else d.removeAttribute("src"); } catch (e) {}
+      } catch (e) { console.warn("precalentado: comprimir", e); }
+      if (comp.perdido()) return;
     }
   }
 
@@ -142,16 +172,23 @@ export function precalentar({ renderer, scene, camera, paint, zonas, orden, enJu
   (async () => {
     try {
       await cuadro();
-      if (ligero) { await programas(); soltarAlPaso(); }
+      let comp = null;
+      if (soltarCopias && VACIA) {
+        try { comp = crearCompresor(renderer, { tope: ligero ? 512 : 1024 }); } catch (e) { console.warn("comprimir", e); }
+        if (comp) await comprimir(texturasPorFuente(scene), comp);
+      }
+      if (alTenerTexturas) try { alTenerTexturas(); } catch (e) {}
+      if (ligero && !comp) { await programas(); soltarAlPaso(); }
       else {
         let porFuente = texturasPorFuente(scene);
         await imagenes(porFuente);
         await programas();
         if (!enJuego()) await dibujarZonas();
         // lo que haya aparecido entretanto (materiales que otros módulos crean al final de la carga)
-        porFuente = texturasPorFuente(scene); await imagenes(porFuente);
+        porFuente = texturasPorFuente(scene); if (comp) await comprimir(porFuente, comp); await imagenes(porFuente);
+        if (comp) comp.suelta();
       }
-      estado.fase = "listo"; estado.ms = Math.round(performance.now() - t0); estado.mb = Math.round(estado.mb);
+      estado.fase = "listo"; estado.ms = Math.round(performance.now() - t0); estado.mb = Math.round(estado.mb); estado.mbTarjeta = Math.round(estado.mbTarjeta);
       console.info("precalentado", JSON.stringify(estado));
     } catch (e) { estado.fase = "error"; console.warn("precalentado", e); }
     try { if (alTerminar) alTerminar(estado); } catch (e) {}

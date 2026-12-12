@@ -1,6 +1,7 @@
 // Exham Priory · recorrido 3D ilustrado. Three.js + GLB de Blender + láminas de Hogle.
 import * as THREE from "three";
 import { DENSIDAD_MAX, BAJO, MOVIL } from "./movil.js"; // (11-dic) antes que nada: texturas compartidas y, en el teléfono, modelos con imágenes de 1024 px
+import { piezaCol, fusionarCol, aligerarEscena } from "./aligerar.js"; // (12-dic) mallas y colisiones ligeras en el teléfono
 import { precalentar } from "./precalentar.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
@@ -43,7 +44,7 @@ const intro = document.getElementById("intro"), enterBtn = document.getElementBy
 // Aquí solo se avisa cuando el priorato está listo y al entrar. Sin ratas: en 1923 nadie las ve.
 // ---------- escena ----------
 const app = document.getElementById("app");
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: !MOVIL, /* (12-dic) el lienzo solo recibe un rectángulo: en el teléfono, sus cuatro muestras por píxel eran memoria perdida */ powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(devicePixelRatio, DENSIDAD_MAX)); renderer.setSize(innerWidth, innerHeight); // 1,25 en teléfonos de poca memoria (movil.js)
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
 renderer.shadowMap.enabled = false; renderer.localClippingEnabled = true;
@@ -275,7 +276,7 @@ status("Pintando a gouache…");
     const mesh = new THREE.Mesh(merged, mbase); mesh.name = "merged_" + name; world.add(mesh);
     
   }
-  const colGeom = mergeGeometries(colGeoms.map(g => { const ni = g.index ? g.toNonIndexed() : g; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position); return c; }), false);
+  const colGeom = MOVIL ? fusionarCol(colGeoms.map(piezaCol)) : mergeGeometries(colGeoms.map(g => { const ni = g.index ? g.toNonIndexed() : g; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position); return c; }), false);
   colGeom.computeBoundsTree({ maxLeafTris: 8 });
   collider = new THREE.Mesh(colGeom, new THREE.MeshBasicMaterial({ visible: false })); colliders.push(collider); scene.add(collider);
 }
@@ -406,16 +407,20 @@ for (const p of PROPS) {
         const e = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)]; if (Math.max(...e) < p.uvAstilla.minLargo || Math.min(...e) > p.uvAstilla.maxAncho) continue;
         const u = (U.getX(i) + U.getX(i + 1) + U.getX(i + 2)) / 3, v = (U.getY(i) + U.getY(i + 1) + U.getY(i + 2)) / 3; for (let j = 0; j < 3; j++) U.setXY(i + j, u, v); k++; }
       U.needsUpdate = true; if (!k) console.warn("uvAstilla sin caras", p.id); });
-    if (p.collide !== false) { const geoms = []; root.traverse(o => { if (o.isMesh) { const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry; const gg = new THREE.BufferGeometry(); gg.setAttribute("position", src.attributes.position.clone()); gg.applyMatrix4(o.matrixWorld); geoms.push(gg); } }); const mg = mergeGeometries(geoms, false); if (mg) { mg.computeBoundsTree(); const cm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + p.id; scene.add(cm); colliders.push(cm); if (p.dyn) dyn[p.dyn] = holder; } }
+    if (p.collide !== false) { const geoms = []; root.traverse(o => { if (o.isMesh) { if (MOVIL) { geoms.push(piezaCol(o.geometry).applyMatrix4(o.matrixWorld)); return; } const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry; const gg = new THREE.BufferGeometry(); gg.setAttribute("position", src.attributes.position.clone()); gg.applyMatrix4(o.matrixWorld); geoms.push(gg); } }); const mg = MOVIL ? fusionarCol(geoms) : mergeGeometries(geoms, false); if (mg) { mg.computeBoundsTree(); const cm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + p.id; scene.add(cm); colliders.push(cm); if (p.dyn) dyn[p.dyn] = holder; } }
     else if (p.dyn) dyn[p.dyn] = holder;
   } catch (e) { console.warn("prop", p.id, e); }
 }
 // ---------- zonas detalladas (GLB por zona, hechas en Blender por zona) ----------
 const zoneLights = [];
+// (12-dic) en el teléfono, una pausa corta entre salas: el navegador solo recoge la memoria que ya no se usa cuando la página descansa, y
+// con las nueve salas montadas de corrido se le acumulaban ~200 MB
+const respiro = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 for (const z of ZONES) {
   try {
     status("Pintando " + (z.title || z.id) + "…");
     const g = await loadGLB(z.file); g.scene.updateMatrixWorld(true);
+    if (MOVIL && g.parser && g.parser.cache) g.parser.cache.removeAll(); // (12-dic) si no, el cargador retiene el archivo y todas sus mallas hasta acabar la sala
     const grp = new THREE.Group(); grp.name = "zone_" + z.id; const colG = [], camG = []; const merged = {};
     g.scene.traverse(o => {
       if (!o.isMesh) return;
@@ -425,13 +430,14 @@ for (const z of ZONES) {
  }
       if (/telara/i.test(o.name) || /telara/i.test(mname)) return; // sin telarañas (el usuario las quitó: se leían como rejillas rotas)
       const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+      if (MOVIL) o.geometry = null; // (12-dic) la original ya no hace falta: con las dos copias de cada malla, la carga pasaba de 650 MB
       if (z.id === "ruinas" && /^ruinas_ing_(forro|roca)$/.test(o.name)) { try { if (arregloCocina(o.name, geo) === false) return; } catch (e) { console.warn("cocina", o.name, e); } } // (v69)
       // (v58) el barro de la caverna («tierra») traía un color por vértice de 0,11: con la tierra fotográfica salía en manchas negras; queda solo algo más húmedo
       if (z.id === "caverna_hanwell" && /^piedra_caverna/.test(mname) && geo.attributes.color && !/^caverna_casco/.test(o.name)) mojar(geo);
       if (z.id === "caverna_hanwell" && mname === "suelo_caverna" && geo.attributes.color) { const cc = geo.attributes.color; for (let i = 0; i < cc.count; i++) cc.setXYZ(i, 0.55 + 0.45 * cc.getX(i), 0.55 + 0.45 * cc.getY(i), 0.55 + 0.45 * cc.getZ(i)); cc.needsUpdate = true; }
       const nocol = /nocol|vidrio|hiedra|musgo_|telaran|haz_|luz_|decal/i.test(o.name) || /vidrio|haz|decal/.test(mname);
-      if (!nocol && z.collide !== false) { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); colG.push(c); }
-      else if (z.collide !== false && /nocol/i.test(o.name) && !/haz|luz_|decal|vidrio|llama|fuego|brasa|telara|agua|abismo|velo|mortero|hollin|ceniza|carbon|manchas|bovedas|arcos|fondo_ventana|grajos/i.test(o.name + "|" + mname)) { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); camG.push(c); } // solo aparta la cámara (libros, flecos, papeles…)
+      if (!nocol && z.collide !== false) { if (MOVIL) colG.push(piezaCol(geo)); else { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); colG.push(c); } }
+      else if (z.collide !== false && /nocol/i.test(o.name) && !/haz|luz_|decal|vidrio|llama|fuego|brasa|telara|agua|abismo|velo|mortero|hollin|ceniza|carbon|manchas|bovedas|arcos|fondo_ventana|grajos/i.test(o.name + "|" + mname)) { if (MOVIL) camG.push(piezaCol(geo)); else { const ni = geo.index ? geo.toNonIndexed() : geo; const c = new THREE.BufferGeometry(); c.setAttribute("position", ni.attributes.position.clone()); camG.push(c); } } // solo aparta la cámara (libros, flecos, papeles…)
       // (v58) agua negra de la caverna: espejo plano con oleaje espeso (js/agua.js) en vez del plano con vetas estiradas
       if (z.id === "caverna_hanwell" && /^decal_mancha_norrys/.test(o.name)) { grp.add(manchaSuave(geo)); return; }
       if (z.id === "caverna_hanwell" && /^agua_negra/.test(o.name) && AGUA.crearAguaNegra) { try { grp.add(AGUA.crearAguaNegra(geo, renderer)); return; } catch (e) { console.warn("agua", e); } }
@@ -443,7 +449,7 @@ for (const z of ZONES) {
         if (src.emissiveMap || (src.emissive && src.emissive.getHex() > 0)) { mat.emissive = src.emissive ? src.emissive.clone() : new THREE.Color(1, 1, 1); mat.emissiveMap = src.emissiveMap || null; mat.emissiveIntensity = src.emissiveIntensity || 1; }
         if (RECORTE[z.id]) { mat.clippingPlanes = RECORTE[z.id]; mat.clipIntersection = true; }   // también los de textura propia (forro_sillar: la cara de la caseta tapaba la bajada)
         if (LOOK.patchMaterial) { try { LOOK.patchMaterial(mat, mname); } catch (e) {} }
-        const mesh = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), mat); mesh.name = o.name; grp.add(mesh); if (DYNAMIC.test(o.name)) dyn[o.name] = mesh; return;
+        const mesh = new THREE.Mesh(MOVIL ? geo : o.geometry.clone().applyMatrix4(o.matrixWorld), mat); mesh.name = o.name; grp.add(mesh); if (DYNAMIC.test(o.name)) dyn[o.name] = mesh; return;
       }
       if (/^luz_|emis|fuego|llama|vela_llama/i.test(mname) || (src.emissive && src.emissive.getHex() > 0 && !src.map)) { mat = new THREE.MeshBasicMaterial({ color: src.emissive && src.emissive.getHex() > 0 ? src.emissive.clone() : (src.color ? src.color.clone() : new THREE.Color(0xffc070)) }); const mesh = new THREE.Mesh(geo, mat); mesh.name = o.name; grp.add(mesh); if (DYNAMIC.test(o.name)) dyn[o.name] = mesh; return; }
       if (DYNAMIC.test(o.name)) { const t = MAT_TEX[mname]; for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "color"].includes(k)) geo.deleteAttribute(k); boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3); const mesh = new THREE.Mesh(geo, mat); mesh.name = o.name; grp.add(mesh); dyn[o.name] = mesh; return; }
@@ -486,7 +492,7 @@ for (const z of ZONES) {
       const hasColor = !!geo.attributes.color; const t = MAT_TEX[mname]; boxMapUV(geo, new THREE.Matrix4(), t ? (t[1] || 3) : 3, mname.startsWith("tapiz"), new THREE.Box3().setFromBufferAttribute(geo.attributes.position));
       const capa = /derrame/i.test(o.name) ? "derrame" : ""; const key = mname + (hasColor ? "|vc" : "") + (capa ? "|" + capa : ""); (merged[key] ||= { name: mname, capa, color: src.color ? src.color.clone() : new THREE.Color(0x888888), vc: hasColor, geoms: [] }).geoms.push(geo);
     });
-    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); if (!mg) continue; if (gr.alisar) alisarSuelo(mg); const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; fondoCoplanar(m, z.id, gr.name, gr.capa); if (RECORTE[z.id]) { m.clippingPlanes = RECORTE[z.id]; m.clipIntersection = true; } const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
+    for (const gr of Object.values(merged)) { const mg = mergeGeometries(gr.geoms, false); gr.geoms = null; if (!mg) continue; if (gr.alisar) alisarSuelo(mg); const m = toonMaterial(gr.name, gr.color); if (gr.vc) m.vertexColors = true; fondoCoplanar(m, z.id, gr.name, gr.capa); if (RECORTE[z.id]) { m.clippingPlanes = RECORTE[z.id]; m.clipIntersection = true; } const mesh = new THREE.Mesh(mg, m); mesh.name = "zone_" + z.id + "_" + gr.name; grp.add(mesh); }
     world.add(grp); z._grp = grp;
     // (2.ª pasada) el perchero del rincón SE (estancia.py: poste en (17,05; 2,05), brazos y sombrero hasta 0,24 m del poste a 1,66 m): un
     // cilindro invisible de 0,26 m (de 0,6 a 1,8 m) no deja meterse bajo los brazos (allí el jugador se agachaba a 1,51–1,58 m y se quedaba así)
@@ -507,10 +513,11 @@ for (const z of ZONES) {
       const v = []; const tri = (A, B, C) => { const ny = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); v.push(...A, ...(ny >= 0 ? B : C), ...(ny >= 0 ? C : B)); };
       for (const [A, B, C, D] of q) { tri(A, B, C); tri(A, C, D); }
       const cu = new THREE.BufferGeometry(); cu.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); colG.push(cu); }
-    if (colG.length) { const cg = mergeGeometries(colG, false); cg.computeBoundsTree({ maxLeafTris: 8 }); const cm = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + z.id; scene.add(cm); colliders.push(cm); }
-    if (camG.length) { const cg2 = mergeGeometries(camG, false); cg2.computeBoundsTree({ maxLeafTris: 8 }); const cm2 = new THREE.Mesh(cg2); cm2.name = "camcol_" + z.id; camColliders.push(cm2); }
+    if (colG.length) { const cg = MOVIL ? fusionarCol(colG) : mergeGeometries(colG, false); cg.computeBoundsTree({ maxLeafTris: 8 }); const cm = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false })); cm.name = "col_" + z.id; scene.add(cm); colliders.push(cm); }
+    if (camG.length) { const cg2 = MOVIL ? fusionarCol(camG) : mergeGeometries(camG, false); cg2.computeBoundsTree({ maxLeafTris: 8 }); const cm2 = new THREE.Mesh(cg2); cm2.name = "camcol_" + z.id; camColliders.push(cm2); }
     for (const L of z.lights || []) zoneLights.push(L);
   } catch (e) { console.warn("zona", z.id, e); }
+  if (MOVIL) await respiro();
 }
 for (const p of BLOQUES) { try { crearBloque(p); } catch (e) { console.warn("bloque", p.id, e); } } // (v64) poyos de piedra (props.json: «bloque»)
 // (v66) paja de verdad en las diez celdas sajonas: la calcomanía «estiércol» (pajas dibujadas como rayas) se veía falsa de cerca.
@@ -1337,6 +1344,7 @@ if (PINT.init) { try { await PINT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, l
 if (CRIAT.init) { try { await CRIAT.init({ ...LOOK_CTX, LOOK, groundAt, levelAt, loadGLB, texLoader, cat, ui }); } catch (e) { console.warn("criaturas.init", e); } }
 if (GRAJ.init) { try { await GRAJ.init({ ...LOOK_CTX }); } catch (e) { console.warn("grajos.init", e); } }
 if (LIBR.init) { try { await LIBR.init({ ...LOOK_CTX, LOOK, loadGLB }); } catch (e) { console.warn("libreros.init", e); } }
+if (MOVIL) aligerarEscena(scene); // (12-dic) antes de la vegetación, que es el otro pico de memoria de la carga
 if (VEGE.init) { try { status("Plantando setos y árboles…"); await VEGE.init({ ...LOOK_CTX, LOOK, loadGLB }); } catch (e) { console.warn("vegetacion.init", e); } }
 
 // altar (interacción E en L07)
@@ -1369,12 +1377,15 @@ const audio = (() => {
 })();
 
 // ---------- entrada ----------
-status("Listo. Pulsa «Entrar en el priorato».");
-if (window.portada) window.portada.listo(); else { enterBtn.removeAttribute("aria-disabled"); enterBtn.removeAttribute("aria-busy"); }
+const portadaLista = () => { if (portadaLista.ya) return; portadaLista.ya = true; status("Listo. Pulsa «Entrar en el priorato».");
+  if (window.portada) window.portada.listo(); else { enterBtn.removeAttribute("aria-disabled"); enterBtn.removeAttribute("aria-busy"); } };
+// (12-dic) en el teléfono se entra cuando las texturas ya están comprimidas (unos segundos más de portada): entrar antes las subía a
+// tamaño completo justo al arrancar, que es cuando iOS cerraba la página. Como mucho se esperan 20 s
+if (MOVIL) { status("Aligerando las texturas para el teléfono…"); window.__aligerado = aligerarEscena(scene); setTimeout(portadaLista, 20000); } else portadaLista();
 // (11-dic) con la portada a la vista: texturas, shaders y zonas preparados de antemano, para que ninguna sala se congele al entrar (precalentar.js)
 { const orden = [...new Set(["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"].flatMap(l => ZONA_VIS[l] || []))].concat(ZONES.map(z => z.id));
   // al terminar, la carga ya no cuenta como arranque fallido (el contador está en index.html)
-  try { precalentar({ renderer, scene, camera, paint, zonas: ZONES, orden: [...new Set(orden)], enJuego: () => running, soltarCopias: MOVIL, ligero: BAJO,
+  try { precalentar({ renderer, scene, camera, paint, zonas: ZONES, orden: [...new Set(orden)], enJuego: () => running, soltarCopias: MOVIL, ligero: BAJO, alTenerTexturas: portadaLista,
     alTerminar: () => { try { localStorage.setItem("exham.arranques", "0"); } catch (e) {} } }); } catch (e) { console.warn("precalentado", e); } }
 let running = false;
 // (29-nov) con progreso guardado (láminas leídas en localStorage), la portada ofrece «Continuar el recorrido» y «Empezar de nuevo»;
