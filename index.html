@@ -3,6 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16130f">
+<!-- (12-dic) los colores son los de las ilustraciones y no se adaptan: el «modo oscuro adaptativo» de Safari (iOS 27.3) y las extensiones
+     que oscurecen páginas dejaban blancas las letras de la portada y café el papel del libro. «light only» es la forma estándar de
+     pedir que no toquen los colores; darkreader-lock, la de Dark Reader. Va aquí arriba porque también vale para la cáscara del iPhone -->
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
 <!-- (11-dic) como app, a pantalla completa y en horizontal: en el iPhone la pantalla completa solo existe así (Compartir › Ver más ›
      «Agregar a Inicio»: se abre sin las barras de Safari); en Android, también al instalarla, o con el botón «Entrar» (más abajo) -->
 <link rel="manifest" href="manifest.json">
@@ -12,7 +17,8 @@
 <meta name="apple-mobile-web-app-title" content="Exham Priory">
 <link rel="apple-touch-icon" href="assets/app/icono_180.png">
 <!-- (11-dic) fondo de noche desde el primer instante: en el teléfono la página quedaba en blanco mientras llegaba la hoja de Google Fonts -->
-<style>html,body{background:#16130f;margin:0}
+<style>:root{color-scheme:light;color-scheme:light only}
+html,body{background:#16130f;margin:0}
 /* márgenes de la isla y de la barra de inicio; con el recorrido girado (la cáscara del iPhone, más abajo) los pone ella */
 :root{--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
 html.en-cascara,html.en-cascara body{overscroll-behavior:none}
@@ -151,7 +157,6 @@ body{height:calc(100vh + 600px);height:calc(100lvh + 600px);overflow-x:hidden;-w
   --noche:#16130f; --noche2:#2a2219; --plata:#b9ad94; --plata-luz:#e6dcc6; --perg:#e0cbad; --verdigris:#6b7a45; --verdigris-osc:#3f4a2e;
   --f-gotica:'UnifrakturMaguntia', 'Cardo', serif; --f-titulo:'Exham Titulo', 'UnifrakturMaguntia', 'Cardo', serif; --f-cap:'Cinzel', 'Cardo', serif; --f-capdec:'Cinzel Decorative','Cinzel',serif;
   --f-cuerpo:'Cardo', 'Georgia', serif; --f-almendra:'Almendra SC','Cardo',serif; --f-almendra-it:'Almendra','Cardo',serif;
-  color-scheme: dark;
 }
 html,body{height:100%;margin:0;background:var(--noche);color:var(--hueso);font-family:var(--f-cuerpo);overflow:hidden}
 #app{position:fixed;inset:0}

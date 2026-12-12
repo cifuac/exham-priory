@@ -23,6 +23,9 @@ sus barras. También se puede agregar a la pantalla de inicio (Compartir › Ver
 Inicio) y abrirla desde su icono, sin barras desde el principio. Para ello, en el iPhone la
 página se abre dentro de un marco de sí misma (`?dentro=1`); `?directo=1` lo desactiva.
 
+Los colores no se adaptan al modo oscuro: la página pide (`color-scheme: light only`) que ni el
+modo oscuro adaptativo de Safari (iOS 27.3) ni las extensiones que oscurecen sitios los cambien.
+
 Funciona en navegadores de escritorio recientes (Chrome, Edge, Safari, Firefox) y en
 Safari de iPhone y Chrome de Android. La carga inicial descarga unos 180 MB en escritorio;
 los teléfonos cargan copias con texturas de 1024 px (`assets/movil/`, unos 60 MB menos) y
