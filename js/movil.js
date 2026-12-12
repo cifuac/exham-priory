@@ -34,7 +34,7 @@ const recaida = (() => { try { return sessionStorage.getItem("exham.bajo") === "
 // Y en el teléfono, si el arranque anterior no llegó a terminar (el sistema cerró la página por memoria: lo cuenta index.html)
 const fallido = MOVIL && (window.__arranquesFallidos || 0) >= 1;
 export const BAJO = q.get("movil") === "bajo" || (q.get("movil") !== "0" && q.get("movil") !== "1" && (recaida || fallido || (MOVIL && typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2)));
-export const DENSIDAD_MAX = BAJO ? 1.25 : 1.75;
+export const DENSIDAD_MAX = BAJO ? 1.25 : 1.5; // (12-dic) 1,75 → 1,5: un 27 % menos de píxeles, en una pantalla donde no se distingue
 if (BAJO) {
   document.documentElement.classList.add("movil", "movil-bajo");
   const TOPE = 512, contexto = HTMLCanvasElement.prototype.getContext;

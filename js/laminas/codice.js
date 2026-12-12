@@ -30,7 +30,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // iPhone la isla tapaba la estación de canto y los botones del carril derecho llegaban al borde; en el ordenador valen 0
 let sonda = null;
 function margenes() {
-  if (!sonda) { sonda = document.createElement("div"); sonda.setAttribute("aria-hidden", "true"); sonda.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(sonda); }
+  if (!sonda) { sonda = document.createElement("div"); sonda.setAttribute("aria-hidden", "true"); sonda.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l)"; document.body.appendChild(sonda); }
   const c = getComputedStyle(sonda), n = (v) => parseFloat(v) || 0;
   return { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
 }
@@ -307,7 +307,7 @@ export class Codice {
       return;
     }
     const g = Math.round(Math.max(6, Math.min(12, Math.min(vw, vh) * 0.01)));
-    const rail = Math.round(Math.max(78, Math.min(96, vw * 0.054))); // (≥ 78: «Explicación» cabe en su botón)
+    const rail = Math.round(Math.max(bajo ? 92 : 78, Math.min(96, vw * 0.054))); // (≥ 78: «Explicación» cabe en su botón)
     const m = margenes(), sx = Math.max(m.l, m.r);   // a los lados, el mismo margen: el dibujo sigue centrado
     const p = Math.round(Math.max(5, Math.min(10, vw * 0.0055)));
     acc.style.fontSize = `${bajo ? 13.5 : Math.max(14.5, Math.min(16.5, vh / 50)).toFixed(1)}px`;
@@ -530,29 +530,35 @@ export class Codice {
   // mirando hacia abajo) y la tapa delantera encima. Cerrado, el cuaderno mide dR + dL + 2t de grueso.
   medidasLibro() {
     const vw = this.raiz.clientWidth || innerWidth, vh = this.raiz.clientHeight || innerHeight;
-    const g = Math.max(10, Math.min(28, Math.min(vw, vh) * 0.022));
-    const kz = zmaxHoja() / 1.5; // altura máxima de la hoja que pasa (× alto de la hoja)
-    const kap = 0.5 * kz / (KP_HOJA - kz); // lo que la hoja crece por arriba y por abajo con la perspectiva (× ph)
+    const bajo = vh < 520 && vw > vh;
+    const g = bajo ? Math.max(5, Math.min(10, vh * 0.022)) : Math.max(10, Math.min(28, Math.min(vw, vh) * 0.022));
     const prop = 1.056; // H / ph
+    let R = 1.5, kap = 0; // R: alto / ancho de la hoja
+    // lo que la hoja que pasa crece por arriba y por abajo con la perspectiva (× ph), según su altura máxima (× alto de la hoja)
+    const medirKap = () => { const kz = zmaxHoja() / R; kap = 0.5 * kz / (KP_HOJA - kz); }; medirKap();
     // doble página siempre que quepan dos hojas legibles (escritorio, portátil —también 1200×658—, tableta, teléfono
     // apaisado); si no (teléfono vertical), una sola página. En los dos casos el cuaderno queda CENTRADO y FIJO: no hay
     // cámara que se desplace ni escala que cambie al pasar las hojas (el hueco para la hoja que gira ya está reservado: marg).
-    const bajo = vh < 520 && vw > vh;
-    let barH = bajo ? 40 : 48, gapB = bajo ? 8 : 14;
-    // apaisado y bajo (teléfono girado, 844×390): los mandos van en dos carriles a los lados del cuaderno y el cuaderno
-    // usa todo el alto (con la barra debajo, la hoja se quedaba en 182 × 273 px y cada página en siete líneas)
-    const RAIL = 172; let lado = false, extra = 0;
+    let barH = 48, gapB = 14, lado = false, extra = 0, ph, pw, doble;
+    const ms = margenes(), sx = Math.max(ms.l, ms.r), orilla = Math.round(sx * 0.6);
     if (bajo) {
-      const ph0 = (vh - 2 * g) / (prop + 2 * kap);
-      extra = Math.max(0, 0.8 * 2.3 * 14.5 - kap * ph0); // la cola de la cinta cuelga algo más que el margen de la hoja
-      if (Math.min((vh - 2 * g - extra) / (prop + 2 * kap), ((vw - 2 * RAIL) / (2 * 1.07)) * 1.5) / 1.5 >= 150) { lado = true; barH = 0; gapB = 0; }
-      else extra = 0;
+      // apaisado y bajo (teléfono girado): los mandos van en dos carriles a los lados del cuaderno y el cuaderno usa todo el alto
+      // (con la barra debajo, cada página se quedaba en siete líneas). (12-dic) SIEMPRE abre a doble página, también con las barras
+      // de Safari puestas (874 × 292), donde caía a media página de 90 px; y la hoja se ensancha (de 1,5 hasta 1,06 de alto por
+      // uno de ancho) hasta llenar lo que dejan los carriles: más texto por página justo donde falta alto
+      lado = true; barH = 0; gapB = 0; doble = true;
+      const carril = orilla + (vw < 800 ? 112 : 134), ancho = (vw - 2 * carril) / (2 * 1.07);
+      for (let i = 0; i < 4; i++) {
+        extra = Math.max(0, 0.8 * 1.5 * 14.5 - kap * vh * 0.8); // la cola de la cinta cuelga algo más que el margen de la hoja
+        ph = (vh - 2 * g - extra) / (prop + 2 * kap); R = Math.max(1.06, Math.min(1.5, ph / ancho)); medirKap();
+      }
+      ph = Math.min((vh - 2 * g - extra) / (prop + 2 * kap), ancho * R); pw = ph / R;
+    } else {
+      ph = Math.min((vh - 2 * g - barH - gapB) / (prop + 2 * kap), ((vw - 2 * g) / (2 * 1.07)) * 1.5, 940);
+      pw = ph / 1.5; doble = pw >= 250;
+      if (!doble) { barH = 104; gapB = 10; pw = Math.min((vw - 8) / 1.075, ((vh - 2 * g - barH - gapB) / (prop + 2 * kap)) / 1.5); }
     }
-    let ph = Math.min((vh - 2 * g - barH - gapB - extra) / (prop + 2 * kap), ((vw - 2 * (lado ? RAIL : g)) / (2 * 1.07)) * 1.5, 940);
-    let pw = ph / 1.5;
-    const doble = pw >= (bajo ? 150 : 250);
-    if (!doble) { barH = 104; gapB = 10; pw = Math.min((vw - 8) / 1.075, ((vh - 2 * g - barH - gapB) / (prop + 2 * kap)) / 1.5); }
-    pw = Math.floor(pw); ph = Math.floor(pw * 1.5);
+    pw = Math.floor(pw); ph = Math.floor(pw * R);
     const o = Math.round(pw * 0.028), W = pw + o, H = ph + 2 * o;
     const t = Math.max(3, Math.round(pw * 0.011)), D = Math.round(pw * 0.115);
     const n = (this.st.l && this.st.l.numero) || 1;
@@ -560,21 +566,22 @@ export class Codice {
     // abanico de los cantos en reposo: las hojas del pie y del canto se escalonan hacia fuera (sin pasar mucho de la ceja)
     const fan = (d) => Math.asin(Math.min(0.4, o * 0.62 / d)) / RAD; // el canto asoma ~60 % de la ceja: el cuero queda a la vista, parejo
     // hoja pequeña (apaisado bajo): letra de 14–15 px y márgenes más ceñidos, para una medida de ~28 caracteres
-    const em = doble && !bajo ? Math.max(16, Math.min(25, pw / 24.5)) : bajo ? Math.max(13.5, Math.min(15, pw / 14.5)) : 16;
-    const mg = doble && !bajo ? { mi: 2.3, me: 2.0, mt: 3.2, mb: 2.6 } : bajo ? { mi: 1.3, me: 1.05, mt: 2.6, mb: 1.95 } : { mi: 1.5, me: 1.3, mt: 2.7, mb: 2.4 };
+    const em = doble && !bajo ? Math.max(16, Math.min(25, pw / 24.5)) : bajo ? Math.max(13.5, Math.min(16, pw / 15.5)) : 16;
+    const mg = doble && !bajo ? { mi: 2.3, me: 2.0, mt: 3.2, mb: 2.6 } : bajo ? { mi: 1.3, me: 1.05, mt: vh < 340 ? 2.35 : 2.6, mb: vh < 340 ? 1.1 : 1.6 } : { mi: 1.5, me: 1.3, mt: 2.7, mb: 2.4 };
     const tw = Math.floor(pw - (mg.mi + mg.me) * em), th = Math.floor(ph - (mg.mt + mg.mb) * em);
     const marg = Math.ceil(kap * ph);
-    const cola = Math.round(em * 2.3);
+    const cola = Math.round(em * (bajo ? 1.5 : 2.3));
     // doble: el lomo en el centro de la pantalla; una página: la mitad derecha (del lomo al canto de la tabla) centrada
     const x0 = doble ? Math.round(vw / 2 - W) : Math.round(vw / 2 - 1.5 * W);
     const libre = vh - 2 * g - barH - gapB - H - 2 * marg - extra;
     const y0 = Math.round(g + marg + Math.max(0, libre / 2));
     const barY = lado ? 0 : Math.round(y0 + H + Math.max(marg, cola * 0.8) + gapB * 0.6);
     // carriles (apaisado bajo): de cada borde de la pantalla al canto del cuaderno
-    const rl = lado ? Math.max(0, x0 - 6) : 0, rr = lado ? Math.max(0, vw - (x0 + 2 * W) - 6) : 0;
+    // (12-dic) el eje de cada carril (desde su borde) y lo que pueden medir sus botones, sin meterse bajo la isla del iPhone
+    const libreC = lado ? Math.max(0, x0 - 6) : 0, rl = lado ? orilla + libreC : 0, rr = rl, rancho = libreC - orilla - 12;
     // medida estrecha (menos de ~15 em): el texto va en bandera (sin justificar), que no abre calles entre palabras
     const estrecho = tw / em < 15.5;
-    return { vw, vh, g, doble, bajo, lado, rl, rr, estrecho, pw, ph, o, W, H, t, D, dL, dR, fanL: fan(dL), fanR: fan(dR), em, mg, tw, th, x0, y0, barY, marg, cola,
+    return { vw, vh, g, doble, bajo, lado, rl, rr, rancho, angosto: lado && rancho < 124, estrecho, pw, ph, o, W, H, t, D, dL, dR, fanL: fan(dL), fanR: fan(dR), em, mg, tw, th, x0, y0, barY, marg, cola,
       P: Math.round(KP_LIBRO * ph), Ph: Math.round(KP_HOJA * ph), oy: Math.round(0.42 * H), txC: vw / 2 - W / 2 - (x0 + W) };
   }
   // la cinta de seda (marcapáginas), 4.ª versión: nace bajo la cabezada, baja HUNDIDA EN EL PLIEGUE (con la sombra del
@@ -713,14 +720,14 @@ export class Codice {
       </div>
     </div>
     <div class="lib-barra" role="toolbar" aria-label="Cuaderno de láminas">
-      <button class="lib-cerrar" type="button" aria-keyshortcuts="Escape L"><span aria-hidden="true">✕</span> Cerrar el libro <kbd aria-hidden="true">Esc</kbd></button>
+      <button class="lib-cerrar" type="button" aria-keyshortcuts="Escape L"><span aria-hidden="true">✕</span> <span>Cerrar el&nbsp;libro</span> <kbd aria-hidden="true">Esc</kbd></button>
       ${l.soloLibro && l.video && l.videoLimpio ? `<button class="lib-explica" type="button">${SVG.play}<span>Explicación animada</span></button>` : ""}
       <span class="esp"></span>
       <button class="lib-ant" type="button" aria-label="Página anterior (flecha izquierda)">‹</button>
       <span class="lib-folio" aria-live="polite"></span>
       <button class="lib-sig" type="button" aria-label="Página siguiente (flecha derecha)">›</button>
       <span class="salto"></span><span class="esp"></span>
-      <button class="lib-seguir" type="button">${SVG.sello}<span>Seguir el recorrido</span></button>
+      <button class="lib-seguir" type="button">${SVG.sello}<span>Seguir el&nbsp;recorrido</span></button>
     </div>
     <section class="sr" aria-label="Texto de la lámina"></section>`;
   }
@@ -969,7 +976,7 @@ export class Codice {
     dlg.style.fontSize = `${M.em}px`;
     dlg.classList.toggle("movil", !M.doble); dlg.classList.toggle("bajo", !!M.bajo); dlg.classList.toggle("lado", !!M.lado); dlg.classList.toggle("estrecho", !!M.estrecho);
     dlg.classList.toggle("hoja-chica", !!M.bajo);
-    dlg.style.setProperty("--rl", `${M.rl}px`); dlg.style.setProperty("--rr", `${M.rr}px`);
+    dlg.classList.toggle("angosto", !!M.angosto); dlg.style.setProperty("--ra", `${M.rancho}px`); dlg.style.setProperty("--rl", `${M.rl}px`); dlg.style.setProperty("--rr", `${M.rr}px`);
     const barra = $(".lib-barra", dlg); barra.style.top = M.lado ? "" : `${M.barY}px`; barra.style.fontSize = `${M.bajo ? 14 : Math.max(16, Math.min(20, M.em * 0.9)).toFixed(1)}px`;
   }
   piezas() {

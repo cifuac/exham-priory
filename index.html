@@ -12,8 +12,111 @@
 <meta name="apple-mobile-web-app-title" content="Exham Priory">
 <link rel="apple-touch-icon" href="assets/app/icono_180.png">
 <!-- (11-dic) fondo de noche desde el primer instante: en el teléfono la página quedaba en blanco mientras llegaba la hoja de Google Fonts -->
-<style>html,body{background:#16130f;margin:0}</style>
+<style>html,body{background:#16130f;margin:0}
+/* márgenes de la isla y de la barra de inicio; con el recorrido girado (la cáscara del iPhone, más abajo) los pone ella */
+:root{--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
+html.en-cascara,html.en-cascara body{overscroll-behavior:none}
+/* mirar o moverse arrastrando el dedo no debe desplazar la página de fuera: volverían las barras de Safari (lo que se desplaza por
+   dentro, como el texto de una lámina, sigue haciéndolo) */
+body.jugando,body.jugando canvas{touch-action:none}
+@media (orientation:landscape){html.en-cascara body{touch-action:none}}</style>
 <title>Exham Priory</title>
+<script>
+/* (12-dic) La cáscara del iPhone. Safari de iPhone no deja que una página pida la pantalla completa ni fije el giro, así que en horizontal
+   sus barras dejaban 292 de 402 puntos de alto, y en vertical el recorrido no se veía apaisado (con el giro bloqueado, nunca). Solo en
+   teléfonos sin esa función, esta misma página se abre dentro de un marco (index.html?dentro=1) y la de fuera, que no carga nada más:
+   · con el teléfono en vertical, al entrar gira el marco un cuarto de vuelta: el recorrido llena la pantalla, apaisado, sin depender
+     del giro del teléfono. Dentro del marco todo se mide y se toca como en una pantalla horizontal normal;
+   · en horizontal, pide deslizar una vez hacia arriba: es el gesto con el que Safari esconde sus barras del todo (874 × 402).
+   Si el marco no responde (algún visor que no los permita), se vuelve a cargar sin él. ?directo=1 la desactiva. */
+(() => {
+  const R = document.documentElement, ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+  let enMarco = true, padre = null;
+  try { enMarco = window.top !== window.self; if (window.parent !== window.self) padre = window.parent.__cascara || null; } catch (e) {}
+  window.__padre = padre;
+  if (padre) { R.classList.add("en-cascara"); padre.hola(); return; }
+  const q = new URLSearchParams(location.search), corto = Math.min(screen.width, screen.height);
+  if (window.origin === "null" || q.has("directo") || q.has("dentro") || ss("exham.directo") || !matchMedia("(pointer: coarse)").matches || corto > 600 || document.fullscreenEnabled || document.webkitFullscreenEnabled) return;
+  q.set("dentro", "1");
+  // lo que sigue en esta página se queda en texto sin mostrar (<plaintext>): ni se interpreta ni descarga nada; lo carga el marco
+  document.write(`<style>
+@font-face{font-family:'Exham Cursiva';src:url(assets/fonts/cardo-italic-latin.woff2) format('woff2');font-style:italic}
+html,body{overscroll-behavior:none}
+body{height:calc(100vh + 600px);height:calc(100lvh + 600px);overflow-x:hidden;-webkit-text-size-adjust:100%}
+#giro{position:fixed;left:0;top:0;transform-origin:0 0;background:#16130f}
+#recorrido{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#16130f}
+#medida{position:fixed;visibility:hidden;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#telon{position:fixed;inset:-80px;z-index:5;background:#16130f;opacity:0;pointer-events:none;transition:opacity .22s}
+#telon.on{opacity:1;pointer-events:auto}
+#giraTel,#desliza{color:#ece5d5;font:italic 18px/1.35 'Exham Cursiva',Cardo,Georgia,serif;text-align:center;-webkit-user-select:none;user-select:none}
+/* (derecho para quien todavía sostiene el teléfono en vertical) */
+#giraTel{position:fixed;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);width:min(250px,74vw);display:grid;justify-items:center;gap:12px;padding:22px 20px 14px;border-radius:4px;background:rgba(22,19,15,.9);transition:opacity .4s}
+#giraTel svg{width:54px;height:54px;animation:tumba 2.4s cubic-bezier(.6,0,.3,1) infinite}
+#giraTel p{margin:0 0 10px;text-wrap:balance}
+@keyframes tumba{0%,18%{transform:none}48%,82%{transform:rotate(-90deg)}100%{transform:none}}
+#desliza{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(22,19,15,.9);touch-action:pan-y;padding:0 70px}
+#desliza svg{width:34px;height:46px;animation:sube 1.5s ease-in-out infinite}
+#desliza p{margin:0;font-size:20px}
+@keyframes sube{0%{transform:translateY(12px);opacity:0}45%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
+.txt-b{font:inherit;font-size:16px;color:#c9bfa9;background:none;border:0;border-bottom:1px solid rgba(200,190,170,.45);padding:10px 2px 3px;min-height:40px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#desliza svg,#giraTel svg{animation:none}}
+</style><body>
+<div id="giro"><iframe id="recorrido" title="Exham Priory, recorrido ilustrado" allow="autoplay; fullscreen; clipboard-write"></iframe></div>
+<div id="giraTel" role="status" hidden><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5"/><path d="M29 12h6"/></svg>
+<p>Gira el teléfono: el recorrido va en horizontal</p><button type="button" class="txt-b" id="vertical">Prefiero verlo en vertical</button></div>
+<div id="desliza" role="dialog" aria-label="Pantalla completa" hidden><svg viewBox="0 0 24 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 32V4M4 12l8-8 8 8"/></svg>
+<p>Desliza hacia arriba para usar toda la pantalla</p><button type="button" class="txt-b" id="asi">Seguir con las barras</button></div>
+<div id="telon"></div><div id="medida"></div><plaintext hidden>`);
+  const $ = (id) => document.getElementById(id), giro = $("giro"), marco = $("recorrido"), desliza = $("desliza"), aviso = $("giraTel"), telon = $("telon");
+  const app = navigator.standalone === true || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+  let jugando = false, apaisar = false, girada = false, vertical = ss("exham.vertical") === "1", barras = ss("exham.barras") === "1", vivo = false, relojAviso = 0, relojBarras = 0;
+  const A = window.__cascara = {
+    app, enMarco, get girada() { return girada; },
+    hola() { vivo = true; margen(); },
+    // al pulsar «Entrar»: telón de noche, giro del marco y se descubre
+    entrar() { if (jugando) return; jugando = true; if (alto() && !vertical) girando(); else coloca(); },
+    // botón de pantalla completa: en vertical, gira el recorrido (o lo devuelve); en horizontal, vuelve a ofrecer el gesto
+    pantalla() { if (alto()) { if (girada) { vertical = true; apaisar = false; ss("exham.vertical", "1"); } else { vertical = false; apaisar = true; ss("exham.vertical", "0"); } girando(); }
+      else { barras = false; ss("exham.barras", "0"); coloca(); } },
+  };
+  const alto = () => innerHeight > innerWidth;
+  // márgenes de la isla y de la barra de inicio, en los ejes del marco: girado, su izquierda es la parte de arriba del teléfono
+  function margen() {
+    let d = null; try { d = marco.contentDocument.documentElement; } catch (e) {} if (!d) return;
+    const c = getComputedStyle($("medida")), m = { l: c.paddingTop, t: c.paddingRight, r: c.paddingBottom, b: c.paddingLeft };
+    for (const k in m) if (girada) d.style.setProperty("--sa-" + k, m[k]); else d.style.removeProperty("--sa-" + k);
+  }
+  let antes = "";
+  function coloca() {
+    const w = innerWidth, h = innerHeight; girada = h > w && (jugando || apaisar) && !vertical;
+    const clave = w + "x" + h + girada; if (clave !== antes) { antes = clave;
+      giro.style.width = (girada ? h : w) + "px"; giro.style.height = (girada ? w : h) + "px"; giro.style.transform = girada ? "translateX(" + w + "px) rotate(90deg)" : "none"; margen(); }
+    if (!girada) aviso.hidden = true;
+    const faltan = !app && !enMarco && w > h && h < corto * 0.85; // en horizontal, con las barras de Safari puestas
+    desliza.hidden = !(faltan && !barras); if (!faltan) clearTimeout(relojBarras);
+  }
+  function girando() {
+    telon.classList.add("on");
+    setTimeout(() => { coloca(); if (girada) { aviso.hidden = false; aviso.style.opacity = 1; clearTimeout(relojAviso); relojAviso = setTimeout(() => { aviso.style.opacity = 0; relojAviso = setTimeout(() => { aviso.hidden = true; }, 420); }, 5200); } }, 240);
+    setTimeout(() => telon.classList.remove("on"), 720);
+  }
+  $("vertical").onclick = () => { vertical = true; apaisar = false; ss("exham.vertical", "1"); clearTimeout(relojAviso); girando(); };
+  $("asi").onclick = () => { barras = true; ss("exham.barras", "1"); coloca(); };
+  // si tras deslizar las barras no se van (otro navegador), no se insiste
+  addEventListener("scroll", () => { if (desliza.hidden) return; clearTimeout(relojBarras); relojBarras = setTimeout(() => { coloca(); if (!desliza.hidden && scrollY > 40) { barras = true; coloca(); } }, 1200); }, { passive: true });
+  for (const n of ["resize", "orientationchange", "pageshow"]) addEventListener(n, () => { coloca(); setTimeout(coloca, 120); setTimeout(coloca, 500); });
+  if (window.visualViewport) visualViewport.addEventListener("resize", coloca);
+  coloca();
+  // plan B, una sola vez: el marco terminó de cargar y no es el recorrido (un visor que no admite marcos), o no llega en 45 s. Una red
+  // lenta no lo dispara: el recorrido saluda con su primera línea, no al final
+  // (lo dice la dirección, no solo la memoria de la pestaña: si el visor la bloquea, se recargaría sin fin)
+  const sinMarco = () => { if (vivo) return; vivo = true; ss("exham.directo", "1"); q.delete("dentro"); q.set("directo", "1"); location.replace(location.pathname + "?" + q + location.hash); };
+  marco.addEventListener("load", () => setTimeout(sinMarco, 600));
+  marco.src = location.pathname + "?" + q + location.hash;
+  setTimeout(sinMarco, 45000);
+})();
+</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e6d8bb'/%3E%3Cpath d='M8 28V16c0-6 3.6-10.4 8-12.4 4.4 2 8 6.4 8 12.4v12z' fill='%234a3828'/%3E%3Cpath d='M16 8.6v19.4M11.6 18h8.8' stroke='%23e6d8bb' stroke-width='1.6'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -225,8 +328,8 @@ canvas{display:block}
 .plate .eyebrow{font-family:var(--f-cap);font-weight:700;font-size:11px;letter-spacing:.24em;color:var(--k-plata);text-transform:uppercase}
 .plate .name{font-family:var(--f-cuerpo);font-style:italic;font-size:23px;line-height:1.15;color:var(--k-hueso);margin-top:3px}
 .plate .k-filete{width:140px;height:12px;margin:6px auto 0;background:var(--k-orn-plata);opacity:.9}
-#lvl{left:max(24px, env(safe-area-inset-left,0px));top:max(22px, env(safe-area-inset-top,0px));text-align:center;max-width:min(420px,40vw)}
-#prog{right:max(24px, env(safe-area-inset-right,0px));top:max(22px, env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px;padding:11px 26px}
+#lvl{left:max(24px, var(--sa-l));top:max(22px, var(--sa-t));text-align:center;max-width:min(420px,40vw)}
+#prog{right:max(24px, var(--sa-r));top:max(22px, var(--sa-t));display:flex;align-items:center;gap:12px;padding:11px 26px}
 #prog .k-ico{display:none;width:20px;height:20px;color:var(--k-plata)}
 #prog .lancets{display:flex;gap:4px;align-items:flex-end}
 #prog .lancets svg{width:9px;height:18px;display:block}
@@ -234,9 +337,9 @@ canvas{display:block}
 #prog .lancets svg path{opacity:1}
 #prog .lancets svg path[fill="none"]{opacity:.8}
 #prog .count{font-family:var(--f-cap);font-weight:700;font-size:12px;letter-spacing:.1em;color:var(--k-hueso);font-variant-numeric:tabular-nums}
-.hud-botones{position:absolute;right:max(24px, env(safe-area-inset-right,0px));top:calc(max(22px, env(safe-area-inset-top,0px)) + 66px);display:flex;gap:12px;pointer-events:auto}
+.hud-botones{position:absolute;right:max(24px, var(--sa-r));top:calc(max(22px, var(--sa-t)) + 66px);display:flex;gap:12px;pointer-events:auto}
 .hud-botones .k-btn-ico{filter:var(--k-sombra-placa)}
-#compass{position:absolute;left:50%;top:max(18px, env(safe-area-inset-top,0px));transform:translateX(-50%);width:92px;height:92px;filter:var(--k-sombra-placa)}
+#compass{position:absolute;left:50%;top:max(18px, var(--sa-t));transform:translateX(-50%);width:92px;height:92px;filter:var(--k-sombra-placa)}
 #compass .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(22,19,15,.9) 0 60%,rgba(22,19,15,.84) 61%)}
 #compass .ring::before{content:"";position:absolute;inset:0;background:var(--k-orn-plata);
   -webkit-mask:url(assets/ui/aro.svg) center/100% 100% no-repeat;mask:url(assets/ui/aro.svg) center/100% 100% no-repeat}
@@ -247,7 +350,7 @@ canvas{display:block}
 #compass .needle{position:absolute;left:50%;top:50%;width:8px;height:31px;margin-left:-4px;margin-top:-31px;transform-origin:50% 100%;z-index:1;
   background:linear-gradient(90deg,var(--k-hueso) 0 50%,var(--plata) 50%);clip-path:polygon(50% 0,100% 100%,0 100%)}
 #reticle{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(239,230,210,.9);box-shadow:0 0 0 1.5px rgba(22,19,15,.6)}
-#hint{position:absolute;left:50%;bottom:max(34px, env(safe-area-inset-bottom,0px));transform:translateX(-50%);isolation:isolate;display:flex;align-items:center;gap:14px;
+#hint{position:absolute;left:50%;bottom:max(34px, var(--sa-b));transform:translateX(-50%);isolation:isolate;display:flex;align-items:center;gap:14px;
   padding:11px 26px;font-style:italic;font-size:17px;line-height:1.3;color:var(--k-hueso);width:max-content;max-width:min(760px, 88vw);box-sizing:border-box;opacity:0;transition:opacity .35s;filter:var(--k-sombra-placa)}
 #hint.on{opacity:1}
 #hint kbd{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;box-sizing:border-box;padding:0 7px;
@@ -259,21 +362,21 @@ canvas{display:block}
 .touch #hint.accion.on{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:44px}
 .touch #hint.accion.on:active{filter:var(--k-sombra-placa) brightness(1.25)}
 #hint .cite{font-style:italic}
-#poi{position:absolute;left:50%;bottom:max(104px, env(safe-area-inset-bottom,0px));transform:translateX(-50%);isolation:isolate;box-sizing:border-box;width:max-content;max-width:min(640px, 86vw);
+#poi{position:absolute;left:50%;bottom:max(104px, var(--sa-b));transform:translateX(-50%);isolation:isolate;box-sizing:border-box;width:max-content;max-width:min(640px, 86vw);
   padding:10px 30px;text-align:center;font-style:italic;font-size:16px;line-height:1.35;color:var(--k-plata);opacity:0;transition:opacity .4s;pointer-events:none;filter:var(--k-sombra-placa)}
 #poi.on{opacity:1}
 /* (11-dic) teléfono en horizontal: el aviso y el rótulo del lugar van entre el mando (izquierda) y la columna de botones (derecha);
    a todo el ancho, el aviso largo de la entrada pasaba por encima del mando */
 @media (max-height:500px) and (min-aspect-ratio:4/3){
-  .touch #hint,.touch #poi{--lado:calc(max(20px, env(safe-area-inset-left,0px), env(safe-area-inset-right,0px)) + 140px);max-width:calc(100vw - 2 * var(--lado));text-wrap:balance}
-  .touch #hint{bottom:max(18px, env(safe-area-inset-bottom,0px));font-size:15.5px;padding:8px 20px;justify-content:center;text-align:center}
-  .touch #poi{bottom:calc(max(18px, env(safe-area-inset-bottom,0px)) + 64px)}
+  .touch #hint,.touch #poi{--lado:calc(max(20px, var(--sa-l), var(--sa-r)) + 140px);max-width:calc(100vw - 2 * var(--lado));text-wrap:balance}
+  .touch #hint{bottom:max(18px, var(--sa-b));font-size:15.5px;padding:8px 20px;justify-content:center;text-align:center}
+  .touch #poi{bottom:calc(max(18px, var(--sa-b)) + 64px)}
 }
 #poi::after{content:"";display:block;width:110px;height:10px;margin:5px auto 0;background:var(--k-orn-plata);opacity:.8;
   -webkit-mask:url(assets/ui/filete.svg) center/contain no-repeat;mask:url(assets/ui/filete.svg) center/contain no-repeat}
 /* ayuda de controles: placa de aguada de tinta noche (la del kit), con filete; se retira sola unos segundos después del primer paso
    y vuelve con la tecla H o con el botón del teclado del HUD */
-#controls{position:absolute;left:max(28px, env(safe-area-inset-left,0px));bottom:max(30px, env(safe-area-inset-bottom,0px));isolation:isolate;display:grid;grid-template-columns:auto auto;gap:5px 14px;align-items:center;
+#controls{position:absolute;left:max(28px, var(--sa-l));bottom:max(30px, var(--sa-b));isolation:isolate;display:grid;grid-template-columns:auto auto;gap:5px 14px;align-items:center;
   box-sizing:border-box;padding:15px 30px 17px 26px;color:var(--k-hueso);font-family:var(--f-cuerpo);font-size:15.5px;line-height:1.2;filter:var(--k-sombra-placa);
   transition:opacity .45s ease,transform .45s ease,visibility 0s}
 #controls::before{inset:-8px -14px -6px}
@@ -305,30 +408,34 @@ canvas{display:block}
 /* hasta 1000 px (tableta en vertical, teléfono apaisado): la brújula deja el centro y baja a la derecha, bajo la placa de láminas,
    que pierde las lancetas; así no choca con las placas */
 @media (max-width:1000px){
-  #lvl{left:max(14px, env(safe-area-inset-left,0px));top:max(16px, env(safe-area-inset-top,0px));padding:9px 16px 11px;max-width:calc(100vw - 160px);box-sizing:border-box}
+  #lvl{left:max(14px, var(--sa-l));top:max(16px, var(--sa-t));padding:9px 16px 11px;max-width:calc(100vw - 160px);box-sizing:border-box}
   .plate .eyebrow{font-size:10px;letter-spacing:.18em}
   .plate .name{font-size:17px}
   .plate .k-filete{display:none}
-  #prog{right:max(14px, env(safe-area-inset-right,0px));top:max(16px, env(safe-area-inset-top,0px));padding:10px 16px;gap:8px}
+  #prog{right:max(14px, var(--sa-r));top:max(16px, var(--sa-t));padding:10px 16px;gap:8px}
   #prog .k-ico{display:inline-block}
   #prog .eyebrow{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #prog .lancets{display:none}
-  #compass{left:auto;right:max(12px, env(safe-area-inset-right,0px));top:calc(max(16px, env(safe-area-inset-top,0px)) + 54px);transform:scale(.76);transform-origin:100% 0}
-  .hud-botones{top:calc(max(16px, env(safe-area-inset-top,0px)) + 134px);flex-direction:column;right:max(20px, env(safe-area-inset-right,0px))}
+  #compass{left:auto;right:max(12px, var(--sa-r));top:calc(max(16px, var(--sa-t)) + 54px);transform:scale(.76);transform-origin:100% 0}
+  .hud-botones{top:calc(max(16px, var(--sa-t)) + 134px);flex-direction:column;right:max(20px, var(--sa-r))}
+}
+/* (12-dic) teléfono apaisado con las barras del navegador puestas (874 × 292): en una sola columna el último botón salía cortado */
+@media (max-height:340px) and (min-aspect-ratio:4/3) and (pointer:coarse){
+  .hud-botones{display:grid;grid-template-columns:repeat(2,auto);direction:rtl}
 }
 /* teléfono en vertical: el aviso sube por encima del mando táctil */
 @media (max-width:760px){
-  #hint{font-size:16px;padding:10px 20px;bottom:max(160px, calc(env(safe-area-inset-bottom,0px) + 150px))}
-  #poi{bottom:max(220px, calc(env(safe-area-inset-bottom,0px) + 210px))}
+  #hint{font-size:16px;padding:10px 20px;bottom:max(160px, calc(var(--sa-b) + 150px))}
+  #poi{bottom:max(220px, calc(var(--sa-b) + 210px))}
   #fade .txt{font-size:20px}
 }
 /* ventana estrecha con ratón (sin mando táctil): el aviso baja al pie y la placa «Controles» se apila encima, sin taparlo; la
    descripción del lugar sube por encima de la placa mientras esta se vea */
 @media (max-width:760px){
-  body:not(.touch) #hint{bottom:max(22px, env(safe-area-inset-bottom,0px))}
-  body:not(.touch) #controls{left:max(16px, env(safe-area-inset-left,0px));bottom:calc(max(22px, env(safe-area-inset-bottom,0px)) + 84px);font-size:15px}
-  body:not(.touch) #poi{bottom:calc(max(22px, env(safe-area-inset-bottom,0px)) + 84px)}
-  body:not(.touch) .hud:has(#controls:not(.oculto)) #poi{bottom:calc(max(22px, env(safe-area-inset-bottom,0px)) + 84px + var(--ctr-alto,300px) + 16px)}
+  body:not(.touch) #hint{bottom:max(22px, var(--sa-b))}
+  body:not(.touch) #controls{left:max(16px, var(--sa-l));bottom:calc(max(22px, var(--sa-b)) + 84px);font-size:15px}
+  body:not(.touch) #poi{bottom:calc(max(22px, var(--sa-b)) + 84px)}
+  body:not(.touch) .hud:has(#controls:not(.oculto)) #poi{bottom:calc(max(22px, var(--sa-b)) + 84px + var(--ctr-alto,300px) + 16px)}
 }
 @media (prefers-reduced-motion:reduce){#hint,#poi,#fade,#fade .txt,#controls,#controls.oculto{transition:none}}
 /* ultrapanorámico y pantallas grandes: el HUD crece con la pantalla en vez de quedarse en 11 px */
@@ -338,15 +445,15 @@ canvas{display:block}
 @media (min-width:1700px) and (min-height:900px){
   #lvl{transform:scale(var(--hz,1));transform-origin:0 0}
   #prog{transform:scale(var(--hz,1));transform-origin:100% 0}
-  .hud-botones{top:calc(max(22px, env(safe-area-inset-top,0px)) + 66px * var(--hz,1));transform:scale(var(--hz,1));transform-origin:100% 0}
+  .hud-botones{top:calc(max(22px, var(--sa-t)) + 66px * var(--hz,1));transform:scale(var(--hz,1));transform-origin:100% 0}
   #compass{transform:translateX(-50%) scale(var(--hz,1));transform-origin:50% 0}
   #hint{transform:translateX(-50%) scale(var(--hz,1));transform-origin:50% 100%}
-  #poi{bottom:calc(max(34px, env(safe-area-inset-bottom,0px)) + 70px * var(--hz,1));transform:translateX(-50%) scale(var(--hz,1));transform-origin:50% 100%}
+  #poi{bottom:calc(max(34px, var(--sa-b)) + 70px * var(--hz,1));transform:translateX(-50%) scale(var(--hz,1));transform-origin:50% 100%}
   #controls{transform:scale(var(--hz,1));transform-origin:0 100%}
   #controls.oculto{transform:translateY(10px) scale(var(--hz,1))}
 }
 .touch #controls{display:none}
-#joy{position:fixed;left:max(20px, env(safe-area-inset-left,0px));bottom:max(20px, env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;display:none;touch-action:none;
+#joy{position:fixed;left:max(20px, var(--sa-l));bottom:max(20px, var(--sa-b));width:120px;height:120px;border-radius:50%;display:none;touch-action:none;
   background:radial-gradient(circle,rgba(22,19,15,.35),rgba(22,19,15,.62) 70%);filter:var(--k-sombra-placa)}
 #joy::before{content:"";position:absolute;inset:0;background:var(--k-orn-plata);opacity:.9;
   -webkit-mask:url(assets/ui/aro.svg) center/100% 100% no-repeat;mask:url(assets/ui/aro.svg) center/100% 100% no-repeat}
@@ -356,7 +463,7 @@ canvas{display:block}
    ventana de papel con marco gótico; niveles a la izquierda (el actual en aguada musgo), láminas a la derecha */
 #map{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:16px;
   /* (11-dic) a pantalla completa en horizontal, la isla de la cámara del iPhone tapaba el comienzo de las líneas */
-  padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(16px, env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+  padding:max(16px, var(--sa-t)) max(16px, var(--sa-r)) max(16px, var(--sa-b)) max(16px, var(--sa-l));
   background:rgba(10,9,7,.74);-webkit-backdrop-filter:blur(4px) saturate(.7);backdrop-filter:blur(4px) saturate(.7)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#map{background:rgba(10,9,7,.9)}}
 #map.on{display:flex;animation:k-aparece .25s ease-out both}
@@ -414,8 +521,8 @@ canvas{display:block}
 #map .k-lamina-item:focus-visible{outline:3px solid var(--k-foco);outline-offset:1px}
 @media (pointer:coarse){#map .k-lamina-item{min-height:44px}#map .k-leyenda>:not(.k-mapa-reinicio){display:none}#map .k-mapa-reinicio{margin-left:0;text-align:left;min-height:44px}} /* en pantalla táctil no hay teclas M ni Esc: se cierra con la × */
 @media (max-width:900px){
-  #map{padding:max(10px, env(safe-area-inset-top,0px)) max(10px, env(safe-area-inset-right,0px)) max(10px, env(safe-area-inset-bottom,0px)) max(10px, env(safe-area-inset-left,0px))}
-  #map .k-ventana{--k-marco-in:9px;--k-marco-e:60px;max-height:calc(100vh - 20px);max-height:calc(100dvh - max(10px, env(safe-area-inset-top,0px)) - max(10px, env(safe-area-inset-bottom,0px)))}
+  #map{padding:max(10px, var(--sa-t)) max(10px, var(--sa-r)) max(10px, var(--sa-b)) max(10px, var(--sa-l))}
+  #map .k-ventana{--k-marco-in:9px;--k-marco-e:60px;max-height:calc(100vh - 20px);max-height:calc(100dvh - max(10px, var(--sa-t)) - max(10px, var(--sa-b)))}
   #map .k-hoja{padding:58px 0 40px}
   #map .k-ventana__cuerpo{grid-template-columns:minmax(0,1fr);padding:14px 30px;gap:26px}
   #map .k-ventana__cerrar{right:calc(var(--k-marco-in) + 18px);top:calc(var(--k-marco-in) + 12px)}
@@ -489,9 +596,9 @@ canvas{display:block}
   --n-velo:url("data:image/webp;base64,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");
   --n-borde:url("data:image/webp;base64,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")}
 #intro .p-ui{position:relative;z-index:1;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-  padding:max(20px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(20px, env(safe-area-inset-bottom,0px)) 0}
+  padding:max(20px, var(--sa-t)) max(16px, var(--sa-r)) max(20px, var(--sa-b)) 0}
 #intro .n-portada{position:relative;isolation:isolate;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;
-  width:var(--n-w);margin:0 0 6vh max(16px, env(safe-area-inset-left,0px), calc(25vw - var(--n-w) / 2))}
+  width:var(--n-w);margin:0 0 6vh max(16px, var(--sa-l), calc(25vw - var(--n-w) / 2))}
 /* el velo: aclara y apaga el cielo bajo la tinta (no la tapa con una mancha plana); entra con la primera letra */
 /* 29-nov: sin backdrop-filter — en Safari (iPhone) el filtro aclaraba también la tinta del título y de los textos (se veían grises). Una
    aguada clara con la misma máscara da el mismo «cielo levantado» en todos los navegadores, y el texto va siempre por encima. */
@@ -590,7 +697,7 @@ canvas{display:block}
 /* teléfono apaisado y ventanas bajas: todo más compacto para que el botón quede a la vista sin desplazar y la barra quede centrada */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
   #intro{--n-tam:clamp(40px,min(6.6vw,15vh),70px);--n-fecha:11.5px;--n-lugar:15px}
-  #intro .p-ui{padding-top:max(10px, env(safe-area-inset-top,0px));padding-bottom:max(10px, env(safe-area-inset-bottom,0px))}
+  #intro .p-ui{padding-top:max(10px, var(--sa-t));padding-bottom:max(10px, var(--sa-b))}
   #intro .n-portada{margin-bottom:2vh}
   #intro .p-cab{gap:8px}
   #intro .p-cuerpo{margin-top:18px}
@@ -603,7 +710,7 @@ canvas{display:block}
   #intro{--pos:100% 50%;--caja:-3% 0 -3% -6%;--n-tam:clamp(46px,14.6vw,88px);--n-fecha:12.5px;--n-lugar:17px}
   #intro .p-arte{background-image:url("data:image/webp;base64,UklGRmYBAABXRUJQVlA4IFoBAAAQCACdASobADAAPrFGoEmnI6OhMBqqqOAWCWcAxN+qAnuYmnxXBqYsT365FcH4Kt7GFI4hRnbZhSUZoh3mLKLp7YPvwwTJr0EAAP4m5rIA7rjGffwTMDE2VgTKdirM7/9BYt/YDjATGuD/2S1VZoE9K8vAHAWAECExxeH9+KL+tranMW7z4NRpGBvMGu3/HQX3uRqy2LQ/ipJyjuzdlSLZMpDdRNV09G+0oKGhZP9Gzk8cnVXPM1ZX/kHGWYo8XNgzqI42W0PxpXTaqvDpZL9cIMd3lO1RILTWvByub9JaIvQ4zANBqX6Gm19V4jpTb8Y/6aks823lhG9nYfoZBJG0fSgPNhCERTrCjczaHqcIX5e36+9QAdcDziwBQkYYHtMkGfEjzsg+tR7TiUbL5pnvNqGf4xcYVH09/ouW6/NgoJWMWDSVa/Dve5CbxBUA3DuJhxaFUTqTAAAA")}
   #intro .p-ui{align-items:stretch;
-    padding:max(12px, env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) max(14px, env(safe-area-inset-bottom,0px)) max(12px, env(safe-area-inset-left,0px))}
+    padding:max(12px, var(--sa-t)) max(12px, var(--sa-r)) max(14px, var(--sa-b)) max(12px, var(--sa-l))}
   #intro .n-portada{flex:1;width:100%;max-width:640px;margin:0 auto;justify-content:space-between}
   #intro .n-portada>.n-velo{display:none}
   #intro .p-cab>.n-velo,#intro .p-cuerpo>.n-velo{display:block}
@@ -633,7 +740,7 @@ canvas{display:block}
   border-bottom:1px solid rgba(59,49,39,.45);padding:7px 2px 5px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,border-color .2s}
 .k-btn-texto:hover,.k-btn-texto:focus-visible{color:#1d1813;border-color:#1d1813}
 .k-btn-texto.aviso{color:#6b2a1c;border-color:#6b2a1c}
-.k-pantalla-portada{position:fixed;top:max(14px, env(safe-area-inset-top,0px));right:max(14px, env(safe-area-inset-right,0px));z-index:60;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;
+.k-pantalla-portada{position:fixed;top:max(14px, var(--sa-t));right:max(14px, var(--sa-r));z-index:60;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;
   background:rgba(236,229,213,.55);color:#3b3127;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
 .k-pantalla-portada:hover,.k-pantalla-portada:focus-visible{opacity:1;background:rgba(236,229,213,.85)}
 .k-pantalla-portada .k-ico{width:20px;height:20px}
@@ -641,7 +748,7 @@ body.jugando .k-pantalla-portada{display:none}
 /* (11-dic) en el teléfono, el recorrido va en horizontal: en vertical, un aviso pide girarlo (se puede seguir en vertical) */
 #girar{display:none;position:fixed;inset:0;z-index:150;place-items:center;padding:24px;box-sizing:border-box;background:rgba(22,19,15,.95);
   color:var(--k-hueso);font-family:var(--f-cuerpo);text-align:center}
-@media (orientation:portrait){html.es-telefono:not(.vertical-ok) body.jugando #girar{display:grid}}
+@media (orientation:portrait){html.es-telefono:not(.vertical-ok):not(.en-cascara) body.jugando #girar{display:grid}}
 #girar .caja{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:22em}
 #girar svg{width:84px;height:84px;color:var(--k-papel);animation:k-girar 2.6s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes k-girar{0%,18%{transform:rotate(0)}48%,82%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
@@ -652,7 +759,7 @@ body.jugando .k-pantalla-portada{display:none}
 #girar .k-btn-texto{margin-top:14px;color:var(--k-plata);border-color:rgba(200,190,170,.45);min-height:44px}
 /* el iPhone no deja que una página ocupe toda la pantalla: el botón de pantalla completa explica cómo abrirla como app */
 #comoApp{position:fixed;inset:0;z-index:160;display:grid;place-items:center;box-sizing:border-box;background:rgba(22,19,15,.72);
-  padding:max(12px, env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) max(12px, env(safe-area-inset-bottom,0px)) max(12px, env(safe-area-inset-left,0px))}
+  padding:max(12px, var(--sa-t)) max(12px, var(--sa-r)) max(12px, var(--sa-b)) max(12px, var(--sa-l))}
 #comoApp[hidden]{display:none}
 #comoApp .hoja{box-sizing:border-box;width:min(30em,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--k-papel);color:var(--k-tinta);
   padding:20px 24px 16px;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-family:var(--f-cuerpo);font-size:17px;line-height:1.4}
@@ -1070,8 +1177,9 @@ body.jugando .k-pantalla-portada{display:none}
   // (11-dic) en el teléfono el recorrido va en horizontal y a pantalla completa. «Teléfono»: táctil y con el lado corto de la pantalla
   // ≤ 600 px (no las tabletas); «app»: abierta desde la pantalla de inicio (manifest.json), ya sin las barras del navegador
   const TEL = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600;
-  const APP = navigator.standalone === true || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
-  let enMarco = true; try { enMarco = window.top !== window.self; } catch (e) {}
+  const PADRE = window.__padre; // la cáscara del iPhone (arriba): gira el recorrido y esconde las barras de Safari
+  const APP = (PADRE && PADRE.app) || navigator.standalone === true || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+  let enMarco = true; if (PADRE) enMarco = PADRE.enMarco; else try { enMarco = window.top !== window.self; } catch (e) {}
   raizFs.classList.toggle("es-telefono", TEL); raizFs.classList.toggle("es-app", APP);
   try { if (sessionStorage.getItem("exham.vertical") === "1") raizFs.classList.add("vertical-ok"); } catch (e) {}
   $("girarSeguir").addEventListener("click", () => { raizFs.classList.add("vertical-ok"); try { sessionStorage.setItem("exham.vertical", "1"); } catch (e) {} });
@@ -1089,7 +1197,11 @@ body.jugando .k-pantalla-portada{display:none}
   $("comoAppCerrar").addEventListener("click", cierraComo);
   como.addEventListener("click", (e) => { if (e.target === como) cierraComo(); });
   como.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); cierraComo(); } });
-  if (APP) fsBtns.forEach((b) => { b.hidden = true; });   // ya ocupa toda la pantalla
+  if (PADRE) { // iPhone: el botón gira el recorrido (en vertical) o vuelve a ofrecer el gesto que esconde las barras (en horizontal)
+    enter.addEventListener("click", () => { if (enter.getAttribute("aria-disabled") !== "true") PADRE.entrar(); });
+    fsBtns.forEach((b) => b.addEventListener("click", () => PADRE.pantalla()));
+  }
+  else if (APP) fsBtns.forEach((b) => { b.hidden = true; });   // ya ocupa toda la pantalla
   else if (!fsOk && TEL) fsBtns.forEach((b) => b.addEventListener("click", () => {   // iPhone: cómo abrirlo como app
     comoDesde = b; como.classList.toggle("en-marco", enMarco); como.hidden = false; $("comoAppCerrar").focus();
   }));

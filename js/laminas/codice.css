@@ -131,7 +131,7 @@
 #lamina .lib-barra button{display:inline-flex;align-items:center;gap:.6em;min-height:2.85em;padding:.45em 1.15em .45em .9em;border-radius:.35em;cursor:pointer;
   font-family:var(--f-almendra);font-size:1.06em;line-height:1.1;letter-spacing:.01em;transition:background .2s,border-color .2s,transform .15s}
 #lamina .b-libro:focus-visible,#lamina .b-explica:focus-visible,#lamina .lib-barra button:focus-visible,#lamina .lam-cerrar:focus-visible{outline:2px solid var(--plata-luz);outline-offset:3px}
-#lamina .lam-cerrar{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:3;display:flex;flex-direction:column;align-items:center;gap:.12em;
+#lamina .lam-cerrar{position:absolute;right:max(12px,var(--sa-r));top:max(10px,var(--sa-t));z-index:3;display:flex;flex-direction:column;align-items:center;gap:.12em;
   width:3.1em;height:3.1em;justify-content:center;background:rgba(20,17,13,.6);border:1px solid rgba(185,173,148,.4);border-radius:50%;cursor:pointer;color:var(--hueso);padding:.3em;font-size:15px}
 #lamina .lam-cerrar span{font-size:1.2em;line-height:1}
 #lamina .lam-cerrar small{font-family:var(--f-cap);font-size:.58em;letter-spacing:.14em;color:var(--ocre-luz)}
@@ -156,7 +156,7 @@
 #lamina .zoom-gira{position:absolute;transform-origin:50% 50%}
 #lamina .zoom-gira .plancha{position:relative;inset:auto;height:auto;aspect-ratio:1376/768;box-shadow:0 .6em 2em rgba(0,0,0,.6)}
 #lamina .zoom-gira .plancha::before{content:"";position:absolute;inset:-10px;background:url(../../assets/laminas/papel.jpg) 0 0/24em;background-color:#e9dcc0;z-index:-1}
-#lamina .zoom-cerrar{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:44px;padding:.5em 1.2em;border-radius:.35em;cursor:pointer;
+#lamina .zoom-cerrar{position:absolute;left:50%;bottom:max(12px,var(--sa-b));transform:translateX(-50%);min-height:44px;padding:.5em 1.2em;border-radius:.35em;cursor:pointer;
   font-family:var(--f-almendra);font-size:16px;color:var(--hueso);background:rgba(20,17,13,.8);border:1px solid rgba(185,173,148,.6)}
 #lamina .zoom-cerrar:focus-visible{outline:2px solid var(--plata-luz);outline-offset:3px}
 #lamina .zoom-cerrar span{margin-right:.45em}
@@ -386,8 +386,16 @@
 #lamina .libro-dlg.lado .lib-folio{left:calc(var(--rl) / 2);top:calc(var(--y0) + var(--H));transform:translate(-50%,-100%);min-width:0;white-space:nowrap}
 #lamina .libro-dlg.lado .lib-sig{right:calc(var(--rr) / 2);top:calc(var(--y0) + var(--H) / 2);transform:translate(50%,-50%)}
 #lamina .libro-dlg.lado .lib-seguir{right:calc(var(--rr) / 2);top:calc(var(--y0) + var(--H));transform:translate(50%,-100%)}
-#lamina .libro-dlg.lado .lib-cerrar,#lamina .libro-dlg.lado .lib-seguir{max-width:calc(min(var(--rl), var(--rr)) - 22px);font-size:.93em;line-height:1.15;text-align:left;white-space:normal;padding:.25em .75em}
+#lamina .libro-dlg.lado .lib-cerrar,#lamina .libro-dlg.lado .lib-seguir{box-sizing:border-box;max-width:var(--ra);font-size:.93em;line-height:1.15;text-align:left;white-space:normal;padding:.25em .75em}
 #lamina .libro-dlg.lado .lib-ant,#lamina .libro-dlg.lado .lib-sig{min-width:48px;min-height:48px;font-size:1.3em;justify-content:center}
+/* (12-dic) carriles estrechos (iPhone en vertical con el recorrido girado): sin icono, para que el rótulo quepa */
+#lamina .libro-dlg.angosto .lib-seguir i,#lamina .libro-dlg.angosto .lib-seguir svg,#lamina .libro-dlg.angosto .lib-seguir img,#lamina .libro-dlg.angosto .lib-explica svg{display:none}
+#lamina .libro-dlg.angosto .lib-barra button:not(.lib-ant):not(.lib-sig){padding:.3em .6em;font-size:13px;text-align:center;text-wrap:balance}
+#lamina .hoja-chica .p-ord{padding-top:.5em}
+/* con el recorrido girado, «en vertical» para el sistema es a lo largo del libro: el gesto de pasar página es todo nuestro */
+html.en-cascara #lamina .libro-mesa{touch-action:none}
+/* en un teléfono no hay teclas que anunciar */
+@media (pointer:coarse){#lamina .b-libro kbd,#lamina .lib-cerrar kbd,#lamina .lam-cerrar small{display:none}}
 #lamina .lam.bajo .lam-cab{font-size:10.5px;letter-spacing:.14em}
 #lamina .lib-barra button:disabled{opacity:.3;cursor:default}
 #lamina .lib-barra .lib-ant,#lamina .lib-barra .lib-sig{padding:.35em .85em;font-size:1.1em;min-width:44px}
@@ -395,7 +403,7 @@
 #lamina .lib-folio b{color:var(--hueso)}
 #lamina .lib-barra .lib-explica svg{width:1.15em;height:1.15em;flex:none}
 #lamina .libro-dlg.movil .lib-explica{order:7}
-#lamina .libro-dlg.lado .lib-explica{right:calc(var(--rr) / 2);top:var(--y0);transform:translateX(50%);max-width:calc(min(var(--rl), var(--rr)) - 22px);font-size:.93em;line-height:1.15;text-align:left;white-space:normal;padding:.25em .75em}
+#lamina .libro-dlg.lado .lib-explica{right:calc(var(--rr) / 2);top:var(--y0);transform:translateX(50%);box-sizing:border-box;max-width:var(--ra);font-size:.93em;line-height:1.15;text-align:left;white-space:normal;padding:.25em .75em}
 #lamina .lib-barra .lib-seguir{border-color:rgba(107,122,69,.8);background:rgba(45,54,33,.75)}
 #lamina .lib-barra .lib-seguir svg{width:1.6em;height:1.6em;flex:none}
 #lamina .pg-sitio{cursor:default}
